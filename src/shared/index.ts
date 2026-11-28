@@ -33,7 +33,6 @@ export const CJK = `${CJK_RADICALS_SUPPLEMENT}${KANGXI_RADICALS}${HIRAGANA}${KAT
 // Basic character classes
 export const AN = 'A-Za-z0-9';
 export const A = 'A-Za-z';
-export const UPPER_AN = 'A-Z0-9'; // For FIX_CJK_COLON_ANS
 
 // Operators. No + because every plus in CJK contact is decided by an affix or by plus reading, which both run before the operator rules
 export const OPERATORS = '\\*=&\\-';
@@ -88,9 +87,11 @@ export const CJK_PERIOD = new RegExp(`([${CJK}])(\\.)(?![${AN}\\./])(?=[${CJK}${
 export const AN_PERIOD_CJK = new RegExp(`([${AN}])(\\.)([${CJK}])`, 'g');
 
 export const AN_COLON_CJK = new RegExp(`([${AN}])(:)([${CJK}])`, 'g');
-// The only case where a colon converts to full-width: after CJK, directly before a parenthesis. The A-Z0-9 half of the class is unreachable, because CJK_PUNCTUATION runs first and owns colon before
-// letters and digits, leaving a half-width colon plus a space
-export const FIX_CJK_COLON_ANS = new RegExp(`([${CJK}])\\:([${UPPER_AN}\\(\\)])`, 'g');
+// An emoticon is one unit that is spaced from CJK. A ( mouth that closes on its line before any other parenthesis opens a parenthetical instead, and a letter mouth before a letter or digit starts a
+// word. See ADR 0036
+export const EMOTICON = `:-?\\)|:-?\\((?![^()\\n]*\\))|:[DPp](?![${AN}])`;
+export const CJK_EMOTICON = new RegExp(`([${CJK}])(${EMOTICON})`, 'g');
+export const EMOTICON_CJK = new RegExp(`(${EMOTICON})([${CJK}])`, 'g');
 
 // Characters: . …
 export const DOTS_CJK = new RegExp(`([\\.]{2,}|\u2026)([${CJK}])`, 'g');
@@ -353,6 +354,10 @@ export class Pangu {
     // Dot runs go first, before the single-period rule
     newText = newText.replace(DOTS_CJK, '$1 $2');
 
+    // Emoticons go before the punctuation rules, which would read the colon of a letter mouth as a label colon
+    newText = newText.replace(CJK_EMOTICON, '$1 $2');
+    newText = newText.replace(EMOTICON_CJK, '$1 $2');
+
     newText = newText.replace(CJK_PUNCTUATION, '$1$2 ');
     newText = newText.replace(PUNCTUATION_CJK, '$1 ');
     newText = newText.replace(CJK_TILDE, '$1$2 ');
@@ -360,7 +365,6 @@ export class Pangu {
     newText = newText.replace(CJK_PERIOD, '$1$2 ');
     newText = newText.replace(AN_PERIOD_CJK, '$1$2 $3');
     newText = newText.replace(AN_COLON_CJK, '$1$2 $3');
-    newText = newText.replace(FIX_CJK_COLON_ANS, '$1：$2');
 
     newText = newText.replace(CJK_QUOTE, '$1 $2');
     newText = newText.replace(QUOTE_CJK, '$1 $2');
