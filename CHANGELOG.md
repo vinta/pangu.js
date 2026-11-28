@@ -7,6 +7,8 @@
 - `CJK:)` 和 `CJK:(` 的 `:` 不會變成 `：` 了，`CJK:(CJK)` 也一樣
 - `CJK:)CJK` 會變成 `CJK :) CJK`（`:(`、`:-)`、`:-(`、`:D`、`:P`、`:p` 也一樣）
 - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
+- 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK`，本來不會加空格 ([#97](https://github.com/vinta/pangu.js/issues/97))
+  - 空格加在 `<code>` 外面，`<code>` 裡面的文字一樣不會動
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 

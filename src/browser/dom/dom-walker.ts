@@ -7,35 +7,44 @@ export class DomWalker {
   // <i> is in both lists: an <i> between two text nodes holds no text and separates them, while an <i> around a text node keeps the space outside,
   // because an icon drawn from its text is an inline-block that drops a space inside it. See ADR 0034
   public static readonly spaceLikeTags = /^(br|hr|i|img|pangu)$/i;
-  public static readonly spaceSensitiveTags = /^(a|del|i|pre|s|strike|u)$/i;
+  public static readonly spaceSensitiveTags = /^(a|code|del|i|pre|s|strike|u)$/i;
 
   public static collectTextNodes(root: Node, reverse = false) {
-    const nodes: Text[] = [];
+    const nodes: (Text | Element)[] = [];
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- JS callers can pass a missing element
     if (!root || root instanceof DocumentFragment) {
       return nodes;
     }
 
+    // A walker never returns its root, and a page can add an inline code element on its own
+    if (root instanceof Element && this.isInlineCode(root)) {
+      return [root];
+    }
+
     const walker = this.createTextWalker(root);
 
     while (walker.nextNode()) {
-      nodes.push(walker.currentNode as Text);
+      const { currentNode } = walker;
+      if (currentNode instanceof Text || currentNode instanceof Element) {
+        nodes.push(currentNode);
+      }
     }
 
     return reverse ? nodes.reverse() : nodes;
   }
 
-  // The nearest text node collectTextNodes() would return before or after the given one, across inline ancestors. The search stops at the closest block ancestor, since boundary spacing never crosses
+  // The nearest node collectTextNodes() would return before or after the given one, across inline ancestors. The search stops at the closest block ancestor, since boundary spacing never crosses
   // a block edge, and at <body>, so a body text node never pairs with the title
-  public static findAdjacentTextNode(textNode: Text, direction: 'previous' | 'next') {
+  public static findAdjacentTextNode(textNode: Text | Element, direction: 'previous' | 'next') {
     let root: Node = textNode;
     while (root.parentNode && root !== document.body && !this.blockTags.test(root.nodeName)) {
       root = root.parentNode;
     }
     const walker = this.createTextWalker(root);
     walker.currentNode = textNode;
-    return (direction === 'previous' ? walker.previousNode() : walker.nextNode()) as Text | null;
+    const adjacentNode = direction === 'previous' ? walker.previousNode() : walker.nextNode();
+    return adjacentNode instanceof Text || adjacentNode instanceof Element ? adjacentNode : null;
   }
 
   // The highest ancestor that starts (edge 'first') or ends (edge 'last') with the
@@ -76,10 +85,17 @@ export class DomWalker {
     return false;
   }
 
-  // Walks the non-whitespace text nodes under root that are not inside an ignored element
+  // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the inline code elements
   private static createTextWalker(root: Node) {
-    return document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    return document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: (node) => {
+        if (node instanceof Element) {
+          if (!this.isIgnoredElement(node)) {
+            return NodeFilter.FILTER_SKIP;
+          }
+          return this.isInlineCode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+
         if (!node.nodeValue || !/\S/.test(node.nodeValue)) {
           return NodeFilter.FILTER_REJECT;
         }
@@ -87,6 +103,11 @@ export class DomWalker {
         return this.isIgnoredNode(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       },
     });
+  }
+
+  // A <code> element outside any other ignored element. Its text is never collected, but the element itself is, so boundary spacing can put a space outside it. See ADR 0037
+  public static isInlineCode(element: Element) {
+    return /^code$/i.test(element.nodeName) && /\S/.test(element.textContent) && !(element.parentNode && this.isIgnoredNode(element.parentNode));
   }
 
   public static isIgnoredNode(node: Node) {

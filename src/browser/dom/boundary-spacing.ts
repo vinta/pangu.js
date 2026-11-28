@@ -17,7 +17,7 @@ export interface BoundarySpacingContext {
   whitespaceBetween: boolean;
   // Collectable text sits between the nodes, so they are not adjacent and no
   // boundary exists (e.g. an unqueued sibling between two separately mutated
-  // nodes). Content the engine never collects (ignored tags like <code>) does
+  // nodes). Content the engine never collects (ignored tags like <pre>) does
   // not count, so spacing across those islands is preserved
   contentBetween: boolean;
   spaceLikeBetween: boolean;

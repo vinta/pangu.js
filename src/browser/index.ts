@@ -30,6 +30,9 @@ export class BrowserPangu extends Pangu {
   private static readonly trailingWhitespace = /\s$/;
   private static readonly leadingWhitespace = /^\s/;
 
+  // Inline code reads as one ANS letter at a boundary, whatever it holds: its own first character would bring a symbol reading, and a leading slash stays tight. See ADR 0037
+  private static readonly inlineCodeJunctionText = 'A';
+
   // Pre-paint re-space stays bounded: subtrees with more text nodes than this fall back to the queue
   private static readonly maxSyncTextNodes = 256;
 
@@ -123,14 +126,14 @@ export class BrowserPangu extends Pangu {
     return display === 'grid' || display === 'inline-grid' || display === 'flex' || display === 'inline-flex';
   }
 
-  private spaceTextNodes(textNodes: Node[]) {
+  private spaceTextNodes(textNodes: (Text | Element)[]) {
     // Visibility answers are memoized per batch; styles may change between batches
     this.visibilityDetector.clearCache();
 
     // Text nodes waiting for the batch to settle: unspaced text captured now, settled text read at the batch tail
     const unsettledTextNodes: UnsettledTextNode[] = [];
 
-    let nextTextNode: Node | null = null;
+    let nextTextNode: Text | Element | null = null;
 
     // Process nodes in the order provided
     for (const currentTextNode of textNodes) {
@@ -147,10 +150,6 @@ export class BrowserPangu extends Pangu {
 
       // Boundary between this text node and the following one, for every adjacent pair rather than only nested tags. The list is in reverse document order, so nextTextNode is the previously visited node
       if (nextTextNode) {
-        if (!(currentTextNode instanceof Text) || !(nextTextNode instanceof Text)) {
-          continue;
-        }
-
         // Superscripts attach to their base, including when their text is wrapped in a link or another inline element
         const nextSuperscript: Element | null | undefined = nextTextNode.parentElement?.closest('sup');
         if (nextSuperscript && !nextSuperscript.contains(currentTextNode)) {
@@ -167,14 +166,15 @@ export class BrowserPangu extends Pangu {
         const nextNode = nextTextNode;
 
         // Keep the whole ASCII word before a sign, so a truncated NotAB+ cannot look like the listed AB+
-        const currentTail = currentTextNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentTextNode.data.slice(-3);
-        const nextFirst = nextTextNode.data.slice(0, 1);
+        const currentTail =
+          currentTextNode instanceof Text ? (currentTextNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentTextNode.data.slice(-3)) : BrowserPangu.inlineCodeJunctionText;
+        const nextFirst = nextTextNode instanceof Text ? nextTextNode.data.slice(0, 1) : BrowserPangu.inlineCodeJunctionText;
 
         const boundarySpacingDecision = decideBoundarySpacing({
           currentTail,
           nextFirst,
-          currentEndsWithSpace: BrowserPangu.trailingWhitespace.test(currentTextNode.data),
-          nextStartsWithSpace: BrowserPangu.leadingWhitespace.test(nextTextNode.data),
+          currentEndsWithSpace: BrowserPangu.trailingWhitespace.test(currentTextNode.textContent),
+          nextStartsWithSpace: BrowserPangu.leadingWhitespace.test(nextTextNode.textContent),
           whitespaceBetween,
           contentBetween,
           spaceLikeBetween,
@@ -190,7 +190,7 @@ export class BrowserPangu extends Pangu {
 
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
         // Full-node spacing already preserved listed suffixes; a truncated tail can split them again
-        if (boundarySpacingDecision !== 'none' && !this.holdsLateFix(currentTextNode) && !NAME_SUFFIX_AT_END.test(currentTextNode.data)) {
+        if (boundarySpacingDecision !== 'none' && currentTextNode instanceof Text && !this.holdsLateFix(currentTextNode) && !NAME_SUFFIX_AT_END.test(currentTextNode.data)) {
           const respacedTail = respaceCurrentTail(currentTail, nextFirst);
           if (respacedTail !== null) {
             currentTextNode.data = currentTextNode.data.slice(0, currentTextNode.data.length - currentTail.length) + respacedTail;
@@ -200,12 +200,16 @@ export class BrowserPangu extends Pangu {
 
         switch (boundarySpacingDecision) {
           case 'prepend-next':
-            nextTextNode.data = ` ${nextTextNode.data}`;
-            this.lastWrittenData.set(nextTextNode, nextTextNode.data);
+            if (nextTextNode instanceof Text) {
+              nextTextNode.data = ` ${nextTextNode.data}`;
+              this.lastWrittenData.set(nextTextNode, nextTextNode.data);
+            }
             break;
           case 'append-current':
-            currentTextNode.data = `${currentTextNode.data} `;
-            this.lastWrittenData.set(currentTextNode, currentTextNode.data);
+            if (currentTextNode instanceof Text) {
+              currentTextNode.data = `${currentTextNode.data} `;
+              this.lastWrittenData.set(currentTextNode, currentTextNode.data);
+            }
             break;
           case 'insert-element':
             this.insertPanguElement(nextBoundaryNode);
@@ -285,7 +289,7 @@ export class BrowserPangu extends Pangu {
 
   // A mutated node's text nodes plus the text node on each side, so the junction with an unchanged sibling is paired too: a placeholder span filled after the page was spaced sits tight against
   // text the page pass already settled
-  private withNeighborTextNodes(textNodes: Text[]) {
+  private withNeighborTextNodes(textNodes: (Text | Element)[]) {
     const firstTextNode = textNodes[0];
     const lastTextNode = textNodes.at(-1);
     if (!firstTextNode || !lastTextNode) {
@@ -338,7 +342,7 @@ export class BrowserPangu extends Pangu {
     // or a space-like element (an avatar <img> leading the next link) means the
     // nodes are already separated. Collectable text (checked
     // through the same DomWalker rules that build the list, so ignored islands
-    // like <code> do not count) means the nodes are not adjacent at all
+    // like <pre> do not count) means the nodes are not adjacent at all
     let whitespaceBetween = false;
     let contentBetween = false;
     let spaceLikeBetween = false;
@@ -355,7 +359,7 @@ export class BrowserPangu extends Pangu {
       } else if (node instanceof Element && DomWalker.spaceLikeTags.test(node.nodeName)) {
         spaceLikeBetween = true;
       } else if (node instanceof Element && !DomWalker.isIgnoredElement(node)) {
-        // Descend so wrapped whitespace counts too. Ignored islands like <code>
+        // Descend so wrapped whitespace counts too. Ignored islands like <pre>
         // stay invisible, matching how the nodes themselves are collected
         for (let child = node.firstChild; child; child = child.nextSibling) {
           scan(child);
@@ -465,7 +469,7 @@ export class BrowserPangu extends Pangu {
         });
 
         const seenTextNodes = new Set<Node>();
-        const allTextNodes: Node[] = [];
+        const allTextNodes: (Text | Element)[] = [];
         for (const node of nodesToProcess) {
           const textNodes = DomWalker.collectTextNodes(node);
           for (const textNode of this.withNeighborTextNodes(textNodes)) {

@@ -335,6 +335,41 @@ test.describe('BrowserPangu', () => {
       const result = await page.evaluate(() => document.getElementById('container')!.textContent);
       expect(result).toBe('甲 abc');
     });
+
+    test('handle spacing around inline code appended one mutation at a time', async ({ page }) => {
+      await page.evaluate(() => {
+        pangu.autoSpacePage({ pageDelayMs: 60000 });
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const p = document.createElement('p');
+        p.id = 'test-p';
+        p.appendChild(document.createTextNode('使用'));
+        document.body.appendChild(p);
+      });
+
+      await page.clock.runFor(600);
+
+      await page.evaluate(() => {
+        const code = document.createElement('code');
+        code.textContent = '/kill';
+        document.getElementById('test-p')!.appendChild(code);
+      });
+
+      await page.clock.runFor(600);
+
+      expect(await page.evaluate(() => document.getElementById('test-p')!.innerHTML)).toBe('使用 <code>/kill</code>');
+
+      await page.evaluate(() => {
+        document.getElementById('test-p')!.appendChild(document.createTextNode('不能击杀它。'));
+      });
+
+      await page.clock.runFor(600);
+
+      expect(await page.evaluate(() => document.getElementById('test-p')!.innerHTML)).toBe('使用 <code>/kill</code> 不能击杀它。');
+    });
   });
 
   test.describe('stopAutoSpacePage()', () => {
@@ -622,16 +657,132 @@ test.describe('BrowserPangu', () => {
       expect(result).toContain('<code>abc漢字1</code>');
     });
 
-    // FIXME: Spaces belong around an inline <code> element between CJK (https://github.com/vinta/pangu.js/issues/97).
-    // The presentationalTags rule that once did this was retired in 50cfcf3;
-    // Reviving it belongs to Markdown support (https://github.com/vinta/pangu.js/issues/127)
-    test.fail('handle spacing around inline code elements', async ({ page }) => {
+    test('handle spacing around inline code elements', async ({ page }) => {
       await page.setContent('<p>中文<code>English</code>中文</p>');
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
       expect(result).toBe('中文 <code>English</code> 中文');
+    });
+
+    test('handle spacing around inline code that starts with a slash (real-world case)', async ({ page }) => {
+      await page.setContent('<p>使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
+    });
+
+    test('handle spacing around inline code with an underscore (real-world case)', async ({ page }) => {
+      // https://github.com/vinta/pangu.js/issues/97
+      await page.setContent('<p>最初 S 代码中，下划线本身就是赋值符号，例如<code>x_1</code>表示把 1 赋值给 x。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('最初 S 代码中，下划线本身就是赋值符号，例如 <code>x_1</code> 表示把 1 赋值给 x。');
+    });
+
+    test('handle spacing around inline code that starts with a dot (real-world case)', async ({ page }) => {
+      await page.setContent('<p>即使你上一条代码没有赋值保存，你仍然可以通过<code>.Last.value</code>去获取。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('即使你上一条代码没有赋值保存，你仍然可以通过 <code>.Last.value</code> 去获取。');
+    });
+
+    test('handle spacing around inline code at both edges of its block (real-world case)', async ({ page }) => {
+      await page.setContent('<ul><li><code>npm start</code>是<code>npm run start</code></li></ul>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('li')!.innerHTML);
+      expect(result).toBe('<code>npm start</code> 是 <code>npm run start</code>');
+    });
+
+    test('keep inline code tight against full-width punctuation (real-world case)', async ({ page }) => {
+      await page.setContent('<p>上面代码中，<code>*</code>表示任意文件名，<code>**</code>表示任意一层子目录。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('上面代码中，<code>*</code> 表示任意文件名，<code>**</code> 表示任意一层子目录。');
+    });
+
+    test('keep inline code tight inside full-width brackets (real-world case)', async ({ page }) => {
+      await page.setContent('<p>甚至后来衍生出右箭头（<code>-&gt;</code>）这样更奇怪的赋值符号</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('甚至后来衍生出右箭头（<code>-&gt;</code>）这样更奇怪的赋值符号');
+    });
+
+    test('handle spacing around inline code inside a link (real-world case)', async ({ page }) => {
+      await page.setContent('<p>以及檢查<a href="/en-US/docs/Web/API/Response/ok"><code>Response.ok</code></a>的屬性是否為 true.</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('以及檢查 <a href="/en-US/docs/Web/API/Response/ok"><code>Response.ok</code></a> 的屬性是否為 true.');
+    });
+
+    test('handle spacing around inline code that holds CJK (real-world case)', async ({ page }) => {
+      await page.setContent('<p>カレントフォルダを変えるには、<code>cd フォルダの場所</code>を実行します。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('カレントフォルダを変えるには、<code>cd フォルダの場所</code> を実行します。');
+    });
+
+    test('keep half-width text tight against inline code (real-world case)', async ({ page }) => {
+      await page.setContent('<p>タブ間の移動は<code>gt</code>or<code>gT</code>で行う</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('タブ間の移動は <code>gt</code>or<code>gT</code> で行う');
+    });
+
+    test('not add a space where inline code ends with a space (real-world case)', async ({ page }) => {
+      await page.setContent('<p>起動時に指定したOption<code>--reload </code>はソースコードの変更を検知して自動で反映してくれるらしい。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('起動時に指定した Option<code>--reload </code>はソースコードの変更を検知して自動で反映してくれるらしい。');
+    });
+
+    test('not add a space around hidden inline code', async ({ page }) => {
+      await page.setContent('<p>使用<code hidden>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用<code hidden="">/kill</code>不能击杀它。');
+    });
+
+    test('not add a space around inline code under no-pangu-spacing', async ({ page }) => {
+      await page.setContent('<p class="no-pangu-spacing">使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用<code>/kill</code>不能击杀它。');
+    });
+
+    test('not add a second space around inline code on a second spacePage()', async ({ page }) => {
+      await page.setContent('<p>使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
     });
 
     test('skip spacing inside nested ignored containers', async ({ page }) => {
@@ -1189,6 +1340,24 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('body').innerHTML()).toBe(firstPass);
     });
 
+    test('should insert <pangu> between a link and inline code, but never between cells or list items', async ({ page }) => {
+      const cases = [
+        { html: '<a>編輯</a><code>delete</code>', expected: '<a>編輯</a><pangu> </pangu><code>delete</code>' },
+        {
+          html: '<table><tbody><tr><td><a>編輯</a></td><td><code>delete</code></td></tr></tbody></table>',
+          expected: '<table><tbody><tr><td><a>編輯</a></td><td><code>delete</code></td></tr></tbody></table>',
+        },
+        { html: '<ul><li><a>編輯</a></li><li><code>delete</code></li></ul>', expected: '<ul><li><a>編輯</a></li><li><code>delete</code></li></ul>' },
+      ];
+      await page.setContent(cases.map(({ html }, index) => `<div id="case-${index}">${html}</div>`).join(''));
+
+      await page.evaluate(() => pangu.spacePage());
+
+      for (const [index, { expected }] of cases.entries()) {
+        expect(await page.locator(`#case-${index}`).innerHTML()).toBe(expected);
+      }
+    });
+
     // FIXME: <mark> takes the boundary space inside, like <b>, where its highlight renders the space.
     // Adding it to spaceSensitiveTags reverses that documented contract, so it needs an ADR like ADR 0034
     test.fail('should keep boundary spaces outside <mark>', async ({ page }) => {
@@ -1223,15 +1392,15 @@ test.describe('BrowserPangu', () => {
     });
 
     test('should keep adding a space across an ignored island with inner whitespace', async ({ page }) => {
-      // Whitespace inside <code> is invisible to the scan, the island stays transparent
-      await page.setContent('<p id="test">字<code>a b</code>x</p>');
+      // Whitespace inside an ignored element is invisible to the scan, the island stays transparent
+      await page.setContent('<p id="test">字<span class="no-pangu-spacing">a b</span>x</p>');
 
       await page.evaluate(() => {
         pangu.spaceNode(document.getElementById('test')!);
       });
 
       const html = await page.evaluate(() => document.getElementById('test')!.innerHTML);
-      expect(html).toBe('字<code>a b</code> x');
+      expect(html).toBe('字<span class="no-pangu-spacing">a b</span> x');
     });
 
     test('should space across an inline boundary when the colon rule needs context beyond the pair (real-world case)', async ({ page }) => {
