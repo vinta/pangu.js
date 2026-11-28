@@ -13,7 +13,7 @@
 
 - For multi-step, ambiguous, broad, or high-risk work, state a short 3–5 item plan before editing, covering approach, files, verification, and consequential open questions. Implement narrow, well-scoped fixes directly after gathering context.
 - For model-assisted prompt experiments, use [prompt-experiments](.agents/skills/prompt-experiments/SKILL.md). Ordinary deterministic spacing fixes use the checks below.
-- Before writing code that uses dependencies, tools, browser or extension APIs, or release machinery, invoke `find-docs` and check current documentation. Use local source as needed; do not rely on training data for API or configuration details. For Context7 lookups, use the pre-resolved IDs below.
+- Before writing code that uses dependencies, tools, browser or extension APIs, or release machinery, invoke `find-docs` and check current documentation. Use local source as needed; do not rely on training data for API or configuration details.
 
 ## Verification
 
@@ -32,24 +32,3 @@
 - Do not run `npm publish` locally. npm publishing is handled by GitHub Actions through the `v*` tag workflow and Trusted Publishing.
 - Use `npm run bump-version <version>` only when the task explicitly asks for a release/version flow.
 - Before changing release or packaging scripts, verify their generated output paths.
-
-## Context7 Library IDs
-
-Pre-resolved IDs for the `find-docs` skill. Pass directly to `ctx7 docs`, skipping the `ctx7 library` step:
-
-| Tool              | `libraryId`                                    |
-| ----------------- | ---------------------------------------------- |
-| attw              | `/arethetypeswrong/arethetypeswrong.github.io` |
-| Chrome Extensions | `/websites/developer_chrome_extensions`        |
-| ESLint            | `/eslint/eslint`                               |
-| MDN Web Docs      | `/mdn/content`                                 |
-| Node.js           | `/nodejs/node`                                 |
-| npm               | `/websites/npmjs`                              |
-| Playwright        | `/microsoft/playwright`                        |
-| Prettier          | `/prettier/prettier`                           |
-| publint           | `/publint/publint`                             |
-| Shields.io        | `/websites/shields_io_badges`                  |
-| TypeScript        | `/websites/typescriptlang`                     |
-| typescript-eslint | `/typescript-eslint/typescript-eslint`         |
-| Vite              | `/vitejs/vite`                                 |
-| Vitest            | `/vitest-dev/vitest`                           |
