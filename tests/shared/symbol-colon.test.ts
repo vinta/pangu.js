@@ -22,6 +22,7 @@ describe('Symbol :', () => {
   it.fails('handle : symbol as label before parenthetical', () => {
     expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示: (正確台文寫法)，這個表述是否正確');
     expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考: (1) 在全球化的趨勢下，保持和發揚中華文化');
+    expect(pangu.spaceText('最好不要翻成毙敌数:(1)body count包括非軍事中的')).toBe('最好不要翻成毙敌数: (1) body count 包括非軍事中的');
   });
 
   it('handle : symbol as emoticon', () => {
