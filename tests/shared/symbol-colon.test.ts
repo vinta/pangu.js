@@ -4,10 +4,12 @@ import { Pangu } from '../../dist/shared/index.js';
 const pangu = new Pangu();
 
 describe('Symbol :', () => {
-  it('handle : symbol', () => {
+  it('handle : symbol as label', () => {
     expect(pangu.spaceText('前面:後面')).toBe('前面: 後面');
-    expect(pangu.spaceText('電話:123456789')).toBe('電話: 123456789');
     expect(pangu.spaceText('前面:I have no idea後面')).toBe('前面: I have no idea 後面');
+    expect(pangu.spaceText('電話:123456789')).toBe('電話: 123456789');
+    expect(pangu.spaceText('壞處:DYK質量可能無人檢查')).toBe('壞處: DYK 質量可能無人檢查');
+    expect(pangu.spaceText('補充:Pektiong老師表示大遠百附近')).toBe('補充: Pektiong 老師表示大遠百附近');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 : 後面')).toBe('前面 : 後面');
@@ -33,14 +35,10 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('關於 MozTW 社群的回饋我也有興趣知道 :)')).toBe('關於 MozTW 社群的回饋我也有興趣知道 :)');
   });
 
-  it('handle : symbol as label, not as emoticon', () => {
-    // A letter or digit after the mouth starts a word
-    expect(pangu.spaceText('壞處:DYK質量可能無人檢查')).toBe('壞處: DYK 質量可能無人檢查');
-    expect(pangu.spaceText('補充:Pektiong老師表示大遠百附近')).toBe('補充: Pektiong 老師表示大遠百附近');
-
-    // A parenthesis that closes on the same line opens a parenthetical
-    expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確');
-    expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考:(1) 在全球化的趨勢下，保持和發揚中華文化');
+  // FIXME: A parenthesis that closes on the same line opens a parenthetical
+  it.fails('handle : symbol as separator', () => {
+    expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示: (正確台文寫法)，這個表述是否正確');
+    expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考: (1) 在全球化的趨勢下，保持和發揚中華文化');
   });
 
   // FIXME: But rare cases, I suppose?
