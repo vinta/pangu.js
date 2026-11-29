@@ -994,6 +994,24 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('<kbd>Command</kbd> または Ctrl<kbd></kbd>+<kbd>キー</kbd> を押しながら');
     });
 
+    test('handle spacing around nested <kbd> elements', async ({ page }) => {
+      await page.setContent('<p>漢字<kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>漢字</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('漢字 <kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd> 漢字');
+    });
+
+    test('handle spacing around a <kbd> element inside a link', async ({ page }) => {
+      await page.setContent('<p>漢字<a href="#"><kbd>Ctrl</kbd></a>漢字</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('漢字 <a href="#"><kbd>Ctrl</kbd></a> 漢字');
+    });
+
     test('skip spacing inside nested ignored containers', async ({ page }) => {
       // Text inside nested ignored tags (code inside pre) should not be spaced
       // This validates that the TreeWalker filter is sufficient without canIgnoreNode
