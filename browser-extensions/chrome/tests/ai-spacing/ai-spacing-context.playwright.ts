@@ -303,6 +303,7 @@ test.describe('AI spacing DOM context', () => {
       '<code>程式碼</code>',
       '<kbd>Ctrl</kbd>',
       '<samp>/usr/bin</samp>',
+      "<tt>``like this''</tt>",
       '<span class="no-pangu-spacing">略過</span>',
       '<span contenteditable="true">編輯中</span>',
       '<span hidden>隱藏</span>',

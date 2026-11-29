@@ -858,6 +858,19 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('たとえば <samp>/usr/rms/emacs.tex</samp> という名前のファイルは、バッファー名‘<samp>emacs.tex</samp>’となります。');
     });
 
+    test('handle spacing around a <tt> element (real-world case)', async ({ page }) => {
+      await page.setContent(
+        "<p>同様に、<tt>``like this''</tt>のように2重のgrave\naccentとapostropheを使用した場合、これはダブルクォーテーションマークを使用した形式<tt>“like\nthis”</tt>のように変換されます。</p>",
+      );
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe(
+        "同様に、<tt>``like this''</tt> のように 2 重の grave\naccent と apostrophe を使用した場合、これはダブルクォーテーションマークを使用した形式 <tt>“like\nthis”</tt> のように変換されます。",
+      );
+    });
+
     test('handle spacing before a <kbd> element that starts with a symbol (real-world case)', async ({ page }) => {
       await page.setContent('<table><tbody><tr><td><kbd>⊞ Win</kbd>或<kbd>⊞ Win</kbd>+<kbd>R</kbd>后输入命令</td></tr></tbody></table>');
       await page.evaluate(() => {
