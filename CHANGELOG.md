@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### [pangu.js](https://www.npmjs.com/package/pangu)
+
+- `CJK:)` 和 `CJK:(` 的 `:` 不會變成 `：` 了，`CJK:(CJK)` 也一樣
+- `CJK:)CJK` 會變成 `CJK :) CJK`（`:(`、`:-)`、`:-(`、`:D`、`:P`、`:p` 也一樣）
+- 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
+
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 空格之神 AI 新增中文後面緊接 `+` 再接數字的判斷，例如把 `CJK+N` 分成 `CJK + N`
