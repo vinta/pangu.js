@@ -890,6 +890,16 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('在页面的 <code>&lt;/head&gt;</code>标签前中引入 <code>heti.css</code>样式文件：');
     });
 
+    test('not add a space on the side where a code element has a margin (real-world case)', async ({ page }) => {
+      // https://docusaurus.io/zh-CN/docs/installation (search dialog footer)
+      await page.setContent('<style>kbd { display: flex; margin-inline-end: 8px; padding: 2.4px 4.8px; }</style><ul><li><kbd><span>ESC</span></kbd><span>关闭</span></li></ul>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('li')!.innerHTML);
+      expect(result).toBe('<kbd><span>ESC</span></kbd><span>关闭</span>');
+    });
+
     test('not add a space around <code> under no-pangu-spacing', async ({ page }) => {
       await page.setContent('<p class="no-pangu-spacing">使用<code>/kill</code>不能击杀它。</p>');
       await page.evaluate(() => {
