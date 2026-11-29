@@ -18,6 +18,12 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('前面: I have no idea後面')).toBe('前面: I have no idea 後面');
   });
 
+  // FIXME: A parenthesis that closes on the same line opens a parenthetical
+  it.fails('handle : symbol as label before parenthetical', () => {
+    expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示: (正確台文寫法)，這個表述是否正確');
+    expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考: (1) 在全球化的趨勢下，保持和發揚中華文化');
+  });
+
   it('handle : symbol as emoticon', () => {
     expect(pangu.spaceText('前面:)後面')).toBe('前面 :) 後面');
     expect(pangu.spaceText('他只回一個:)就已讀了')).toBe('他只回一個 :) 就已讀了');
@@ -33,12 +39,6 @@ describe('Symbol :', () => {
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('關於 MozTW 社群的回饋我也有興趣知道 :)')).toBe('關於 MozTW 社群的回饋我也有興趣知道 :)');
-  });
-
-  // FIXME: A parenthesis that closes on the same line opens a parenthetical
-  it.fails('handle : symbol as separator', () => {
-    expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示: (正確台文寫法)，這個表述是否正確');
-    expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考: (1) 在全球化的趨勢下，保持和發揚中華文化');
   });
 
   // FIXME: But rare cases, I suppose?
