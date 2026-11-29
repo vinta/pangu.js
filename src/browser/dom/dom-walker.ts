@@ -9,6 +9,8 @@ export class DomWalker {
   public static readonly spaceLikeTags = /^(br|hr|i|img|pangu)$/i;
   public static readonly spaceSensitiveTags = /^(a|code|del|i|pre|s|strike|u)$/i;
 
+  public static readonly codeTags = /^code$/i;
+
   public static collectTextNodes(root: Node, reverse = false) {
     const nodes: (Text | Element)[] = [];
 
@@ -17,8 +19,8 @@ export class DomWalker {
       return nodes;
     }
 
-    // A walker never returns its root, and a page can add an inline code element on its own
-    if (root instanceof Element && this.isInlineCode(root)) {
+    // A walker never returns its root, and a page can add a code element on its own
+    if (root instanceof Element && this.isCodeElement(root)) {
       return [root];
     }
 
@@ -85,7 +87,7 @@ export class DomWalker {
     return false;
   }
 
-  // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the inline code elements
+  // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the code elements
   private static createTextWalker(root: Node) {
     return document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: (node) => {
@@ -93,7 +95,7 @@ export class DomWalker {
           if (!this.isIgnoredElement(node)) {
             return NodeFilter.FILTER_SKIP;
           }
-          return this.isInlineCode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          return this.isCodeElement(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         }
 
         if (!node.nodeValue || !/\S/.test(node.nodeValue)) {
@@ -106,8 +108,8 @@ export class DomWalker {
   }
 
   // A <code> element outside any other ignored element. Its text is never collected, but the element itself is, so boundary spacing can put a space outside it. See ADR 0037
-  public static isInlineCode(element: Element) {
-    return /^code$/i.test(element.nodeName) && /\S/.test(element.textContent) && !(element.parentNode && this.isIgnoredNode(element.parentNode));
+  public static isCodeElement(element: Element) {
+    return this.codeTags.test(element.nodeName) && /\S/.test(element.textContent) && !(element.parentNode && this.isIgnoredNode(element.parentNode));
   }
 
   public static isIgnoredNode(node: Node) {

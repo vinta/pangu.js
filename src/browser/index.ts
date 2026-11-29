@@ -30,8 +30,8 @@ export class BrowserPangu extends Pangu {
   private static readonly trailingWhitespace = /\s$/;
   private static readonly leadingWhitespace = /^\s/;
 
-  // Inline code reads as one ANS letter at a boundary, whatever it holds: its own first character would bring a symbol reading, and a leading slash stays tight. See ADR 0037
-  private static readonly inlineCodeJunctionText = 'A';
+  // A code element reads as one ANS letter at a boundary, whatever it holds: its own first character would bring a symbol reading, and a leading slash stays tight. See ADR 0037
+  private static readonly codeElementJunctionText = 'A';
 
   // Pre-paint re-space stays bounded: subtrees with more text nodes than this fall back to the queue
   private static readonly maxSyncTextNodes = 256;
@@ -167,8 +167,8 @@ export class BrowserPangu extends Pangu {
 
         // Keep the whole ASCII word before a sign, so a truncated NotAB+ cannot look like the listed AB+
         const currentTail =
-          currentTextNode instanceof Text ? (currentTextNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentTextNode.data.slice(-3)) : BrowserPangu.inlineCodeJunctionText;
-        const nextFirst = nextTextNode instanceof Text ? nextTextNode.data.slice(0, 1) : BrowserPangu.inlineCodeJunctionText;
+          currentTextNode instanceof Text ? (currentTextNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentTextNode.data.slice(-3)) : BrowserPangu.codeElementJunctionText;
+        const nextFirst = nextTextNode instanceof Text ? nextTextNode.data.slice(0, 1) : BrowserPangu.codeElementJunctionText;
 
         const boundarySpacingDecision = decideBoundarySpacing({
           currentTail,
