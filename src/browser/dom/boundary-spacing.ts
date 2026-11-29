@@ -2,7 +2,7 @@ import { ANY_CJK, pangu } from '../../shared/index.js';
 
 const QUOTE = /["\u201c\u201d]/;
 
-// Where the space goes at the boundary between two adjacent text nodes
+// Where the space goes at the boundary between two adjacent content nodes
 export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
 
 // What a single text node needs before its boundaries are considered

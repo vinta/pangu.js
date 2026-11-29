@@ -11,7 +11,7 @@ export class DomWalker {
 
   public static readonly codeTags = /^(code|kbd|pre|samp)$/i;
 
-  public static collectTextNodes(root: Node, reverse = false) {
+  public static collectContentNodes(root: Node, reverse = false) {
     const nodes: (Text | Element)[] = [];
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- JS callers can pass a missing element
@@ -24,7 +24,7 @@ export class DomWalker {
       return [root];
     }
 
-    const walker = this.createTextWalker(root);
+    const walker = this.createContentWalker(root);
 
     while (walker.nextNode()) {
       const { currentNode } = walker;
@@ -36,24 +36,24 @@ export class DomWalker {
     return reverse ? nodes.reverse() : nodes;
   }
 
-  // The nearest node collectTextNodes() would return before or after the given one, across inline ancestors. The search stops at the closest block ancestor, since boundary spacing never crosses
+  // The nearest node collectContentNodes() would return before or after the given one, across inline ancestors. The search stops at the closest block ancestor, since boundary spacing never crosses
   // a block edge, and at <body>, so a body text node never pairs with the title
-  public static findAdjacentTextNode(textNode: Text | Element, direction: 'previous' | 'next') {
-    let root: Node = textNode;
+  public static findAdjacentContentNode(contentNode: Text | Element, direction: 'previous' | 'next') {
+    let root: Node = contentNode;
     while (root.parentNode && root !== document.body && !this.blockTags.test(root.nodeName)) {
       root = root.parentNode;
     }
-    const walker = this.createTextWalker(root);
-    walker.currentNode = textNode;
+    const walker = this.createContentWalker(root);
+    walker.currentNode = contentNode;
     const adjacentNode = direction === 'previous' ? walker.previousNode() : walker.nextNode();
     return adjacentNode instanceof Text || adjacentNode instanceof Element ? adjacentNode : null;
   }
 
   // The highest ancestor that starts (edge 'first') or ends (edge 'last') with the
-  // given text node. Stops ON a space-sensitive element, so the returned boundary
+  // given content node. Stops ON a space-sensitive element, so the returned boundary
   // node can be the <a> itself
-  public static findBoundaryNode(textNode: Node, edge: 'first' | 'last') {
-    let node: Node = textNode;
+  public static findBoundaryNode(contentNode: Node, edge: 'first' | 'last') {
+    let node: Node = contentNode;
     while (node.parentNode && !this.spaceSensitiveTags.test(node.nodeName) && (edge === 'first' ? this.isFirstTextChild(node.parentNode, node) : this.isLastTextChild(node.parentNode, node))) {
       node = node.parentNode;
     }
@@ -88,7 +88,7 @@ export class DomWalker {
   }
 
   // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the code elements
-  private static createTextWalker(root: Node) {
+  private static createContentWalker(root: Node) {
     return document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: (node) => {
         if (node instanceof Element) {

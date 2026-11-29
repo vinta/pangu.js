@@ -43,7 +43,7 @@ Alternatives rejected:
 - A `<pre>` is a block by default, and a `<code>` styled as a block still counts as a code element. Their spaces land at a line edge, where they do not render. Under a parent with `white-space: pre-wrap`, they do render. A `<pre>` styled inline gets visible spaces on both sides, like a `<code>`.
 - A code element shares the limitation links have: `<a>CJK</a><b><code>A</code></b>` gets no space, because the `<pangu>` would be the first child of `<b>` and is removed. The same rule keeps a `<pangu>` from landing between table cells or list items.
 - A hidden code element gets no space, by the hidden check that links use.
-- `DomWalker.collectTextNodes()` and `DomWalker.findAdjacentTextNode()` return code elements next to text nodes.
+- `DomWalker.collectContentNodes()` and `DomWalker.findAdjacentContentNode()` return code elements next to text nodes.
 - The walker's filter runs for every element now, not only for text nodes.
 - Native text-autospace still applies inside `<kbd>` and `<samp>`, because the extension's stylesheet does not list them.
 - AI spacing steps past `<kbd>` and `<samp>` when it reads a candidate's sentence, as it does `<code>`.
@@ -51,4 +51,4 @@ Alternatives rejected:
 - For a code element, the result of `spaceNode()` now depends on the page's CSS. Boxed code with no margin still gets the space, as on zh.wikipedia, GitHub, and wangdoc.com.
 - A negative margin is ignored, and the margin is read whatever the element's `display` is.
 - No page in the survey had a margin on one side only with CJK touching it.
-- Glossary: code element is a new entry. Boundary spacing no longer lists an ignored tag between two text nodes as a case where nothing is added, which the code never did: `CJK A<pre>...</pre>CJK` already got a space after the `<pre>`.
+- Glossary: code element and content node are new entries. Boundary spacing no longer lists an ignored tag between two text nodes as a case where nothing is added, which the code never did: `CJK A<pre>...</pre>CJK` already got a space after the `<pre>`.

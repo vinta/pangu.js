@@ -33,8 +33,8 @@ export class BrowserPangu extends Pangu {
   // A code element reads as one ANS letter at a boundary, whatever it holds: its own first character would bring a symbol reading, and a leading slash stays tight. See ADR 0037
   private static readonly codeElementJunctionText = 'A';
 
-  // Pre-paint re-space stays bounded: subtrees with more text nodes than this fall back to the queue
-  private static readonly maxSyncTextNodes = 256;
+  // Pre-paint re-space stays bounded: subtrees with more content nodes than this fall back to the queue
+  private static readonly maxSyncContentNodes = 256;
 
   private autoSpacePageObserver: MutationObserver | null = null;
 
@@ -49,7 +49,7 @@ export class BrowserPangu extends Pangu {
   public readonly taskScheduler = new TaskScheduler();
   public readonly visibilityDetector = new VisibilityDetector();
 
-  // A callback called after spaceTextNodes() settles a batch of text nodes, carrying each node's text before/after spacing
+  // A callback called after spaceContentNodes() settles a batch of text nodes, carrying each node's text before/after spacing
   // The Chrome extension's AI spacing uses it to apply late fixes from LLM
   public onTextNodesSettled: ((settledTextNodes: SettledTextNode[]) => void) | null = null;
 
@@ -90,8 +90,8 @@ export class BrowserPangu extends Pangu {
 
   public spaceNode(node: Node) {
     // Only process nodes with actual content (excluding text nodes that contain only whitespace)
-    const textNodes = DomWalker.collectTextNodes(node, true);
-    this.schedule(() => this.spaceTextNodes(textNodes));
+    const contentNodes = DomWalker.collectContentNodes(node, true);
+    this.schedule(() => this.spaceContentNodes(contentNodes));
   }
 
   public stopAutoSpacePage() {
@@ -126,60 +126,60 @@ export class BrowserPangu extends Pangu {
     return display === 'grid' || display === 'inline-grid' || display === 'flex' || display === 'inline-flex';
   }
 
-  private spaceTextNodes(textNodes: (Text | Element)[]) {
+  private spaceContentNodes(contentNodes: (Text | Element)[]) {
     // Visibility answers are memoized per batch; styles may change between batches
     this.visibilityDetector.clearCache();
 
     // Text nodes waiting for the batch to settle: unspaced text captured now, settled text read at the batch tail
     const unsettledTextNodes: UnsettledTextNode[] = [];
 
-    let nextTextNode: Text | Element | null = null;
+    let nextContentNode: Text | Element | null = null;
 
     // Process nodes in the order provided
-    for (const currentTextNode of textNodes) {
-      if (currentTextNode instanceof Text) {
+    for (const currentContentNode of contentNodes) {
+      if (currentContentNode instanceof Text) {
         // A node holding a late fix takes part in boundary spacing only: text spacing would undo the fix. The host still gets it at the batch tail, since a boundary can rewrite it
-        if (this.holdsLateFix(currentTextNode)) {
+        if (this.holdsLateFix(currentContentNode)) {
           if (this.onTextNodesSettled) {
-            unsettledTextNodes.push({ node: currentTextNode, unspaced: currentTextNode.data });
+            unsettledTextNodes.push({ node: currentContentNode, unspaced: currentContentNode.data });
           }
         } else {
-          this.applyTextNodeSpacing(currentTextNode, unsettledTextNodes);
+          this.applyTextNodeSpacing(currentContentNode, unsettledTextNodes);
         }
       }
 
-      // Boundary between this text node and the following one, for every adjacent pair rather than only nested tags. The list is in reverse document order, so nextTextNode is the previously visited node
-      if (nextTextNode) {
+      // Boundary between this content node and the following one, for every adjacent pair rather than only nested tags. The list is in reverse document order, so nextContentNode is the previously visited node
+      if (nextContentNode) {
         // Superscripts attach to their base, including when their text is wrapped in a link or another inline element
-        const nextSuperscript: Element | null | undefined = nextTextNode.parentElement?.closest('sup');
-        if (nextSuperscript && !nextSuperscript.contains(currentTextNode)) {
-          nextTextNode = currentTextNode;
+        const nextSuperscript: Element | null | undefined = nextContentNode.parentElement?.closest('sup');
+        if (nextSuperscript && !nextSuperscript.contains(currentContentNode)) {
+          nextContentNode = currentContentNode;
           continue;
         }
 
-        const currentBoundaryNode = DomWalker.findBoundaryNode(currentTextNode, 'last');
-        const nextBoundaryNode = DomWalker.findBoundaryNode(nextTextNode, 'first');
-        const { whitespaceBetween, contentBetween, spaceLikeBetween, blockEdgeBetween } = this.scanBetweenTextNodes(currentTextNode, nextTextNode);
+        const currentBoundaryNode = DomWalker.findBoundaryNode(currentContentNode, 'last');
+        const nextBoundaryNode = DomWalker.findBoundaryNode(nextContentNode, 'first');
+        const { whitespaceBetween, contentBetween, spaceLikeBetween, blockEdgeBetween } = this.scanBetweenContentNodes(currentContentNode, nextContentNode);
 
         // Stable bindings for the lazy facts: the loop variables are reassigned across iterations
-        const currentNode = currentTextNode;
-        const nextNode = nextTextNode;
+        const currentNode = currentContentNode;
+        const nextNode = nextContentNode;
 
         // Keep the whole ASCII word before a sign, so a truncated NotAB+ cannot look like the listed AB+
         const currentTail =
-          currentTextNode instanceof Text ? (currentTextNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentTextNode.data.slice(-3)) : BrowserPangu.codeElementJunctionText;
-        const nextFirst = nextTextNode instanceof Text ? nextTextNode.data.slice(0, 1) : BrowserPangu.codeElementJunctionText;
+          currentContentNode instanceof Text ? (currentContentNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentContentNode.data.slice(-3)) : BrowserPangu.codeElementJunctionText;
+        const nextFirst = nextContentNode instanceof Text ? nextContentNode.data.slice(0, 1) : BrowserPangu.codeElementJunctionText;
 
         const boundarySpacingDecision = decideBoundarySpacing({
           currentTail,
           nextFirst,
-          currentEndsWithSpace: BrowserPangu.trailingWhitespace.test(currentTextNode.textContent),
-          nextStartsWithSpace: BrowserPangu.leadingWhitespace.test(nextTextNode.textContent),
+          currentEndsWithSpace: BrowserPangu.trailingWhitespace.test(currentContentNode.textContent),
+          nextStartsWithSpace: BrowserPangu.leadingWhitespace.test(nextContentNode.textContent),
           whitespaceBetween,
           contentBetween,
           spaceLikeBetween,
           blockEdgeBetween,
-          currentBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(currentBoundaryNode.nodeName) || currentTextNode.parentElement?.closest('sup')?.contains(nextTextNode) === false,
+          currentBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(currentBoundaryNode.nodeName) || currentContentNode.parentElement?.closest('sup')?.contains(nextContentNode) === false,
           nextBoundaryIsIgnored: DomWalker.ignoredTags.test(nextBoundaryNode.nodeName),
           nextBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(nextBoundaryNode.nodeName),
           precedingNodeHidden: () => this.isPrecedingNodeHidden(nextNode),
@@ -191,25 +191,25 @@ export class BrowserPangu extends Pangu {
 
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
         // Full-node spacing already preserved listed suffixes; a truncated tail can split them again
-        if (boundarySpacingDecision !== 'none' && currentTextNode instanceof Text && !this.holdsLateFix(currentTextNode) && !NAME_SUFFIX_AT_END.test(currentTextNode.data)) {
+        if (boundarySpacingDecision !== 'none' && currentContentNode instanceof Text && !this.holdsLateFix(currentContentNode) && !NAME_SUFFIX_AT_END.test(currentContentNode.data)) {
           const respacedTail = respaceCurrentTail(currentTail, nextFirst);
           if (respacedTail !== null) {
-            currentTextNode.data = currentTextNode.data.slice(0, currentTextNode.data.length - currentTail.length) + respacedTail;
-            this.lastWrittenData.set(currentTextNode, currentTextNode.data);
+            currentContentNode.data = currentContentNode.data.slice(0, currentContentNode.data.length - currentTail.length) + respacedTail;
+            this.lastWrittenData.set(currentContentNode, currentContentNode.data);
           }
         }
 
         switch (boundarySpacingDecision) {
           case 'prepend-next':
-            if (nextTextNode instanceof Text) {
-              nextTextNode.data = ` ${nextTextNode.data}`;
-              this.lastWrittenData.set(nextTextNode, nextTextNode.data);
+            if (nextContentNode instanceof Text) {
+              nextContentNode.data = ` ${nextContentNode.data}`;
+              this.lastWrittenData.set(nextContentNode, nextContentNode.data);
             }
             break;
           case 'append-current':
-            if (currentTextNode instanceof Text) {
-              currentTextNode.data = `${currentTextNode.data} `;
-              this.lastWrittenData.set(currentTextNode, currentTextNode.data);
+            if (currentContentNode instanceof Text) {
+              currentContentNode.data = `${currentContentNode.data} `;
+              this.lastWrittenData.set(currentContentNode, currentContentNode.data);
             }
             break;
           case 'insert-element':
@@ -220,7 +220,7 @@ export class BrowserPangu extends Pangu {
         }
       }
 
-      nextTextNode = currentTextNode;
+      nextContentNode = currentContentNode;
     }
 
     // At this point, the text nodes in this batch are "settled": the loop above is over, so nothing in this batch writes to them again
@@ -278,27 +278,27 @@ export class BrowserPangu extends Pangu {
 
   // Same processing as the queued paths, but synchronous, for pre-paint re-spacing
   // inside the MutationObserver callback. Returns false when the subtree exceeds
-  // maxTextNodes, so the caller can fall back to the debounced queue
-  private spaceNodeSync(node: Node, maxTextNodes: number) {
-    const textNodes = DomWalker.collectTextNodes(node);
-    if (textNodes.length > maxTextNodes) {
+  // maxContentNodes, so the caller can fall back to the debounced queue
+  private spaceNodeSync(node: Node, maxContentNodes: number) {
+    const contentNodes = DomWalker.collectContentNodes(node);
+    if (contentNodes.length > maxContentNodes) {
       return false;
     }
-    this.spaceTextNodes(this.withNeighborTextNodes(textNodes).reverse());
+    this.spaceContentNodes(this.withNeighborContentNodes(contentNodes).reverse());
     return true;
   }
 
-  // A mutated node's text nodes plus the text node on each side, so the junction with an unchanged sibling is paired too: a placeholder span filled after the page was spaced sits tight against
+  // A mutated node's content nodes plus the content node on each side, so the junction with an unchanged sibling is paired too: a placeholder span filled after the page was spaced sits tight against
   // text the page pass already settled
-  private withNeighborTextNodes(textNodes: (Text | Element)[]) {
-    const firstTextNode = textNodes[0];
-    const lastTextNode = textNodes.at(-1);
-    if (!firstTextNode || !lastTextNode) {
-      return textNodes;
+  private withNeighborContentNodes(contentNodes: (Text | Element)[]) {
+    const firstContentNode = contentNodes[0];
+    const lastContentNode = contentNodes.at(-1);
+    if (!firstContentNode || !lastContentNode) {
+      return contentNodes;
     }
-    const previousTextNode = DomWalker.findAdjacentTextNode(firstTextNode, 'previous');
-    const nextTextNode = DomWalker.findAdjacentTextNode(lastTextNode, 'next');
-    return [...(previousTextNode ? [previousTextNode] : []), ...textNodes, ...(nextTextNode ? [nextTextNode] : [])];
+    const previousContentNode = DomWalker.findAdjacentContentNode(firstContentNode, 'previous');
+    const nextContentNode = DomWalker.findAdjacentContentNode(lastContentNode, 'next');
+    return [...(previousContentNode ? [previousContentNode] : []), ...contentNodes, ...(nextContentNode ? [nextContentNode] : [])];
   }
 
   private hasSpacedTextInSubtree(node: Node) {
@@ -338,8 +338,8 @@ export class BrowserPangu extends Pangu {
     return null;
   }
 
-  private scanBetweenTextNodes(currentTextNode: Node, nextTextNode: Node) {
-    // Scan the document-order gap between the two text nodes. Whitespace text
+  private scanBetweenContentNodes(currentContentNode: Node, nextContentNode: Node) {
+    // Scan the document-order gap between the two content nodes. Whitespace text
     // or a space-like element (an avatar <img> leading the next link) means the
     // nodes are already separated. Collectable text (checked
     // through the same DomWalker rules that build the list, so ignored islands
@@ -368,18 +368,18 @@ export class BrowserPangu extends Pangu {
       }
     };
 
-    // Climb from the current text node, scanning the following siblings at each
-    // level until one holds the next text node. The climb never escapes the
-    // common ancestor because the next text node is found below it first
+    // Climb from the current content node, scanning the following siblings at each
+    // level until one holds the next content node. The climb never escapes the
+    // common ancestor because the next content node is found below it first
     let containerOfNext: Node | null = null;
-    let node: Node | null = currentTextNode;
+    let node: Node | null = currentContentNode;
     while (node && !containerOfNext) {
       if (DomWalker.blockTags.test(node.nodeName)) {
         blockEdgeBetween = true;
         break;
       }
       let sibling = node.nextSibling;
-      while (sibling && !sibling.contains(nextTextNode)) {
+      while (sibling && !sibling.contains(nextContentNode)) {
         scan(sibling);
         sibling = sibling.nextSibling;
       }
@@ -387,15 +387,15 @@ export class BrowserPangu extends Pangu {
       node = node.parentNode;
     }
 
-    // Descend to the next text node, scanning the children before its path at
-    // each level. Nothing past the next text node is ever visited
-    while (containerOfNext && containerOfNext !== nextTextNode) {
+    // Descend to the next content node, scanning the children before its path at
+    // each level. Nothing past the next content node is ever visited
+    while (containerOfNext && containerOfNext !== nextContentNode) {
       if (DomWalker.blockTags.test(containerOfNext.nodeName)) {
         blockEdgeBetween = true;
         break;
       }
       let child: Node | null = containerOfNext.firstChild;
-      while (child && !child.contains(nextTextNode)) {
+      while (child && !child.contains(nextContentNode)) {
         scan(child);
         child = child.nextSibling;
       }
@@ -469,7 +469,7 @@ export class BrowserPangu extends Pangu {
           return;
         }
 
-        // Merge all queued nodes' text nodes into one reverse-document-order pass,
+        // Merge all queued nodes' content nodes into one reverse-document-order pass,
         // so boundary spacing sees pairs that span separately queued nodes.
         // Sort into document order first (mutation order is not document order)
         // and drop duplicate nodes (a parent and its child can both be queued)
@@ -480,20 +480,20 @@ export class BrowserPangu extends Pangu {
           return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
         });
 
-        const seenTextNodes = new Set<Node>();
-        const allTextNodes: (Text | Element)[] = [];
+        const seenContentNodes = new Set<Node>();
+        const allContentNodes: (Text | Element)[] = [];
         for (const node of nodesToProcess) {
-          const textNodes = DomWalker.collectTextNodes(node);
-          for (const textNode of this.withNeighborTextNodes(textNodes)) {
-            if (!seenTextNodes.has(textNode)) {
-              seenTextNodes.add(textNode);
-              allTextNodes.push(textNode);
+          const contentNodes = DomWalker.collectContentNodes(node);
+          for (const contentNode of this.withNeighborContentNodes(contentNodes)) {
+            if (!seenContentNodes.has(contentNode)) {
+              seenContentNodes.add(contentNode);
+              allContentNodes.push(contentNode);
             }
           }
         }
-        allTextNodes.reverse();
+        allContentNodes.reverse();
 
-        this.schedule(() => this.spaceTextNodes(allTextNodes));
+        this.schedule(() => this.spaceContentNodes(allContentNodes));
       },
       nodeDelayMs,
       nodeMaxWaitMs,
@@ -541,7 +541,7 @@ export class BrowserPangu extends Pangu {
 
                 // The current text node's data doesn't match what we last wrote, which usually means there is a page re-render
                 // So re-space it before the next paint so the re-render never paints
-                if (this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncTextNodes)) {
+                if (this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncContentNodes)) {
                   break;
                 }
               }
@@ -555,12 +555,12 @@ export class BrowserPangu extends Pangu {
             // New nodes added to DOM (e.g., innerHTML change, appendChild)
             for (const node of mutation.addedNodes) {
               if (node.nodeType === Node.ELEMENT_NODE) {
-                if (removedSpacedContent && this.spaceNodeSync(node, BrowserPangu.maxSyncTextNodes)) {
+                if (removedSpacedContent && this.spaceNodeSync(node, BrowserPangu.maxSyncContentNodes)) {
                   continue;
                 }
                 queue.push(node); // Element added, process its text content
               } else if (node.nodeType === Node.TEXT_NODE && node.parentNode) {
-                if (removedSpacedContent && this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncTextNodes)) {
+                if (removedSpacedContent && this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncContentNodes)) {
                   continue;
                 }
                 queue.push(node.parentNode); // Text node added, process its parent

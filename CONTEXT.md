@@ -18,11 +18,14 @@ Alphabetical letters, numerical digits, and symbols. When an ANS character is ad
 Inserting whitespace between CJK and ANS characters inside one string. On a page that string is one text node's data; for the string API it is the whole input.
 
 **Boundary spacing**:
-Deciding whether whitespace goes between two adjacent text nodes on a page, and where it goes. `CJK<b>A</b>` gets the space at the start of the `A` node. `CJK<a>A</a>` gets the space at the end of the `CJK` node, because a link, underline, or strike-through would render a space that is added inside it. `CJK<i>A</i>` does too, because an `<i>` can be an icon drawn from its text, which drops a space added inside it; see ADR 0034. `CJK<code>A</code>` does too, because pangu never writes inside a **code element**. `<a>A</a><a>CJK</a>` gets a pangu element between the links. In two cases, nothing is added: whitespace, a block edge, an image, an icon with no text, a line break, or a **code element**'s own margin already separates the nodes, or one node is hidden.
+Deciding whether whitespace goes between two adjacent **content nodes** on a page, and where it goes. `CJK<b>A</b>` gets the space at the start of the `A` node. `CJK<a>A</a>` gets the space at the end of the `CJK` node, because a link, underline, or strike-through would render a space that is added inside it. `CJK<i>A</i>` does too, because an `<i>` can be an icon drawn from its text, which drops a space added inside it; see ADR 0034. `CJK<code>A</code>` does too, because pangu never writes inside a **code element**. `<a>A</a><a>CJK</a>` gets a pangu element between the links. In two cases, nothing is added: whitespace, a block edge, an image, an icon with no text, a line break, or a **code element**'s own margin already separates the nodes, or one node is hidden.
 
 **Code element**:
 A `<code>`, `<kbd>`, `<pre>`, or `<samp>` element that is not inside another **code element**, an element with `contenteditable`, or an element with the `no-pangu-spacing` class. **Text spacing** never runs inside it. **Boundary spacing** reads it as one ANS letter, whatever it holds: CJK next to it is spaced from it unless the element's own margin on that side is greater than zero, and ANS next to it stays tight (`CJK <code>/A</code> CJK`, `A<code>CJK</code>A`). The space goes outside the element. See ADR 0037.
 _Avoid_: inline code
+
+**Content node**:
+A `Text` node with non-whitespace data, or a **code element**. **Boundary spacing** reads content nodes in document order.
 
 **Decision**:
 What the rules choose for one text node or one boundary before pangu writes anything. A boundary spacing decision says where the space goes: nowhere, at the start of the next text node, at the end of the current one, or in a pangu element between them. A text node decision says what the node needs first: trim its leading space, prepend a space, or apply text spacing. A decision is computed from facts alone, with no DOM access, so it runs in vitest. The classifier never makes a decision; it answers with a label.

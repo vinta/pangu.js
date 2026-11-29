@@ -22,7 +22,7 @@ function keepsNewlines(textNode: Text) {
 }
 
 export function readSentence(node: Text, unspaced: string, at: number, unspacedByNode: ReadonlyMap<Text, string>) {
-  // A hidden, ignored, superscript, or subscript sibling is stepped past without ending the sentence, the way core's scanBetweenTextNodes() treats an ignored island as invisible; such an ancestor of the candidate ends its side
+  // A hidden, ignored, superscript, or subscript sibling is stepped past without ending the sentence, the way core's scanBetweenContentNodes() treats an ignored island as invisible; such an ancestor of the candidate ends its side
   function isHidden(element: Element) {
     return pangu.visibilityDetector.shouldSkipSpacingAfterNode(element);
   }
