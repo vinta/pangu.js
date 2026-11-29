@@ -785,6 +785,24 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
     });
 
+    test('handle spacing around a <pre> element', async ({ page }) => {
+      await page.setContent('<div>使用<pre>/kill</pre>不能击杀它。</div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('使用 <pre>/kill</pre> 不能击杀它。');
+    });
+
+    test('not add a space where a <pre> element ends with a space', async ({ page }) => {
+      await page.setContent('<div>Option<pre>--reload </pre>は</div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('Option<pre>--reload </pre>は');
+    });
+
     test('skip spacing inside nested ignored containers', async ({ page }) => {
       // Text inside nested ignored tags (code inside pre) should not be spaced
       // This validates that the TreeWalker filter is sufficient without canIgnoreNode
@@ -793,11 +811,7 @@ test.describe('BrowserPangu', () => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
-      // Text outside ignored containers gets spaced
-      expect(result).toContain('漢字 abc');
-      expect(result).toContain('漢字 ghi');
-      // Text inside <pre><code> must stay untouched
-      expect(result).toContain('<pre><code>漢字def</code></pre>');
+      expect(result).toBe('漢字 abc<pre><code>漢字def</code></pre> 漢字 ghi');
     });
 
     test('handle input field values by preserving them', async ({ page }) => {

@@ -342,7 +342,7 @@ export class BrowserPangu extends Pangu {
     // or a space-like element (an avatar <img> leading the next link) means the
     // nodes are already separated. Collectable text (checked
     // through the same DomWalker rules that build the list, so ignored islands
-    // like <pre> do not count) means the nodes are not adjacent at all
+    // like <textarea> do not count) means the nodes are not adjacent at all
     let whitespaceBetween = false;
     let contentBetween = false;
     let spaceLikeBetween = false;
@@ -359,7 +359,7 @@ export class BrowserPangu extends Pangu {
       } else if (node instanceof Element && DomWalker.spaceLikeTags.test(node.nodeName)) {
         spaceLikeBetween = true;
       } else if (node instanceof Element && !DomWalker.isIgnoredElement(node)) {
-        // Descend so wrapped whitespace counts too. Ignored islands like <pre>
+        // Descend so wrapped whitespace counts too. Ignored islands like <textarea>
         // stay invisible, matching how the nodes themselves are collected
         for (let child = node.firstChild; child; child = child.nextSibling) {
           scan(child);

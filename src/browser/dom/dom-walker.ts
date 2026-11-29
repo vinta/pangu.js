@@ -9,7 +9,7 @@ export class DomWalker {
   public static readonly spaceLikeTags = /^(br|hr|i|img|pangu)$/i;
   public static readonly spaceSensitiveTags = /^(a|code|del|i|pre|s|strike|u)$/i;
 
-  public static readonly codeTags = /^code$/i;
+  public static readonly codeTags = /^(code|pre)$/i;
 
   public static collectTextNodes(root: Node, reverse = false) {
     const nodes: (Text | Element)[] = [];
@@ -107,7 +107,7 @@ export class DomWalker {
     });
   }
 
-  // A <code> element outside any other ignored element. Its text is never collected, but the element itself is, so boundary spacing can put a space outside it. See ADR 0037
+  // A <code> or <pre> element outside any other ignored element. Its text is never collected, but the element itself is, so boundary spacing can put a space outside it. See ADR 0037
   public static isCodeElement(element: Element) {
     return this.codeTags.test(element.nodeName) && /\S/.test(element.textContent) && !(element.parentNode && this.isIgnoredNode(element.parentNode));
   }
