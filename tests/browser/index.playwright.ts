@@ -49,6 +49,48 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('小明在開發軟體時總是嚴格地遵循各項協定與標準，直到他看了 ISO 3166-1');
     });
 
+    test('skip dynamic content added inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test">漢字</p></div>');
+
+      await page.evaluate(() => {
+        pangu.autoSpacePage();
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const span = document.createElement('span');
+        span.textContent = 'abc漢字1';
+        document.getElementById('test')!.appendChild(span);
+      });
+
+      await page.clock.runFor(600);
+
+      const result = await page.evaluate(() => document.body.innerHTML);
+      expect(result).toBe('<div contenteditable="true"><p id="test">漢字<span>abc漢字1</span></p></div>');
+    });
+
+    test('skip dynamic content added inside a contenteditable="false" element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test" contenteditable="false">漢字</p></div>');
+
+      await page.evaluate(() => {
+        pangu.autoSpacePage();
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const span = document.createElement('span');
+        span.textContent = 'abc漢字1';
+        document.getElementById('test')!.appendChild(span);
+      });
+
+      await page.clock.runFor(600);
+
+      const result = await page.evaluate(() => document.body.innerHTML);
+      expect(result).toBe('<div contenteditable="true"><p id="test" contenteditable="false">漢字<span>abc漢字1</span></p></div>');
+    });
+
     test('handle boundary between sibling nodes added in one mutation batch', async ({ page }) => {
       await page.setContent('<div id="container"></div>');
 
@@ -475,6 +517,69 @@ test.describe('BrowserPangu', () => {
       });
       // prettier-ignore
       expect(result).toBe('Rev. (Reverend；牧師的尊稱) \n    這個縮寫嚴格來說並不是一項頭銜，而是形容詞。所以，它應該這樣使用："We \n    invited the Rev. Alan Darling." 或\u00a0 "We\u00a0 invited the Rev. Mr. \n    Darling." ，而非 "We invited the Rev. Darling." 我們也不可以說\u00a0 \n    "We invited the reverend to dinner." -- Only a cad would invite the rev. (只有下流的人才會招致批評：句中的 \n    rev. 是 review 的縮寫，算是雙關語) ');
+    });
+
+    test('skip an element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test">abc漢字1</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p id="test">abc漢字1</p></div>');
+    });
+
+    test('skip a contenteditable="false" element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p>漢字<span id="test" contenteditable="false">abc漢字1</span>漢字</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p>漢字<span id="test" contenteditable="false">abc漢字1</span>漢字</p></div>');
+    });
+
+    test('skip a contenteditable="false" element inside a contenteditable element under <body>', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p>漢字<span contenteditable="false">abc漢字1</span>漢字</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p>漢字<span contenteditable="false">abc漢字1</span>漢字</p></div>');
+    });
+
+    test('skip a code element under no-pangu-spacing', async ({ page }) => {
+      await page.setContent('<p class="no-pangu-spacing">漢字<code id="test">abc漢字1</code>漢字</p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p class="no-pangu-spacing">漢字<code id="test">abc漢字1</code>漢字</p>');
+    });
+
+    test('skip an ignored element', async ({ page }) => {
+      await page.setContent('<p>漢字<textarea id="test">abc漢字1</textarea></p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p>漢字<textarea id="test">abc漢字1</textarea></p>');
+    });
+
+    test('skip text inside an element inside <pre>', async ({ page }) => {
+      await page.setContent('<div>漢字<pre><span>abc漢字1</span></pre>漢字</div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div>漢字 <pre><span>abc漢字1</span></pre> 漢字</div>');
+    });
+
+    test('skip text inside a code element inside an inline element', async ({ page }) => {
+      await page.setContent('<p>漢字<span><code>abc漢字1</code></span>abc漢字1</p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p>漢字 <span><code>abc漢字1</code></span>abc 漢字 1</p>');
     });
   });
 

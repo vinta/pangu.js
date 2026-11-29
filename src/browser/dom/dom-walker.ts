@@ -24,12 +24,25 @@ export class DomWalker {
       return [root];
     }
 
-    const walker = this.createContentWalker(root);
+    // A walker never filters its root but rejects every ignored element below it, so checking the root's ancestors once spares the check on each text node
+    if (this.isIgnoredNode(root)) {
+      return nodes;
+    }
+
+    const walker = this.createContentWalker(root, false);
 
     while (walker.nextNode()) {
       const { currentNode } = walker;
-      if (currentNode instanceof Text || currentNode instanceof Element) {
+      if (currentNode instanceof Text) {
         nodes.push(currentNode);
+      } else if (currentNode instanceof Element) {
+        nodes.push(currentNode);
+        // A walker descends into the code element it just returned, so resume after its last descendant
+        let lastDescendant: Node = currentNode;
+        while (lastDescendant.lastChild) {
+          lastDescendant = lastDescendant.lastChild;
+        }
+        walker.currentNode = lastDescendant;
       }
     }
 
@@ -43,7 +56,8 @@ export class DomWalker {
     while (root.parentNode && root !== document.body && !this.blockTags.test(root.nodeName)) {
       root = root.parentNode;
     }
-    const walker = this.createContentWalker(root);
+    // Starting inside the tree, the walker can enter a code element's subtree, so each text node checks its own ancestors
+    const walker = this.createContentWalker(root, true);
     walker.currentNode = contentNode;
     const adjacentNode = direction === 'previous' ? walker.previousNode() : walker.nextNode();
     return adjacentNode instanceof Text || adjacentNode instanceof Element ? adjacentNode : null;
@@ -87,8 +101,9 @@ export class DomWalker {
     return false;
   }
 
-  // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the code elements
-  private static createContentWalker(root: Node) {
+  // Walks the non-whitespace text nodes under root that are not inside an ignored element, and the code elements. Without shouldCheckAncestors, the caller must check the root's ancestors and move
+  // past each returned code element's subtree
+  private static createContentWalker(root: Node, shouldCheckAncestors: boolean) {
     return document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: (node) => {
         if (node instanceof Element) {
@@ -102,7 +117,7 @@ export class DomWalker {
           return NodeFilter.FILTER_REJECT;
         }
 
-        return this.isIgnoredNode(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return shouldCheckAncestors && this.isIgnoredNode(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       },
     });
   }
