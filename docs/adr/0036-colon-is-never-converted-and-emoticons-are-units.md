@@ -8,7 +8,7 @@ The decision:
 
 1. **A half-width colon is never converted to full-width.** `FIX_CJK_COLON_ANS` and `UPPER_AN` are deleted. This is the rewrite [ADR 0009](0009-nbsp-suppresses-spacing-never-rewritten.md) noted as still standing.
 2. **An emoticon is one unit that is spaced from CJK.** The set is `:)`, `:(`, `:-)`, `:-(`, `:D`, `:P`, and `:p`. `呵呵没事就会上来逛逛:)` reads `呵呵没事就会上来逛逛 :)` and `他傳了一個:P給我` reads `他傳了一個 :P 給我`. An emoticon the author already spaced stays as written.
-3. **A `(` mouth that closes on its line before any other parenthesis opens a parenthetical.** `摘要表示:(正確台文寫法)` is not a frown and stays tight.
+3. **A `(` mouth that closes on its line before any other parenthesis opens a parenthetical.** `摘要表示:(正確台文寫法)` is not a frown.
 4. **A letter mouth before a letter or digit starts a word.** `壞處:DYK質量可能無人檢查` keeps the label reading, `壞處: DYK 質量可能無人檢查`.
 
 Alternatives rejected:
