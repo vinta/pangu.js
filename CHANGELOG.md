@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## v11.0.0 / 2026-11-30
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
+- 各位觀眾！Paranoid Text Spacing 演算法 v11 王者歸來！
 - `CJK:)` 和 `CJK:(` 的 `:` 不會變成 `：` 了，`CJK:(CJK)` 也一樣
 - `CJK:)CJK` 會變成 `CJK :) CJK`（`:(`、`:-)`、`:-(`、`:D`、`:P`、`:p` 也一樣）
 - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
