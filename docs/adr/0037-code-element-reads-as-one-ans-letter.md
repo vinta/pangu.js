@@ -2,11 +2,13 @@
 
 Text inside `<code>` is never spaced, and the element was invisible to boundary spacing too. `例如<code>x_1</code>表示` stayed as written. The two text nodes around the element were read as adjacent, so a space could only come from their own characters, and it landed after the element. 028dbf5a spaced `<code>` in 2019 for [issue 97](https://github.com/vinta/pangu.js/issues/97) with a rule that looked at sibling text nodes only. It spaced ANS from code as well, and 50cfcf36 retired it because of fragmented text nodes.
 
+`<kbd>` and `<samp>` were not ignored at all: text spacing ran inside them, and a boundary space was written inside the element. On the zh.wikipedia article 快捷键, 14 of 278 `<kbd>` gained a leading space, and each of those key caps grew 4.5px wider. On the Chinese GitHub Docs page on keyboard shortcuts, 73 of 339 `<kbd>` gained a leading space. The key cap there is an inline-block that collapses it, so the CJK on its left stayed tight anyway. A key named in CJK got a stray space before `+` (`<kbd>转变</kbd> +<kbd></kbd>`), and `<kbd>Shift键</kbd>` became `<kbd>Shift 键</kbd>`.
+
 The decision:
 
-1. **A code element takes part in boundary spacing.** It is a `<code>` or `<pre>` element outside any other ignored element: one rule for both tags. The walker collects the element itself, never its text, so it sits in the list between the text nodes around it.
+1. **A code element takes part in boundary spacing.** It is a `<code>`, `<kbd>`, `<pre>`, or `<samp>` element outside any other ignored element: one rule for all four tags. The informative default stylesheet in CSS Text 4 turns off `text-spacing` for `pre, code, kbd, samp, tt` together, as preformatted text. The walker collects the element itself, never its text, so it sits in the list between the text nodes around it.
 2. **It reads as one ANS letter, whatever it holds.** `使用<code>/kill</code>不能击杀它。` reads `使用 <code>/kill</code> 不能击杀它。`. CJK next to it is spaced from it, even when the code holds CJK: `<code>cd フォルダの場所</code> を実行します`. ANS next to it stays tight (`<code>gt</code>or<code>gT</code>`), by no CJK contact, no change. Punctuation and brackets follow the text rules for a letter, so `（<code>-&gt;</code>）` stays tight.
-3. **The space goes outside the element.** `<code>` joins the space-sensitive tags, next to links and `<i>`. The space lands at the end of the text node before it, at the start of the text node after it, or in a pangu element when the other side is space-sensitive too. Pangu never writes inside it.
+3. **The space goes outside the element.** `<code>`, `<kbd>`, and `<samp>` join the space-sensitive tags, next to links, `<i>`, and `<pre>`. The space lands at the end of the text node before it, at the start of the text node after it, or in a pangu element when the other side is space-sensitive too. Pangu never writes inside it.
 4. **A space at the edge inside the code already separates.** `Option<code>--reload </code>は` gets nothing more.
 
 Alternatives rejected:
@@ -15,10 +17,13 @@ Alternatives rejected:
 - **Space ANS from code too**, as zhlint does and as 028dbf5a did. It breaks no CJK contact, no change. autocorrect spaces CJK only.
 - **Leave it to native text-autospace.** The extension sets `code { text-autospace: no-autospace }`, and Chromium 149 renders no gap at the edge of the element. The gap also ignores symbols, and the npm package would get nothing.
 - **Wait for Markdown support** ([issue 127](https://github.com/vinta/pangu.js/issues/127)). A page already has the `<code>` element, so nothing needs parsing.
+- **Only add `<kbd>` and `<samp>` to the space-sensitive tags.** The space would move outside, but a key that starts with a symbol would stay unspaced on that side: 77 of 278 `<kbd>` on the Wikipedia page start with one, such as `⊞`. The stray space before `+` and the rewritten key names would stay too. This was read from the current rules' output, not prototyped.
 
 ## Consequences
 
 - `CJK<code>A</code>CJK` becomes `CJK <code>A</code> CJK` on a page. `spaceText()` does not change.
+- Text inside `<kbd>` and `<samp>` is no longer spaced. With them read like `<code>`, no `<kbd>` text changed on either page above. Across 15 pages and 1278 `<kbd>` and `<samp>` elements, 1 held a CJK and ANS contact inside its text.
+- CJK after a key cap that holds CJK gets a space, by decision 2: `<kbd>キー</kbd> を押しながら`.
 - The text nodes on the two sides of a code element are no longer adjacent, so a space that came from reading across it is gone: `<code>gt</code>or` used to get a space before `or`.
 - Other ignored elements are still read across: `<textarea>`, an element with the `no-pangu-spacing` class, and an element with `contenteditable`. A `<code>` inside one of them is not a code element. A `<code>` inside a `<pre>` belongs to that `<pre>`.
 - A `<pre>` is a block by default, and a `<code>` styled as a block still counts as a code element. Their spaces land at a line edge, where they do not render. Under a parent with `white-space: pre-wrap`, they do render. A `<pre>` styled inline gets visible spaces on both sides, like a `<code>`.
@@ -26,4 +31,7 @@ Alternatives rejected:
 - A hidden code element gets no space, by the hidden check that links use.
 - `DomWalker.collectTextNodes()` and `DomWalker.findAdjacentTextNode()` return code elements next to text nodes.
 - The walker's filter runs for every element now, not only for text nodes.
+- Native text-autospace still applies inside `<kbd>` and `<samp>`, because the extension's stylesheet does not list them.
+- AI spacing steps past `<kbd>` and `<samp>` when it reads a candidate's sentence, as it does `<code>`.
+- `<tt>` and `<var>` are left as they are.
 - Glossary: code element is a new entry. Boundary spacing no longer lists an ignored tag between two text nodes as a case where nothing is added, which the code never did: `CJK A<pre>...</pre>CJK` already got a space after the `<pre>`.

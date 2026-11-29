@@ -803,6 +803,60 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('Option<pre>--reload </pre>は');
     });
 
+    test('handle spacing around a <kbd> element (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td>按住<kbd>Shift</kbd>并单击</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('按住 <kbd>Shift</kbd> 并单击');
+    });
+
+    test('not space text inside a <kbd> element (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>Shift键</kbd>+<kbd>I</kbd></td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>Shift键</kbd>+<kbd>I</kbd>');
+    });
+
+    test('handle spacing around adjacent <kbd> elements (real-world case)', async ({ page }) => {
+      await page.setContent('<p>もし基数が16の場合、<kbd>a</kbd>から<kbd>f</kbd>は文字コードの一部として扱われます。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('もし基数が 16 の場合、<kbd>a</kbd> から <kbd>f</kbd> は文字コードの一部として扱われます。');
+    });
+
+    test('handle spacing around a <samp> element that starts with a slash (real-world case)', async ({ page }) => {
+      await page.setContent('<p>たとえば<samp>/usr/rms/emacs.tex</samp>という名前のファイルは、バッファー名‘<samp>emacs.tex</samp>’となります。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('たとえば <samp>/usr/rms/emacs.tex</samp> という名前のファイルは、バッファー名‘<samp>emacs.tex</samp>’となります。');
+    });
+
+    test('handle spacing before a <kbd> element that starts with a symbol (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>⊞ Win</kbd>或<kbd>⊞ Win</kbd>+<kbd>R</kbd>后输入命令</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>⊞ Win</kbd> 或 <kbd>⊞ Win</kbd>+<kbd>R</kbd> 后输入命令');
+    });
+
+    test('handle spacing after a <kbd> element that holds CJK (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>Command</kbd> または Ctrl<kbd></kbd>+<kbd>キー</kbd>を押しながら</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>Command</kbd> または Ctrl<kbd></kbd>+<kbd>キー</kbd> を押しながら');
+    });
+
     test('skip spacing inside nested ignored containers', async ({ page }) => {
       // Text inside nested ignored tags (code inside pre) should not be spaced
       // This validates that the TreeWalker filter is sufficient without canIgnoreNode

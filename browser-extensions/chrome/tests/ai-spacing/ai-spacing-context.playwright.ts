@@ -301,6 +301,8 @@ test.describe('AI spacing DOM context', () => {
   test('step past ignored, hidden, superscript and subscript siblings in both directions', async ({ page }) => {
     for (const skipped of [
       '<code>程式碼</code>',
+      '<kbd>Ctrl</kbd>',
+      '<samp>/usr/bin</samp>',
       '<span class="no-pangu-spacing">略過</span>',
       '<span contenteditable="true">編輯中</span>',
       '<span hidden>隱藏</span>',
