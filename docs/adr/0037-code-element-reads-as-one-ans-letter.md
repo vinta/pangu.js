@@ -7,7 +7,7 @@ Text inside `<code>` is never spaced, and the element was invisible to boundary 
 The decision:
 
 1. **A code element takes part in boundary spacing.** It is a `<code>`, `<kbd>`, `<pre>`, or `<samp>` element outside any other ignored element: one rule for all four tags. The informative default stylesheet in CSS Text 4 turns off `text-spacing` for `pre, code, kbd, samp, tt` together, as preformatted text. The walker collects the element itself, never its text, so it sits in the list between the text nodes around it.
-2. **It reads as one ANS letter, whatever it holds.** `使用<code>/kill</code>不能击杀它。` reads `使用 <code>/kill</code> 不能击杀它。`. CJK next to it is spaced from it, even when the code holds CJK: `<code>cd フォルダの場所</code> を実行します`. ANS next to it stays tight (`<code>gt</code>or<code>gT</code>`), by no CJK contact, no change. Punctuation and brackets follow the text rules for a letter, so `（<code>-&gt;</code>）` stays tight.
+2. **It reads as one ANS letter, whatever it holds.** `使用<code>/kill</code>不能击杀它。` reads `使用 <code>/kill</code> 不能击杀它。`. CJK next to it is spaced from it unless decision 5 applies, even when the code holds CJK: `<code>cd フォルダの場所</code> を実行します`. ANS next to it stays tight (`<code>gt</code>or<code>gT</code>`), by no CJK contact, no change. Punctuation and brackets follow the text rules for a letter, so `（<code>-&gt;</code>）` stays tight.
 3. **The space goes outside the element.** `<code>`, `<kbd>`, and `<samp>` join the space-sensitive tags, next to links, `<i>`, and `<pre>`. The space lands at the end of the text node before it, at the start of the text node after it, or in a pangu element when the other side is space-sensitive too. Pangu never writes inside it.
 4. **A space at the edge inside the code already separates.** `Option<code>--reload </code>は` gets nothing more.
 5. **A margin on the code element already separates.** Where its margin on the side facing the text is greater than zero, nothing is added on that side: `margin-inline-start` when the text comes before it, `margin-inline-end` when the text comes after it. Padding, border, and background do not count, and neither does a negative margin.
@@ -35,7 +35,7 @@ Alternatives rejected:
 
 ## Consequences
 
-- `CJK<code>A</code>CJK` becomes `CJK <code>A</code> CJK` on a page. `spaceText()` does not change.
+- `CJK<code>A</code>CJK` becomes `CJK <code>A</code> CJK` on a page, unless decision 5 applies. `spaceText()` does not change.
 - Text inside `<kbd>` and `<samp>` is no longer spaced. With them read like `<code>`, no `<kbd>` text changed on either page above. Across 15 pages and 1278 `<kbd>` and `<samp>` elements, 1 held a CJK and ANS contact inside its text.
 - CJK after a key cap that holds CJK gets a space, by decision 2: `<kbd>キー</kbd> を押しながら`.
 - The text nodes on the two sides of a code element are no longer adjacent, so a space that came from reading across it is gone: `<code>gt</code>or` used to get a space before `or`.
