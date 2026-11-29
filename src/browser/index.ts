@@ -359,6 +359,9 @@ export class BrowserPangu extends Pangu {
         }
       } else if (node instanceof Element && DomWalker.spaceLikeTags.test(node.nodeName)) {
         spaceLikeBetween = true;
+      } else if (node instanceof Element && /^pre$/i.test(node.nodeName)) {
+        // A <pre> is a block, so the content nodes on its two sides never share a line
+        blockEdgeBetween = true;
       } else if (node instanceof Element && !DomWalker.isIgnoredElement(node)) {
         // Descend so wrapped whitespace counts too. Ignored islands like <textarea>
         // stay invisible, matching how the nodes themselves are collected

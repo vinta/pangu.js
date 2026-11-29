@@ -570,7 +570,7 @@ test.describe('BrowserPangu', () => {
         pangu.spaceNode(document.body);
         return document.body.innerHTML;
       });
-      expect(result).toBe('<div>漢字 <pre><span>abc漢字1</span></pre> 漢字</div>');
+      expect(result).toBe('<div>漢字<pre><span>abc漢字1</span></pre>漢字</div>');
     });
 
     test('skip text inside a code element inside an inline element', async ({ page }) => {
@@ -919,16 +919,25 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
     });
 
-    test('handle spacing around a <pre> element', async ({ page }) => {
+    test('not add a space around a <pre> element', async ({ page }) => {
       await page.setContent('<div>使用<pre>/kill</pre>不能击杀它。</div>');
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
-      expect(result).toBe('使用 <pre>/kill</pre> 不能击杀它。');
+      expect(result).toBe('使用<pre>/kill</pre>不能击杀它。');
     });
 
-    test('not add a space where a <pre> element ends with a space', async ({ page }) => {
+    test('not pair the text nodes on the two sides of a <pre> element (real-world case)', async ({ page }) => {
+      await page.setContent('<div><ol><li>请自定义你的 amplify.yml</li></ol><pre><code>version: 0.1</code></pre><ol start="6"><li>在其显示的顺序中添加以下重定向规则。</li></ol></div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('<ol><li>请自定义你的 amplify.yml</li></ol><pre><code>version: 0.1</code></pre><ol start="6"><li>在其显示的顺序中添加以下重定向规则。</li></ol>');
+    });
+
+    test('not add a space after a <pre> element that follows ANS', async ({ page }) => {
       await page.setContent('<div>Option<pre>--reload </pre>は</div>');
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
@@ -1030,7 +1039,7 @@ test.describe('BrowserPangu', () => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
-      expect(result).toBe('漢字 abc<pre><code>漢字def</code></pre> 漢字 ghi');
+      expect(result).toBe('漢字 abc<pre><code>漢字def</code></pre>漢字 ghi');
     });
 
     test('handle input field values by preserving them', async ({ page }) => {
