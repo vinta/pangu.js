@@ -31,6 +31,8 @@ export interface BoundarySpacingContext {
   currentNodeHidden: () => boolean;
   nextNodeHidden: () => boolean;
   inGridOrFlexContainer: () => boolean;
+  // A code element on one side has its own margin on the side facing the text node on the other side
+  codeElementMarginBetween: () => boolean;
 }
 
 export interface TextNodeSpacingContext {
@@ -55,6 +57,10 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
   }
 
   if (boundarySpacingContext.blockEdgeBetween) {
+    return 'none';
+  }
+
+  if (boundarySpacingContext.codeElementMarginBetween()) {
     return 'none';
   }
 

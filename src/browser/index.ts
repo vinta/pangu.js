@@ -186,6 +186,7 @@ export class BrowserPangu extends Pangu {
           currentNodeHidden: () => this.isNodeHidden(currentNode),
           nextNodeHidden: () => this.isNodeHidden(nextNode),
           inGridOrFlexContainer: () => !!nextBoundaryNode.parentNode && this.isGridOrFlexContainer(nextBoundaryNode.parentNode),
+          codeElementMarginBetween: () => this.hasCodeElementMarginBetween(currentNode, nextNode),
         });
 
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
@@ -402,6 +403,17 @@ export class BrowserPangu extends Pangu {
     }
 
     return { whitespaceBetween, contentBetween, spaceLikeBetween, blockEdgeBetween };
+  }
+
+  // The code element's margin on the side facing the text node: inline-start when it comes after the text, inline-end when it comes before
+  private hasCodeElementMarginBetween(currentNode: Text | Element, nextNode: Text | Element) {
+    if (nextNode instanceof Element) {
+      return parseFloat(window.getComputedStyle(nextNode).marginInlineStart) > 0;
+    }
+    if (currentNode instanceof Element) {
+      return parseFloat(window.getComputedStyle(currentNode).marginInlineEnd) > 0;
+    }
+    return false;
   }
 
   private isPrecedingNodeHidden(node: Node) {

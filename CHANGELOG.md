@@ -10,6 +10,7 @@
 - 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK`，本來不會加空格 ([#97](https://github.com/vinta/pangu.js/issues/97))
   - 空格加在 `<code>` 外面，`<code>` 裡面的文字一樣不會動
   - `<pre>` 也一樣，`CJK<pre>A</pre>CJK` 會變成 `CJK <pre>A</pre> CJK`
+  - `<code>` 某一側本來就有 CSS margin 的話，那一側不會加空格（`<pre>`、`<kbd>`、`<samp>` 也一樣）
 - 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK`，本來會變成 `CJK<kbd> A</kbd> CJK`
   - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
 

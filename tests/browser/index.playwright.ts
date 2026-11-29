@@ -766,6 +766,25 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('使用<code hidden="">/kill</code>不能击杀它。');
     });
 
+    test('not add a space where a code element has a margin (real-world case)', async ({ page }) => {
+      // https://sivan.github.io/heti/
+      await page.setContent('<style>code { margin-inline-start: 0.25em; margin-inline-end: 0.25em; }</style><p>在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：');
+    });
+
+    test('not add a space on the side where a code element has a margin', async ({ page }) => {
+      await page.setContent('<style>code { margin-inline-end: 0.25em; }</style><p>在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('在页面的 <code>&lt;/head&gt;</code>标签前中引入 <code>heti.css</code>样式文件：');
+    });
+
     test('not add a space around <code> under no-pangu-spacing', async ({ page }) => {
       await page.setContent('<p class="no-pangu-spacing">使用<code>/kill</code>不能击杀它。</p>');
       await page.evaluate(() => {

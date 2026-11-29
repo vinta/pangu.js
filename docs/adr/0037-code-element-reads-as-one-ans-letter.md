@@ -10,6 +10,17 @@ The decision:
 2. **It reads as one ANS letter, whatever it holds.** `使用<code>/kill</code>不能击杀它。` reads `使用 <code>/kill</code> 不能击杀它。`. CJK next to it is spaced from it, even when the code holds CJK: `<code>cd フォルダの場所</code> を実行します`. ANS next to it stays tight (`<code>gt</code>or<code>gT</code>`), by no CJK contact, no change. Punctuation and brackets follow the text rules for a letter, so `（<code>-&gt;</code>）` stays tight.
 3. **The space goes outside the element.** `<code>`, `<kbd>`, and `<samp>` join the space-sensitive tags, next to links, `<i>`, and `<pre>`. The space lands at the end of the text node before it, at the start of the text node after it, or in a pangu element when the other side is space-sensitive too. Pangu never writes inside it.
 4. **A space at the edge inside the code already separates.** `Option<code>--reload </code>は` gets nothing more.
+5. **A margin on the code element already separates.** Where its margin on the side facing the text is greater than zero, nothing is added on that side: `margin-inline-start` when the text comes before it, `margin-inline-end` when the text comes after it. Padding, border, and background do not count, and neither does a negative margin.
+
+Across 54 real pages with inline code, 11 put a margin on it, 0.07em to 0.25em of the surrounding text, always the same on both sides. Only the heti demo page uses a margin with no padding or fill. On 5 of the 11, CJK touches the code. The gap from the CJK glyph to the first code glyph, as served and then with the space added:
+
+- heti: 0.22em to 0.49em
+- liaoxuefeng.com: 0.75em to 1.01em
+- ruanyifeng.com blog: 0.50em to 0.86em
+- techblog.zozo.com: 0.42em to 0.75em
+- typescriptbook.jp: 0.26em to 0.49em
+
+With decision 5, each keeps its as-served gap.
 
 Alternatives rejected:
 
@@ -18,6 +29,9 @@ Alternatives rejected:
 - **Leave it to native text-autospace.** The extension sets `code { text-autospace: no-autospace }`, and Chromium 149 renders no gap at the edge of the element. The gap also ignores symbols, and the npm package would get nothing.
 - **Wait for Markdown support** ([issue 127](https://github.com/vinta/pangu.js/issues/127)). A page already has the `<code>` element, so nothing needs parsing.
 - **Only add `<kbd>` and `<samp>` to the space-sensitive tags.** The space would move outside, but a key that starts with a symbol would stay unspaced on that side: 77 of 278 `<kbd>` on the Wikipedia page start with one, such as `⊞`. The stray space before `+` and the rewritten key names would stay too. This was read from the current rules' output, not prototyped.
+- **Count the margin only from 1/8em**, the width of native text-autospace. It still spaces techblog.zozo.com and typescriptbook.jp, whose margins are 0.105em and 0.10em, although their gaps as served are 0.42em and 0.26em.
+- **Count padding and border too.** Most boxed code would stop getting the space. This is a larger change, and it was not prototyped.
+- **Add the space and take the width back**, by shrinking the page's margin, by a negative margin on a pangu element, or by a narrower space character. Each one edits the page's styling, adds elements, or changes the copied text.
 
 ## Consequences
 
@@ -34,4 +48,7 @@ Alternatives rejected:
 - Native text-autospace still applies inside `<kbd>` and `<samp>`, because the extension's stylesheet does not list them.
 - AI spacing steps past `<kbd>` and `<samp>` when it reads a candidate's sentence, as it does `<code>`.
 - `<tt>` and `<var>` are left as they are.
+- For a code element, the result of `spaceNode()` now depends on the page's CSS. Boxed code with no margin still gets the space, as on zh.wikipedia, GitHub, and wangdoc.com.
+- A negative margin is ignored, and the margin is read whatever the element's `display` is.
+- No page in the survey had a margin on one side only with CJK touching it.
 - Glossary: code element is a new entry. Boundary spacing no longer lists an ignored tag between two text nodes as a case where nothing is added, which the code never did: `CJK A<pre>...</pre>CJK` already got a space after the `<pre>`.
