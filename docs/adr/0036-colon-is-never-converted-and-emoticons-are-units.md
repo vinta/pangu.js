@@ -21,7 +21,7 @@ Alternatives rejected:
 
 ## Consequences
 
-- A label before a parenthetical loses its full-width colon and stays tight (`參考:(1)在全球化的趨勢下`), like a colon before `[`, `"`, or `「` already does.
+- A label before a parenthetical loses its full-width colon and stays tight (`參考:(1)在全球化的趨勢下`), like a colon before `[`, `"`, or `「` already does. Whether it should get a trailing space is [pangu.js#350](https://github.com/vinta/pangu.js/issues/350), and the colon test keeps that reading as an expected failure.
 - A colon before a closing parenthesis reads as a smile: `(推薦講者:)` becomes `(推薦講者 :)`. 1 of 189 real lines.
 - A parenthetical that does not close on its own line reads as a frown.
 - A label before a lone `D`, `P`, or `p` reads as an emoticon. The measured text is discussion pages, which have no answer keys or grades.
