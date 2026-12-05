@@ -1,6 +1,6 @@
 # Changelog
 
-## v11.0.0 / 2026-11-30
+## v11.0.0 / xxxx-xx-xx
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
@@ -14,6 +14,7 @@
 - 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK`，本來會變成 `CJK<kbd> A</kbd> CJK`
   - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
   - `<tt>` 也一樣，`CJK<tt>A</tt>CJK` 會變成 `CJK <tt>A</tt> CJK`
+- 單引號的 HTML 屬性值也會加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`，本來只有雙引號會 ([#347](https://github.com/vinta/pangu.js/pull/347))
 - `pangu/browser` 的 `DomWalker.collectTextNodes()` 和 `DomWalker.findAdjacentTextNode()` 改名為 `collectContentNodes()` 和 `findAdjacentContentNode()`，回傳值除了 text node 也包含 `<code>` 這類元素
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)

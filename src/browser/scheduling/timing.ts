@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function once<T extends (...args: any[]) => unknown>(func: T) {
   let executed = false;
   return function (...args: Parameters<T>) {
@@ -10,7 +9,6 @@ export function once<T extends (...args: any[]) => unknown>(func: T) {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function debounce<T extends (...args: any[]) => void>(func: T, delay: number, mustRunDelay = Infinity) {
   let timer: number | null = null;
   let startTime: number | null = null;
