@@ -19,6 +19,7 @@ const boundarySpacingContext: BoundarySpacingContext = {
   currentNodeHidden: () => false,
   nextNodeHidden: () => false,
   inGridOrFlexContainer: () => false,
+  codeElementMarginBetween: () => false,
 };
 
 // A layout-dependent fact that the decision must not need on this path
@@ -69,6 +70,7 @@ describe('decideBoundarySpacing()', () => {
     { name: 'does nothing when collectable text sits between space-sensitive nodes', context: { ...insertElementBoundary, contentBetween: true }, decision: 'none' },
     { name: 'does nothing when a block edge sits between the nodes', context: { blockEdgeBetween: true }, decision: 'none' },
     { name: 'does nothing when the next boundary is ignored', context: { nextBoundaryIsIgnored: true }, decision: 'none' },
+    { name: 'does nothing when a code element margin sits between the nodes', context: { ...appendCurrentBoundary, codeElementMarginBetween: () => true }, decision: 'none' },
   ];
 
   it.each(decisionCases)('$name', ({ context, decision }) => {
@@ -233,6 +235,10 @@ describe('layout-dependent facts are consulted lazily', () => {
 
   it('consults no layout fact when a block edge sits between the nodes', () => {
     expect(decideBoundarySpacing(boundaryContext({ ...layoutFactsUnavailable, blockEdgeBetween: true }))).toBe('none');
+  });
+
+  it('leaves the code element margin unconsulted when a block edge sits between the nodes', () => {
+    expect(decideBoundarySpacing(boundaryContext({ blockEdgeBetween: true, codeElementMarginBetween: neverConsulted('codeElementMarginBetween') }))).toBe('none');
   });
 
   it('leaves hidden-node and grid/flex unconsulted on the prepend-next path', () => {

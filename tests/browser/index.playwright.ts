@@ -49,6 +49,48 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('小明在開發軟體時總是嚴格地遵循各項協定與標準，直到他看了 ISO 3166-1');
     });
 
+    test('skip dynamic content added inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test">漢字</p></div>');
+
+      await page.evaluate(() => {
+        pangu.autoSpacePage();
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const span = document.createElement('span');
+        span.textContent = 'abc漢字1';
+        document.getElementById('test')!.appendChild(span);
+      });
+
+      await page.clock.runFor(600);
+
+      const result = await page.evaluate(() => document.body.innerHTML);
+      expect(result).toBe('<div contenteditable="true"><p id="test">漢字<span>abc漢字1</span></p></div>');
+    });
+
+    test('skip dynamic content added inside a contenteditable="false" element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test" contenteditable="false">漢字</p></div>');
+
+      await page.evaluate(() => {
+        pangu.autoSpacePage();
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const span = document.createElement('span');
+        span.textContent = 'abc漢字1';
+        document.getElementById('test')!.appendChild(span);
+      });
+
+      await page.clock.runFor(600);
+
+      const result = await page.evaluate(() => document.body.innerHTML);
+      expect(result).toBe('<div contenteditable="true"><p id="test" contenteditable="false">漢字<span>abc漢字1</span></p></div>');
+    });
+
     test('handle boundary between sibling nodes added in one mutation batch', async ({ page }) => {
       await page.setContent('<div id="container"></div>');
 
@@ -335,6 +377,41 @@ test.describe('BrowserPangu', () => {
       const result = await page.evaluate(() => document.getElementById('container')!.textContent);
       expect(result).toBe('甲 abc');
     });
+
+    test('handle spacing around a code element appended one mutation at a time', async ({ page }) => {
+      await page.evaluate(() => {
+        pangu.autoSpacePage({ pageDelayMs: 60000 });
+      });
+
+      await page.clock.runFor(50);
+
+      await page.evaluate(() => {
+        const p = document.createElement('p');
+        p.id = 'test-p';
+        p.appendChild(document.createTextNode('使用'));
+        document.body.appendChild(p);
+      });
+
+      await page.clock.runFor(600);
+
+      await page.evaluate(() => {
+        const code = document.createElement('code');
+        code.textContent = '/kill';
+        document.getElementById('test-p')!.appendChild(code);
+      });
+
+      await page.clock.runFor(600);
+
+      expect(await page.evaluate(() => document.getElementById('test-p')!.innerHTML)).toBe('使用 <code>/kill</code>');
+
+      await page.evaluate(() => {
+        document.getElementById('test-p')!.appendChild(document.createTextNode('不能击杀它。'));
+      });
+
+      await page.clock.runFor(600);
+
+      expect(await page.evaluate(() => document.getElementById('test-p')!.innerHTML)).toBe('使用 <code>/kill</code> 不能击杀它。');
+    });
   });
 
   test.describe('stopAutoSpacePage()', () => {
@@ -440,6 +517,69 @@ test.describe('BrowserPangu', () => {
       });
       // prettier-ignore
       expect(result).toBe('Rev. (Reverend；牧師的尊稱) \n    這個縮寫嚴格來說並不是一項頭銜，而是形容詞。所以，它應該這樣使用："We \n    invited the Rev. Alan Darling." 或\u00a0 "We\u00a0 invited the Rev. Mr. \n    Darling." ，而非 "We invited the Rev. Darling." 我們也不可以說\u00a0 \n    "We invited the reverend to dinner." -- Only a cad would invite the rev. (只有下流的人才會招致批評：句中的 \n    rev. 是 review 的縮寫，算是雙關語) ');
+    });
+
+    test('skip an element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p id="test">abc漢字1</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p id="test">abc漢字1</p></div>');
+    });
+
+    test('skip a contenteditable="false" element inside a contenteditable element', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p>漢字<span id="test" contenteditable="false">abc漢字1</span>漢字</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p>漢字<span id="test" contenteditable="false">abc漢字1</span>漢字</p></div>');
+    });
+
+    test('skip a contenteditable="false" element inside a contenteditable element under <body>', async ({ page }) => {
+      await page.setContent('<div contenteditable="true"><p>漢字<span contenteditable="false">abc漢字1</span>漢字</p></div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div contenteditable="true"><p>漢字<span contenteditable="false">abc漢字1</span>漢字</p></div>');
+    });
+
+    test('skip a code element under no-pangu-spacing', async ({ page }) => {
+      await page.setContent('<p class="no-pangu-spacing">漢字<code id="test">abc漢字1</code>漢字</p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p class="no-pangu-spacing">漢字<code id="test">abc漢字1</code>漢字</p>');
+    });
+
+    test('skip an ignored element', async ({ page }) => {
+      await page.setContent('<p>漢字<textarea id="test">abc漢字1</textarea></p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.getElementById('test')!);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p>漢字<textarea id="test">abc漢字1</textarea></p>');
+    });
+
+    test('skip text inside an element inside <pre>', async ({ page }) => {
+      await page.setContent('<div>漢字<pre><span>abc漢字1</span></pre>漢字</div>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<div>漢字<pre><span>abc漢字1</span></pre>漢字</div>');
+    });
+
+    test('skip text inside a code element inside an inline element', async ({ page }) => {
+      await page.setContent('<p>漢字<span><code>abc漢字1</code></span>abc漢字1</p>');
+      const result = await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+        return document.body.innerHTML;
+      });
+      expect(result).toBe('<p>漢字 <span><code>abc漢字1</code></span>abc 漢字 1</p>');
     });
   });
 
@@ -622,16 +762,273 @@ test.describe('BrowserPangu', () => {
       expect(result).toContain('<code>abc漢字1</code>');
     });
 
-    // FIXME: Spaces belong around an inline <code> element between CJK (https://github.com/vinta/pangu.js/issues/97).
-    // The presentationalTags rule that once did this was retired in 50cfcf3;
-    // Reviving it belongs to Markdown support (https://github.com/vinta/pangu.js/issues/127)
-    test.fail('handle spacing around inline code elements', async ({ page }) => {
+    test('handle spacing around code elements', async ({ page }) => {
       await page.setContent('<p>中文<code>English</code>中文</p>');
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
       expect(result).toBe('中文 <code>English</code> 中文');
+    });
+
+    test('handle spacing around a code element that starts with a slash (real-world case)', async ({ page }) => {
+      await page.setContent('<p>使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
+    });
+
+    test('handle spacing around a code element with an underscore (real-world case)', async ({ page }) => {
+      // https://github.com/vinta/pangu.js/issues/97
+      await page.setContent('<p>最初 S 代码中，下划线本身就是赋值符号，例如<code>x_1</code>表示把 1 赋值给 x。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('最初 S 代码中，下划线本身就是赋值符号，例如 <code>x_1</code> 表示把 1 赋值给 x。');
+    });
+
+    test('handle spacing around a code element that starts with a dot (real-world case)', async ({ page }) => {
+      await page.setContent('<p>即使你上一条代码没有赋值保存，你仍然可以通过<code>.Last.value</code>去获取。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('即使你上一条代码没有赋值保存，你仍然可以通过 <code>.Last.value</code> 去获取。');
+    });
+
+    test('handle spacing around code elements at both edges of their block (real-world case)', async ({ page }) => {
+      await page.setContent('<ul><li><code>npm start</code>是<code>npm run start</code></li></ul>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('li')!.innerHTML);
+      expect(result).toBe('<code>npm start</code> 是 <code>npm run start</code>');
+    });
+
+    test('keep code elements tight against full-width punctuation (real-world case)', async ({ page }) => {
+      await page.setContent('<p>上面代码中，<code>*</code>表示任意文件名，<code>**</code>表示任意一层子目录。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('上面代码中，<code>*</code> 表示任意文件名，<code>**</code> 表示任意一层子目录。');
+    });
+
+    test('keep a code element tight inside full-width brackets (real-world case)', async ({ page }) => {
+      await page.setContent('<p>甚至后来衍生出右箭头（<code>-&gt;</code>）这样更奇怪的赋值符号</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('甚至后来衍生出右箭头（<code>-&gt;</code>）这样更奇怪的赋值符号');
+    });
+
+    test('handle spacing around a code element inside a link (real-world case)', async ({ page }) => {
+      await page.setContent('<p>以及檢查<a href="/en-US/docs/Web/API/Response/ok"><code>Response.ok</code></a>的屬性是否為 true.</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('以及檢查 <a href="/en-US/docs/Web/API/Response/ok"><code>Response.ok</code></a> 的屬性是否為 true.');
+    });
+
+    test('handle spacing around a code element that holds CJK (real-world case)', async ({ page }) => {
+      await page.setContent('<p>カレントフォルダを変えるには、<code>cd フォルダの場所</code>を実行します。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('カレントフォルダを変えるには、<code>cd フォルダの場所</code> を実行します。');
+    });
+
+    test('keep half-width text tight against code elements (real-world case)', async ({ page }) => {
+      await page.setContent('<p>タブ間の移動は<code>gt</code>or<code>gT</code>で行う</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('タブ間の移動は <code>gt</code>or<code>gT</code> で行う');
+    });
+
+    test('not add a space where a code element ends with a space (real-world case)', async ({ page }) => {
+      await page.setContent('<p>起動時に指定したOption<code>--reload </code>はソースコードの変更を検知して自動で反映してくれるらしい。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('起動時に指定した Option<code>--reload </code>はソースコードの変更を検知して自動で反映してくれるらしい。');
+    });
+
+    test('not add a space around a hidden code element', async ({ page }) => {
+      await page.setContent('<p>使用<code hidden>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用<code hidden="">/kill</code>不能击杀它。');
+    });
+
+    test('not add a space where a code element has a margin (real-world case)', async ({ page }) => {
+      // https://sivan.github.io/heti/
+      await page.setContent('<style>code { margin-inline-start: 0.25em; margin-inline-end: 0.25em; }</style><p>在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：');
+    });
+
+    test('not add a space on the side where a code element has a margin', async ({ page }) => {
+      await page.setContent('<style>code { margin-inline-end: 0.25em; }</style><p>在页面的<code>&lt;/head&gt;</code>标签前中引入<code>heti.css</code>样式文件：</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('在页面的 <code>&lt;/head&gt;</code>标签前中引入 <code>heti.css</code>样式文件：');
+    });
+
+    test('not add a space on the side where a code element has a margin (real-world case)', async ({ page }) => {
+      // https://docusaurus.io/zh-CN/docs/installation (search dialog footer)
+      await page.setContent('<style>kbd { display: flex; margin-inline-end: 8px; padding: 2.4px 4.8px; }</style><ul><li><kbd><span>ESC</span></kbd><span>关闭</span></li></ul>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('li')!.innerHTML);
+      expect(result).toBe('<kbd><span>ESC</span></kbd><span>关闭</span>');
+    });
+
+    test('not add a space around <code> under no-pangu-spacing', async ({ page }) => {
+      await page.setContent('<p class="no-pangu-spacing">使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用<code>/kill</code>不能击杀它。');
+    });
+
+    test('not add a second space around a code element on a second spacePage()', async ({ page }) => {
+      await page.setContent('<p>使用<code>/kill</code>不能击杀它。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('使用 <code>/kill</code> 不能击杀它。');
+    });
+
+    test('not add a space around a <pre> element', async ({ page }) => {
+      await page.setContent('<div>使用<pre>/kill</pre>不能击杀它。</div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('使用<pre>/kill</pre>不能击杀它。');
+    });
+
+    test('not pair the text nodes on the two sides of a <pre> element (real-world case)', async ({ page }) => {
+      await page.setContent('<div><ol><li>请自定义你的 amplify.yml</li></ol><pre><code>version: 0.1</code></pre><ol start="6"><li>在其显示的顺序中添加以下重定向规则。</li></ol></div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('<ol><li>请自定义你的 amplify.yml</li></ol><pre><code>version: 0.1</code></pre><ol start="6"><li>在其显示的顺序中添加以下重定向规则。</li></ol>');
+    });
+
+    test('not add a space after a <pre> element that follows ANS', async ({ page }) => {
+      await page.setContent('<div>Option<pre>--reload </pre>は</div>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
+      expect(result).toBe('Option<pre>--reload </pre>は');
+    });
+
+    test('handle spacing around a <kbd> element (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td>按住<kbd>Shift</kbd>并单击</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('按住 <kbd>Shift</kbd> 并单击');
+    });
+
+    test('not space text inside a <kbd> element (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>Shift键</kbd>+<kbd>I</kbd></td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>Shift键</kbd>+<kbd>I</kbd>');
+    });
+
+    test('handle spacing around adjacent <kbd> elements (real-world case)', async ({ page }) => {
+      await page.setContent('<p>もし基数が16の場合、<kbd>a</kbd>から<kbd>f</kbd>は文字コードの一部として扱われます。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('もし基数が 16 の場合、<kbd>a</kbd> から <kbd>f</kbd> は文字コードの一部として扱われます。');
+    });
+
+    test('handle spacing around a <samp> element that starts with a slash (real-world case)', async ({ page }) => {
+      await page.setContent('<p>たとえば<samp>/usr/rms/emacs.tex</samp>という名前のファイルは、バッファー名‘<samp>emacs.tex</samp>’となります。</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('たとえば <samp>/usr/rms/emacs.tex</samp> という名前のファイルは、バッファー名‘<samp>emacs.tex</samp>’となります。');
+    });
+
+    test('handle spacing around a <tt> element (real-world case)', async ({ page }) => {
+      await page.setContent(
+        "<p>同様に、<tt>``like this''</tt>のように2重のgrave\naccentとapostropheを使用した場合、これはダブルクォーテーションマークを使用した形式<tt>“like\nthis”</tt>のように変換されます。</p>",
+      );
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe(
+        "同様に、<tt>``like this''</tt> のように 2 重の grave\naccent と apostrophe を使用した場合、これはダブルクォーテーションマークを使用した形式 <tt>“like\nthis”</tt> のように変換されます。",
+      );
+    });
+
+    test('handle spacing before a <kbd> element that starts with a symbol (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>⊞ Win</kbd>或<kbd>⊞ Win</kbd>+<kbd>R</kbd>后输入命令</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>⊞ Win</kbd> 或 <kbd>⊞ Win</kbd>+<kbd>R</kbd> 后输入命令');
+    });
+
+    test('handle spacing after a <kbd> element that holds CJK (real-world case)', async ({ page }) => {
+      await page.setContent('<table><tbody><tr><td><kbd>Command</kbd> または Ctrl<kbd></kbd>+<kbd>キー</kbd>を押しながら</td></tr></tbody></table>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('td')!.innerHTML);
+      expect(result).toBe('<kbd>Command</kbd> または Ctrl<kbd></kbd>+<kbd>キー</kbd> を押しながら');
+    });
+
+    test('handle spacing around nested <kbd> elements', async ({ page }) => {
+      await page.setContent('<p>漢字<kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>漢字</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('漢字 <kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd> 漢字');
+    });
+
+    test('handle spacing around a <kbd> element inside a link', async ({ page }) => {
+      await page.setContent('<p>漢字<a href="#"><kbd>Ctrl</kbd></a>漢字</p>');
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('漢字 <a href="#"><kbd>Ctrl</kbd></a> 漢字');
     });
 
     test('skip spacing inside nested ignored containers', async ({ page }) => {
@@ -642,11 +1039,7 @@ test.describe('BrowserPangu', () => {
         pangu.spaceNode(document.body);
       });
       const result = await page.evaluate(() => document.querySelector('div')!.innerHTML);
-      // Text outside ignored containers gets spaced
-      expect(result).toContain('漢字 abc');
-      expect(result).toContain('漢字 ghi');
-      // Text inside <pre><code> must stay untouched
-      expect(result).toContain('<pre><code>漢字def</code></pre>');
+      expect(result).toBe('漢字 abc<pre><code>漢字def</code></pre>漢字 ghi');
     });
 
     test('handle input field values by preserving them', async ({ page }) => {
@@ -1189,6 +1582,24 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('body').innerHTML()).toBe(firstPass);
     });
 
+    test('should insert <pangu> between a link and a code element, but never between cells or list items', async ({ page }) => {
+      const cases = [
+        { html: '<a>編輯</a><code>delete</code>', expected: '<a>編輯</a><pangu> </pangu><code>delete</code>' },
+        {
+          html: '<table><tbody><tr><td><a>編輯</a></td><td><code>delete</code></td></tr></tbody></table>',
+          expected: '<table><tbody><tr><td><a>編輯</a></td><td><code>delete</code></td></tr></tbody></table>',
+        },
+        { html: '<ul><li><a>編輯</a></li><li><code>delete</code></li></ul>', expected: '<ul><li><a>編輯</a></li><li><code>delete</code></li></ul>' },
+      ];
+      await page.setContent(cases.map(({ html }, index) => `<div id="case-${index}">${html}</div>`).join(''));
+
+      await page.evaluate(() => pangu.spacePage());
+
+      for (const [index, { expected }] of cases.entries()) {
+        expect(await page.locator(`#case-${index}`).innerHTML()).toBe(expected);
+      }
+    });
+
     // FIXME: <mark> takes the boundary space inside, like <b>, where its highlight renders the space.
     // Adding it to spaceSensitiveTags reverses that documented contract, so it needs an ADR like ADR 0034
     test.fail('should keep boundary spaces outside <mark>', async ({ page }) => {
@@ -1223,15 +1634,15 @@ test.describe('BrowserPangu', () => {
     });
 
     test('should keep adding a space across an ignored island with inner whitespace', async ({ page }) => {
-      // Whitespace inside <code> is invisible to the scan, the island stays transparent
-      await page.setContent('<p id="test">字<code>a b</code>x</p>');
+      // Whitespace inside an ignored element is invisible to the scan, the island stays transparent
+      await page.setContent('<p id="test">字<span class="no-pangu-spacing">a b</span>x</p>');
 
       await page.evaluate(() => {
         pangu.spaceNode(document.getElementById('test')!);
       });
 
       const html = await page.evaluate(() => document.getElementById('test')!.innerHTML);
-      expect(html).toBe('字<code>a b</code> x');
+      expect(html).toBe('字<span class="no-pangu-spacing">a b</span> x');
     });
 
     test('should space across an inline boundary when the colon rule needs context beyond the pair (real-world case)', async ({ page }) => {

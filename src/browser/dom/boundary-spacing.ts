@@ -2,7 +2,7 @@ import { ANY_CJK, pangu } from '../../shared/index.js';
 
 const QUOTE = /["\u201c\u201d]/;
 
-// Where the space goes at the boundary between two adjacent text nodes
+// Where the space goes at the boundary between two adjacent content nodes
 export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
 
 // What a single text node needs before its boundaries are considered
@@ -17,7 +17,7 @@ export interface BoundarySpacingContext {
   whitespaceBetween: boolean;
   // Collectable text sits between the nodes, so they are not adjacent and no
   // boundary exists (e.g. an unqueued sibling between two separately mutated
-  // nodes). Content the engine never collects (ignored tags like <code>) does
+  // nodes). Content the engine never collects (ignored tags like <textarea>) does
   // not count, so spacing across those islands is preserved
   contentBetween: boolean;
   spaceLikeBetween: boolean;
@@ -31,6 +31,8 @@ export interface BoundarySpacingContext {
   currentNodeHidden: () => boolean;
   nextNodeHidden: () => boolean;
   inGridOrFlexContainer: () => boolean;
+  // A code element on one side has its own margin on the side facing the text node on the other side
+  codeElementMarginBetween: () => boolean;
 }
 
 export interface TextNodeSpacingContext {
@@ -55,6 +57,10 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
   }
 
   if (boundarySpacingContext.blockEdgeBetween) {
+    return 'none';
+  }
+
+  if (boundarySpacingContext.codeElementMarginBetween()) {
     return 'none';
   }
 
