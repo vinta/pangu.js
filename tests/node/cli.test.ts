@@ -129,7 +129,20 @@ describe('CLI', () => {
     } catch (error) {
       const { status, stderr } = error as { status: number; stderr: string };
       expect(status).toBe(1);
-      expect(stderr).toBe(`pangu: error: ENOENT: no such file or directory, open '${tempFile}'\n`);
+      expect(stderr).toMatch(/^pangu: error: ENOENT\b.*\n$/);
+      expect(stderr).toContain(tempFile);
+    }
+  });
+
+  it('report a directory path in one line naming the path', () => {
+    try {
+      execFileSync('node', [cliPath, '-f', fixtureDir], { encoding: 'utf8', stdio: 'pipe' });
+      expect.unreachable('CLI should exit 1 for a directory path');
+    } catch (error) {
+      const { status, stderr } = error as { status: number; stderr: string };
+      expect(status).toBe(1);
+      expect(stderr).toMatch(/^pangu: error: EISDIR\b.*\n$/);
+      expect(stderr).toContain(fixtureDir);
     }
   });
 

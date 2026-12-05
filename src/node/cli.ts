@@ -59,9 +59,10 @@ function spaceFilePrinted(path: string | undefined) {
     try {
       spacedText = pangu.spaceFileSync(path);
     } catch (error) {
-      // A system error (ENOENT, EACCES, EISDIR) is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message already names the code and path
+      // A system error (ENOENT, EACCES, EISDIR) is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message names the path only when the failed syscall
+      // took one: a directory opens fine and fails at read, which takes a file descriptor
       if (error instanceof Error && 'code' in error) {
-        console.error(`pangu: error: ${error.message}`);
+        console.error(`pangu: error: ${'path' in error ? error.message : `${error.message} '${path}'`}`);
         process.exitCode = 1;
         return;
       }
