@@ -1042,6 +1042,29 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('漢字 abc<pre><code>漢字def</code></pre>漢字 ghi');
     });
 
+    test('skip spacing inside ruby annotations (real-world case)', async ({ page }) => {
+      // https://github.com/vinta/pangu.js/issues/353
+      // rt/rp are ignored so boundary spacing pairs ruby base text with following CJK, not annotation content
+      const html =
+        '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
+      await page.setContent(`<p>${html}</p>`);
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe(html);
+    });
+
+    test('space CJK and Latin next to a ruby base while skipping annotations', async ({ page }) => {
+      // Positive control for #353: ruby base text still joins boundary spacing; rt/rp stay untouched
+      await page.setContent('<p>中文<ruby>漢<rp>(</rp><rt>hàn</rt><rp>)</rp></ruby>abc中文</p>');
+      await page.evaluate(() => {
+        pangu.spaceNode(document.body);
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('中文<ruby>漢<rp>(</rp><rt>hàn</rt><rp>)</rp></ruby> abc 中文');
+    });
+
     test('handle input field values by preserving them', async ({ page }) => {
       const htmlContent = loadFixture('input-fields.html');
 
