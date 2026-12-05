@@ -21,9 +21,7 @@
 - Official support:
   - [Google Chrome Extension](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 - Community support:
-  - [Pangu Spacing](https://apps.apple.com/us/app/pangu-spacing/id6838769745)
-  - [Paranoid Text Spacing](https://tools.1chooo.com/paranoid-text-spacing)
-  - [盤古之白 - 文案排版轉換](https://pangu.serko.dev/)
+  - [Safari Extension](https://apps.apple.com/us/app/pangu-spacing/id6838769745)
 
 ### For Developers
 
