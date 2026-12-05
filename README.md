@@ -18,19 +18,19 @@
 
 ### For Users
 
-- Official support:
-  - [Google Chrome Extension](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
+- **Official support:**
+  - **[Google Chrome Extension](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)**
 - Community support:
   - [Safari Extension](https://apps.apple.com/us/app/pangu-spacing/id6838769745)
 
 ### For Developers
 
-- Official support:
-  - [pangu.js](https://github.com/vinta/pangu.js)
-  - [pangu.py](https://github.com/vinta/pangu.py)
-  - [pangu.go](https://github.com/vinta/pangu)
-  - [pangu.java](https://github.com/vinta/pangu.java)
-  - [pangu.space](https://github.com/vinta/pangu.space) (Website and HTTP API)
+- **Official support:**
+  - **[pangu.js](https://github.com/vinta/pangu.js)**
+  - **[pangu.py](https://github.com/vinta/pangu.py)**
+  - **[pangu.go](https://github.com/vinta/pangu)**
+  - **[pangu.java](https://github.com/vinta/pangu.java)**
+  - **[pangu.space](https://github.com/vinta/pangu.space)** (Website and HTTP API)
 - Community support:
   - [pangu.clj](https://github.com/coldnew/pangu.clj)
   - [pangu.dart](https://github.com/SemonCat/pangu.dart)
