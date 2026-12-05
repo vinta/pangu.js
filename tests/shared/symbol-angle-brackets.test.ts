@@ -18,8 +18,13 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');
     expect(pangu.spaceText('<div>測試<span>內容</span>結束</div>')).toBe('<div>測試<span>內容</span>結束</div>');
     expect(pangu.spaceText('<a href="#">連結</a>')).toBe('<a href="#">連結</a>');
-    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試 123">');
     expect(pangu.spaceText('<img src="test.jpg" alt="測試圖片">')).toBe('<img src="test.jpg" alt="測試圖片">');
+
+    // Attribute values are spaced, in either quote style
+    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試 123">');
+    expect(pangu.spaceText("<input value='測試123'>")).toBe("<input value='測試 123'>");
+    expect(pangu.spaceText("<div data-title='測試123'>")).toBe("<div data-title='測試 123'>");
+    expect(pangu.spaceText(`<input value='say "測試123"'>`)).toBe(`<input value='say "測試 123"'>`);
 
     // Multiple tags
     expect(pangu.spaceText('<p>第一段</p><p>第二段</p>')).toBe('<p>第一段</p><p>第二段</p>');
