@@ -69,7 +69,9 @@ async function createBaseSession(promptSpec: PromptSpec<CandidateLabel>) {
   // create() at availability 'downloadable' silently starts a multi-gigabyte download, so we only create a session once the model is already there
   const baseSession = await LanguageModel.create({
     initialPrompts: [{ role: 'system', content: promptSpec.systemPrompt }],
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- temperature is restricted to extension contexts, which this is
     temperature: 0,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- topK is restricted to extension contexts, which this is
     topK: 1,
   });
 
