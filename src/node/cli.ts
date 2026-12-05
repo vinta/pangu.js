@@ -55,8 +55,20 @@ function spaceTextPrinted(text: string | undefined) {
 // An empty string is what -f "$EMPTY_VAR" expands to, so it counts as a missing path rather than a file to open
 function spaceFilePrinted(path: string | undefined) {
   if (path) {
+    let spacedText: string;
+    try {
+      spacedText = pangu.spaceFileSync(path);
+    } catch (error) {
+      // A system error (ENOENT, EACCES, EISDIR) is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message already names the code and path
+      if (error instanceof Error && 'code' in error) {
+        console.error(`pangu: error: ${error.message}`);
+        process.exitCode = 1;
+        return;
+      }
+      throw error;
+    }
     // File mode only does spacing: no newline appended, the file's own EOF newlines (or lack of one) pass through untouched
-    process.stdout.write(pangu.spaceFileSync(path));
+    process.stdout.write(spacedText);
   } else {
     console.error('pangu: error: argument --file: expected a file path');
     console.log(usage);

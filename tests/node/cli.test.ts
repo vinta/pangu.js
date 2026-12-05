@@ -122,6 +122,17 @@ describe('CLI', () => {
     }
   });
 
+  it('report a missing file in one line without a stack trace', () => {
+    try {
+      execFileSync('node', [cliPath, '-f', tempFile], { encoding: 'utf8', stdio: 'pipe' });
+      expect.unreachable('CLI should exit 1 for a missing file');
+    } catch (error) {
+      const { status, stderr } = error as { status: number; stderr: string };
+      expect(status).toBe(1);
+      expect(stderr).toBe(`pangu: error: ENOENT: no such file or directory, open '${tempFile}'\n`);
+    }
+  });
+
   it('reject mutually exclusive mode flags', () => {
     try {
       execFileSync('node', [cliPath, '-t', '-f', tempFile], { encoding: 'utf8', stdio: 'pipe' });
