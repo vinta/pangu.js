@@ -1,6 +1,6 @@
 # Changelog
 
-## v11.0.0 / xxxx-xx-xx
+## v11.0.0 / 2026-12-05
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
