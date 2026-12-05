@@ -338,9 +338,7 @@ export class Pangu {
             return mentionedTagManager.store(match);
           }
         }
-        const processedTag = match.replace(/(\w+)=("[^"]*"|'[^']*')/g, (_attrMatch, attrName: string, quotedValue: string) => {
-          const quote = quotedValue.charAt(0);
-          const attrValue = quotedValue.slice(1, -1);
+        const processedTag = match.replace(/(\w+)=(["'])([\s\S]*?)\2/g, (_attrMatch, attrName: string, quote: string, attrValue: string) => {
           return `${attrName}=${quote}${this.spaceText(attrValue)}${quote}`;
         });
 
