@@ -1046,6 +1046,8 @@ test.describe('BrowserPangu', () => {
       const htmlContent = loadFixture('input-fields.html');
 
       await page.setContent(htmlContent);
+      // Chromium 159+ converts a non-ASCII email domain to punycode on load, so compare against the loaded value
+      const loadedEmailInput = await page.inputValue('#email-input');
       await page.evaluate(() => {
         pangu.spacePage();
       });
@@ -1058,7 +1060,7 @@ test.describe('BrowserPangu', () => {
 
       // Input fields should not be modified
       expect(textInput).toBe('Workaround雖可恥但有用');
-      expect(emailInput).toBe('user@example中文.com');
+      expect(emailInput).toBe(loadedEmailInput);
       expect(passwordInput).toBe('密碼password123');
 
       // Textarea was already in ignoredTags, so it should also not be modified
