@@ -7,14 +7,14 @@
 - 各位觀眾！Paranoid Text Spacing 演算法 v11 王者歸來！
   - `CJK:)` 和 `CJK:(` 的 `:` 不會變成 `：` 了，`CJK:(CJK)` 也一樣 ([#316](https://github.com/vinta/pangu.js/issues/316)、[pangu.py#19](https://github.com/vinta/pangu.py/issues/19))
   - `CJK:)CJK` 會變成 `CJK :) CJK`（`:(`、`:-)`、`:-(`、`:D`、`:P`、`:p` 也一樣）
-  - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
-  - 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK`，本來不會加空格 ([#97](https://github.com/vinta/pangu.js/issues/97))
+  - 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK` ([#97](https://github.com/vinta/pangu.js/issues/97))
     - 空格加在 `<code>` 外面，`<code>` 裡面的文字一樣不會動
     - `<code>` 某一側本來就有 CSS margin 的話，那一側不會加空格（`<kbd>`、`<samp>`、`<tt>` 也一樣）
-  - 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK`，本來會變成 `CJK<kbd> A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
+  - 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
     - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
     - `<tt>` 也一樣，`CJK<tt>A</tt>CJK` 會變成 `CJK <tt>A</tt> CJK`
-  - 單引號的 HTML 屬性值也會加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`，本來只有雙引號會 ([#347](https://github.com/vinta/pangu.js/pull/347))
+  - 單引號的 HTML 屬性值也會加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>` ([#347](https://github.com/vinta/pangu.js/pull/347))
+- 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
 - `pangu/browser` 的 `DomWalker.collectTextNodes()` 和 `DomWalker.findAdjacentTextNode()` 改名為 `collectContentNodes()` 和 `findAdjacentContentNode()`，回傳值除了 text node 也包含 `<code>` 這類元素
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
