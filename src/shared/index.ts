@@ -227,6 +227,37 @@ export const MIDDLE_DOT = /(?<![ \u00a0\u00b7\u2022\u2027])[\u00b7\u2022\u2027](
 // A bare unpaired non-void tag amid prose is a tag mention, not markup: it reads as one unit and is spaced from CJK it directly touches
 // A trailing self-closing slash is still bare, but void elements render on their own (<br> or <hr>), so they stay markup even unpaired
 export const VOID_HTML_TAGS: ReadonlySet<string> = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+
+// Values that are a URL, a token, or an ID reference. Spacing them breaks the token, and an id and the href that points at it would stop matching
+// Text attributes (title, alt, value, aria-label) and unknown names (data-*, hx-*) are not in this set. Event handlers are on*
+const ATTRIBUTES_WITHOUT_TEXT: ReadonlySet<string> = new Set([
+  'action',
+  'aria-activedescendant',
+  'aria-controls',
+  'aria-describedby',
+  'aria-details',
+  'aria-errormessage',
+  'aria-flowto',
+  'aria-labelledby',
+  'aria-owns',
+  'cite',
+  'class',
+  'for',
+  'formaction',
+  'href',
+  'id',
+  'name',
+  'poster',
+  'src',
+  'srcset',
+  'style',
+]);
+
+const attributeValueIsToken = (name: string): boolean => {
+  const lower = name.toLowerCase();
+  return (lower.startsWith('on') && lower.length > 2) || ATTRIBUTES_WITHOUT_TEXT.has(lower);
+};
+
 export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9]*)\s*\/?>$/;
 export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9]*)/g;
 
@@ -339,7 +370,11 @@ export class Pangu {
             return mentionedTagManager.store(match);
           }
         }
-        const processedTag = match.replace(/(\w+)=(["'])([\s\S]*?)\2/g, (_attrMatch, attrName: string, quote: string, attrValue: string) => {
+        // The name includes hyphens and colons (aria-controls, xml:lang). \w+ stopped at the hyphen, so aria-controls was read as controls and could not be looked up as itself
+        const processedTag = match.replace(/([\w:-]+)=(["'])([\s\S]*?)\2/g, (attrMatch, attrName: string, quote: string, attrValue: string) => {
+          if (attributeValueIsToken(attrName)) {
+            return attrMatch;
+          }
           return `${attrName}=${quote}${this.spaceText(attrValue)}${quote}`;
         });
 
