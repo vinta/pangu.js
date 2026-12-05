@@ -117,6 +117,9 @@ export default defineConfig(
   },
   // Override the above configs
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
     rules: {
       curly: ['error', 'all'],
     },
