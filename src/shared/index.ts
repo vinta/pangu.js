@@ -76,6 +76,10 @@ export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
 export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
+// A colon after CJK also gets a space before a half-width opener that closes on its line, where it labels a parenthetical or a quotation. A ( must close before any other parenthesis opens,
+// otherwise it is a frown (see EMOTICON). A full-width opener like \u300c stays tight
+// Characters: ( [ { " ' “
+export const CJK_COLON_OPENER = new RegExp(`([${CJK}])(:)(?=\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|"[^"\\n]*"|'[^'\\n]*'|\u201c[^\u201c\u201d\\n]*\u201d)`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
 export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?!=)(?=[${CJK}${AN}])`, 'g');
@@ -358,6 +362,7 @@ export class Pangu {
     newText = newText.replace(EMOTICON_CJK, '$1 $2');
 
     newText = newText.replace(CJK_PUNCTUATION, '$1$2 ');
+    newText = newText.replace(CJK_COLON_OPENER, '$1$2 ');
     newText = newText.replace(PUNCTUATION_CJK, '$1 ');
     newText = newText.replace(CJK_TILDE, '$1$2 ');
     newText = newText.replace(CJK_TILDE_EQUALS, '$1 $2 ');
