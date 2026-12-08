@@ -1,6 +1,7 @@
 export class DomWalker {
   public static readonly ignoredClass = 'no-pangu-spacing';
-  public static readonly ignoredTags = /^(code|kbd|pre|samp|tt|script|style|textarea|iframe|input)$/i;
+  // rt/rp hold ruby annotations; skipping them keeps boundary spacing on the ruby base text (#353).
+  public static readonly ignoredTags = /^(code|kbd|pre|samp|tt|script|style|textarea|iframe|input|rt|rp)$/i;
 
   public static readonly blockTags = /^(div|p|h1|h2|h3|h4|h5|h6)$/i;
 
