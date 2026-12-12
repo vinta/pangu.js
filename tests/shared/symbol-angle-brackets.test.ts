@@ -57,6 +57,29 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<blockquote cite="來源-zh" title="參見JavaScript"></blockquote>')).toBe('<blockquote cite="來源-zh" title="參見 JavaScript"></blockquote>');
   });
 
+  it('space the value of button and reset inputs only', () => {
+    // Regex boundaries: type can follow value, use mixed case or be unquoted
+    expect(pangu.spaceText('<input type="button" value="測試123">')).toBe('<input type="button" value="測試 123">');
+    expect(pangu.spaceText("<INPUT VALUE = '測試123' TYPE = 'ReSeT'>")).toBe("<INPUT VALUE = '測試 123' TYPE = 'ReSeT'>");
+    expect(pangu.spaceText('<input type=button value="測試123">')).toBe('<input type=button value="測試 123">');
+    expect(pangu.spaceText('<input type=button value=測試123>')).toBe('<input type=button value=測試123>');
+    expect(pangu.spaceText('<input type="submit" name="action" value="測試123">')).toBe('<input type="submit" name="action" value="測試123">');
+    expect(pangu.spaceText('<input type="text" value="測試123" placeholder="測試123">')).toBe('<input type="text" value="測試123" placeholder="測試 123">');
+    expect(pangu.spaceText('<input data-type="button" value="測試123">')).toBe('<input data-type="button" value="測試123">');
+    expect(pangu.spaceText('<input data-html=" type=button" value="測試123">')).toBe('<input data-html=" type=button" value="測試123">');
+    expect(pangu.spaceText('<input type=reset\u00a0 value="測試123">')).toBe('<input type=reset\u00a0 value="測試123">');
+    expect(pangu.spaceText('<input type type=button value="測試123">')).toBe('<input type type=button value="測試123">');
+    expect(pangu.spaceText('<button type="button" value="測試123">測試123</button>')).toBe('<button type="button" value="測試123">測試 123</button>');
+  });
+
+  it('space the label of an option, optgroup or track only', () => {
+    // Regex boundaries: label and value on the same tag, and the same attribute on a custom element
+    expect(pangu.spaceText('<option label="測試123" value="測試123">測試123</option>')).toBe('<option label="測試 123" value="測試123">測試 123</option>');
+    expect(pangu.spaceText("<optgroup label='測試123'>")).toBe("<optgroup label='測試 123'>");
+    expect(pangu.spaceText('<track label="測試123">')).toBe('<track label="測試 123">');
+    expect(pangu.spaceText('<mdn-button label="測試123">')).toBe('<mdn-button label="測試123">');
+  });
+
   it('keep a greater-than sign inside a quoted attribute', () => {
     // Regex boundaries: a comparison inside a handler and a quoted value before another attribute
     expect(pangu.spaceText(`<button onclick="if (n > 0) alert('測試123')" title="測試123">`)).toBe(`<button onclick="if (n > 0) alert('測試123')" title="測試 123">`);

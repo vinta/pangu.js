@@ -232,11 +232,27 @@ const HTML_TAG_NAME = `[${A}][${AN}-]*`;
 export const BARE_HTML_TAG = new RegExp(`^<(${HTML_TAG_NAME})\\s*/?>$`);
 export const CLOSING_HTML_TAG = new RegExp(`</(${HTML_TAG_NAME})`, 'g');
 // A quoted value may contain angle brackets. Only an unquoted > ends the tag.
-const HTML_TAG_PATTERN = new RegExp(`</?${HTML_TAG_NAME}(?:\\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>`, 'g');
+const HTML_TAG_PATTERN = new RegExp(`</?(${HTML_TAG_NAME})(?:\\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>`, 'g');
 
-// Consume every quoted value so an apparent title inside a script or data attribute never gets a second match. See ADR 0039
-const QUOTED_ATTRIBUTE = /(?<=\s)([^\s"'<>/=]+)(\s*=\s*)(["'])([\s\S]*?)\3/g;
+// Only ASCII whitespace separates HTML attributes. Consume whole values so a title or type inside another value never gets a second match. See ADR 0039
+const HTML_ATTRIBUTE = /(?<=[ \t\n\f\r])([^ \t\n\f\r"'<>/=]+)(?:([ \t\n\f\r]*=[ \t\n\f\r]*)(?:(["'])([\s\S]*?)\3|([^ \t\n\f\r"'<>]+)))?/g;
 const TEXT_ATTRIBUTES: ReadonlySet<string> = new Set(['alt', 'aria-description', 'aria-label', 'placeholder', 'title']);
+
+function getLabelAttribute(tagName: string, tag: string) {
+  if (tagName === 'option' || tagName === 'optgroup' || tagName === 'track') {
+    return 'label';
+  }
+  if (tagName === 'input') {
+    // The first type wins, even if empty, unquoted or after value. A submit button can send its label as form data.
+    for (const [, name, , , quoted, unquoted] of tag.matchAll(HTML_ATTRIBUTE)) {
+      if (name!.toLowerCase() === 'type') {
+        const type = (quoted ?? unquoted)?.toLowerCase();
+        return type === 'button' || type === 'reset' ? 'value' : undefined;
+      }
+    }
+  }
+  return undefined;
+}
 
 export const CJK_HTML_TAG_MENTION = new RegExp(`([${CJK}])(?=\uE004)`, 'g');
 export const HTML_TAG_MENTION_CJK = new RegExp(`(?<=\uE005)([${CJK}])`, 'g');
@@ -337,19 +353,18 @@ export class Pangu {
       }
 
       // Hide every real tag behind a placeholder after spacing its text attributes
-      newText = newText.replace(HTML_TAG_PATTERN, (match) => {
-        const bareTag = match.match(BARE_HTML_TAG);
-        if (bareTag) {
-          const tagName = bareTag[1]!.toLowerCase();
-          if (!VOID_HTML_TAGS.has(tagName) && !closedTagNames.has(tagName)) {
-            return mentionedTagManager.store(match);
-          }
+      newText = newText.replace(HTML_TAG_PATTERN, (match, name: string) => {
+        const tagName = name.toLowerCase();
+        if (BARE_HTML_TAG.test(match) && !VOID_HTML_TAGS.has(tagName) && !closedTagNames.has(tagName)) {
+          return mentionedTagManager.store(match);
         }
-        const processedTag = match.replace(QUOTED_ATTRIBUTE, (attrMatch, name: string, equals: string, quote: string, value: string) => {
-          if (!TEXT_ATTRIBUTES.has(name.toLowerCase())) {
+        const labelAttribute = getLabelAttribute(tagName, match);
+        const processedTag = match.replace(HTML_ATTRIBUTE, (attrMatch, attrName: string, equals?: string, quote?: string, value?: string) => {
+          const attribute = attrName.toLowerCase();
+          if (!quote || !value || (attribute !== labelAttribute && !TEXT_ATTRIBUTES.has(attribute))) {
             return attrMatch;
           }
-          return `${name}${equals}${quote}${this.spaceText(value)}${quote}`;
+          return `${attrName}${equals}${quote}${this.spaceText(value)}${quote}`;
         });
 
         return htmlTagManager.store(processedTag);
