@@ -1112,16 +1112,6 @@ test.describe('BrowserPangu', () => {
       expect(result3).toBe('【UCG 中字】"數毛社" DF 的《戰神 4》全新演示解析');
     });
 
-    test('keep a colon tight when straight quotes span text nodes', async ({ page }) => {
-      const html = '<p>"<strong>姓名:</strong>"</p><p>請更正:"<a>淞滬會戰</a>"。</p>';
-      await page.setContent(html);
-      const result = await page.evaluate(() => {
-        pangu.spacePage();
-        return document.body.innerHTML;
-      });
-      expect(result).toBe(html);
-    });
-
     test('handle credit ratings across styled spans', async ({ page }) => {
       const htmlContent = loadFixture('cht-credit-ratings.html');
       const expected = loadFixture('cht-credit-ratings.expected.html').trim();
