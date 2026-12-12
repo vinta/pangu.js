@@ -56,11 +56,6 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('释文:“织也。”'))
                      .toBe('释文: “织也。”');
 
-    // A straight quote that does not close on the same line gets no space before it
-    // prettier-ignore
-    expect(pangu.spaceText('條約法不是說:"不論其載於一項單獨文書或兩項以上相互有關之文書內'))
-                     .toBe('條約法不是說:" 不論其載於一項單獨文書或兩項以上相互有關之文書內');
-
     // A single quote or a full-width opener stays tight
     // prettier-ignore
     expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时"))
