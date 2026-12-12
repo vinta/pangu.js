@@ -21,7 +21,7 @@ Alternatives rejected:
 ## Consequences
 
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
-- A bracket that never closes gets the space too (`CJK:[CJK`), and so do `CJK:[[CJK]]` and `CJK:{{CJK}}`.
+- A bracket that never closes gets the space too (`CJK:[CJK`).
 - A quotation in single quotes after a colon stays tight.
 - On a page, the rule reads one text node. `CJK:"<a>CJK</a>"` stays tight, because the closing quote is in another text node.
 - `CJK_COLON_OPENER` joins the shared entry's exports.
