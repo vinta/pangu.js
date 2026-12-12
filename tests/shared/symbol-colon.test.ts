@@ -23,22 +23,24 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('求證某個編輯在蘇煥智頁面的摘要表示:(正確台文寫法)，這個表述是否正確')).toBe('求證某個編輯在蘇煥智頁面的摘要表示: (正確台文寫法)，這個表述是否正確');
     expect(pangu.spaceText('綜合有五點意見值得參考:(1)在全球化的趨勢下，保持和發揚中華文化')).toBe('綜合有五點意見值得參考: (1) 在全球化的趨勢下，保持和發揚中華文化');
     expect(pangu.spaceText('最好不要翻成毙敌数:(1)body count包括非軍事中的')).toBe('最好不要翻成毙敌数: (1) body count 包括非軍事中的');
-    expect(pangu.spaceText('前面:[註1]後面')).toBe('前面: [註 1] 後面');
 
-    // A ( that does not close before another parenthesis is still a frown
-    expect(pangu.spaceText('郁闷:(签名(UTC)')).toBe('郁闷 :( 签名 (UTC)');
-
-    // DO NOT change if the opener does not close on the same line
-    expect(pangu.spaceText('前面:[後面')).toBe('前面:[後面');
+    // Square and curly brackets open the same way, paired or not
+    expect(pangu.spaceText('請該用戶去買一套有標漢語拼音的字型，例如:[5]。')).toBe('請該用戶去買一套有標漢語拼音的字型，例如: [5]。');
+    expect(pangu.spaceText('繁體:[https://w.wiki/5AgR]、簡體[https://w.wiki/5AgV]。')).toBe('繁體: [https://w.wiki/5AgR]、簡體 [https://w.wiki/5AgV]。');
+    // Synthetic tokens for the regex boundary
+    expect(pangu.spaceText('前面:{後面}')).toBe('前面: {後面}');
   });
 
   it('handle : symbol as label before quotation', () => {
     expect(pangu.spaceText('請更正:"淞滬會戰"於1932年8月13日爆發')).toBe('請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發');
-    expect(pangu.spaceText('他說:“你好”然後走了')).toBe('他說: “你好” 然後走了');
-    expect(pangu.spaceText("他說:'hello'然後走了")).toBe("他說: 'hello' 然後走了");
+    expect(pangu.spaceText('释文:“织也。”')).toBe('释文: “织也。”');
 
-    // A full-width opener stays tight
-    expect(pangu.spaceText('他說:「你好」')).toBe('他說:「你好」');
+    // A straight quote that does not close on the same line gets no space before it
+    expect(pangu.spaceText('條約法不是說:"不論其載於一項單獨文書或兩項以上相互有關之文書內')).toBe('條約法不是說:" 不論其載於一項單獨文書或兩項以上相互有關之文書內');
+
+    // A single quote or a full-width opener stays tight
+    expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时")).toBe("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时");
+    expect(pangu.spaceText('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」')).toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
   });
 
   it('handle : symbol as emoticon', () => {

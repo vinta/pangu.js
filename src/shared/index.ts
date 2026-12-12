@@ -76,10 +76,9 @@ export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
 export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
-// A colon after CJK also gets a space before a half-width opener that closes on its line, where it labels a parenthetical or a quotation. A ( must close before any other parenthesis opens,
-// otherwise it is a frown (see EMOTICON). A full-width opener like \u300c stays tight
-// Characters: ( [ { " ' “
-export const CJK_COLON_OPENER = new RegExp(`([${CJK}])(:)(?=\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|"[^"\\n]*"|'[^'\\n]*'|\u201c[^\u201c\u201d\\n]*\u201d)`, 'g');
+// A colon after CJK also gets a trailing space before a half-width opener, where it labels a parenthetical, a link, or a quotation. The emoticon rules run first, so a ( still in contact is no frown.
+// A straight quote counts only when it closes on its line, and a single quote never does: either may be closing a string that the colon ends. See ADR 0038
+export const CJK_COLON_OPENER = new RegExp(`([${CJK}])(:)(?=[${LEFT_BRACKETS_BASIC}\u201c]|"[^"\\n]*")`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
 export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?!=)(?=[${CJK}${AN}])`, 'g');
