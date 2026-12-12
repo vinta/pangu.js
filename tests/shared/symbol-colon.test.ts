@@ -32,7 +32,6 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('最好不要翻成毙敌数:(1)body count包括非軍事中的'))
                      .toBe('最好不要翻成毙敌数: (1) body count 包括非軍事中的');
 
-    // Square and curly brackets open the same way, paired or not
     // prettier-ignore
     expect(pangu.spaceText('請該用戶去買一套有標漢語拼音的字型，例如:[5]。'))
                      .toBe('請該用戶去買一套有標漢語拼音的字型，例如: [5]。');
@@ -40,17 +39,17 @@ describe('Symbol :', () => {
     // prettier-ignore
     expect(pangu.spaceText('繁體:[https://w.wiki/5AgR]、簡體[https://w.wiki/5AgV]。'))
                      .toBe('繁體: [https://w.wiki/5AgR]、簡體 [https://w.wiki/5AgV]。');
-
-    // Synthetic tokens for the regex boundary
-    // prettier-ignore
-    expect(pangu.spaceText('前面:{後面}'))
-                     .toBe('前面: {後面}');
   });
 
   it('handle : symbol as label before quotation', () => {
     // prettier-ignore
     expect(pangu.spaceText('請更正:"淞滬會戰"於1932年8月13日爆發'))
                      .toBe('請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發');
+
+    // A wrapped quotation can close on the next line in the same text node
+    // prettier-ignore
+    expect(pangu.spaceText('請更正:"淞滬\n會戰"於1932年8月13日爆發'))
+                     .toBe('請更正: "淞滬\n會戰" 於 1932 年 8 月 13 日爆發');
 
     // prettier-ignore
     expect(pangu.spaceText('释文:“织也。”'))
@@ -59,6 +58,12 @@ describe('Symbol :', () => {
     // prettier-ignore
     expect(pangu.spaceText('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」'))
                      .toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
+  });
+
+  it('keep : tight before a format field or a closing quote', () => {
+    // Synthetic boundary cases for a nested Python format field and a quote after an empty string
+    expect(pangu.spaceText('{用户:{宽度}}')).toBe('{用户:{宽度}}');
+    expect(pangu.spaceText('["","A 姓名:"]')).toBe('["","A 姓名:"]');
   });
 
   it('handle : symbol as emoticon', () => {
