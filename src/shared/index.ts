@@ -496,6 +496,9 @@ export class Pangu {
 
     newText = this.fixBracketSpacing(newText);
 
+    // Space URL boundaries while tags are still hidden. Text attributes already went through spaceText() above.
+    newText = newText.replace(CJK_HTTP_URL, '$1 ');
+
     if (hasHtmlTags) {
       newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
       newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
@@ -503,7 +506,6 @@ export class Pangu {
       newText = htmlTagManager.restore(newText);
     }
 
-    newText = newText.replace(CJK_HTTP_URL, '$1 ');
     newText = urlManager.restore(newText);
     newText = backtickManager.restore(newText);
 

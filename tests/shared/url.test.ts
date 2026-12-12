@@ -102,6 +102,12 @@ describe('HTTP URLs', () => {
                      .toBe('<a href="http://vinta.ws/中文網址with英文.html">oh 一個超連結 with 英文，網址包含中文</a>');
   });
 
+  it('space CJK before a URL only in text attributes', () => {
+    // prettier-ignore
+    expect(pangu.spaceText('<input value="參考https://zh.wikipedia.org/wiki/中文#歷史" title="參考https://zh.wikipedia.org/wiki/中文#歷史">'))
+                     .toBe('<input value="參考https://zh.wikipedia.org/wiki/中文#歷史" title="參考 https://zh.wikipedia.org/wiki/中文#歷史">');
+  });
+
   it('space a hashtag on a line that also holds a URL', () => {
     // prettier-ignore
     expect(pangu.spaceText('看完這篇#pangu 的介紹 https://vinta.ws/code/'))
