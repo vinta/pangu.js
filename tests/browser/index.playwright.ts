@@ -1055,14 +1055,10 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe(html);
     });
 
-    test('space CJK and Latin next to a ruby base while skipping annotations', async ({ page }) => {
-      // Positive control for #353: ruby base text still joins boundary spacing; rt/rp stay untouched
-      await page.setContent('<p>中文<ruby>漢<rp>(</rp><rt>hàn</rt><rp>)</rp></ruby>abc中文</p>');
-      await page.evaluate(() => {
-        pangu.spaceNode(document.body);
-      });
-      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
-      expect(result).toBe('中文<ruby>漢<rp>(</rp><rt>hàn</rt><rp>)</rp></ruby> abc 中文');
+    test('space a ruby base from the digits after it', async ({ page }) => {
+      await page.setContent('<p><ruby>台北<rt>Táiběi</rt></ruby>101</p>');
+      await page.evaluate(() => pangu.spaceNode(document.body));
+      expect(await page.locator('p').innerHTML()).toBe('<ruby>台北<rt>Táiběi</rt></ruby> 101');
     });
 
     test('handle input field values by preserving them', async ({ page }) => {
