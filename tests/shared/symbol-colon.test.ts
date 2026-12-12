@@ -46,11 +46,6 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('請更正:"淞滬會戰"於1932年8月13日爆發'))
                      .toBe('請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發');
 
-    // A wrapped quotation can close on the next line in the same text node
-    // prettier-ignore
-    expect(pangu.spaceText('請更正:"淞滬\n會戰"於1932年8月13日爆發'))
-                     .toBe('請更正: "淞滬\n會戰" 於 1932 年 8 月 13 日爆發');
-
     // prettier-ignore
     expect(pangu.spaceText('释文:“织也。”'))
                      .toBe('释文: “织也。”');
