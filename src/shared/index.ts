@@ -228,38 +228,12 @@ export const MIDDLE_DOT = /(?<![ \u00a0\u00b7\u2022\u2027])[\u00b7\u2022\u2027](
 // A trailing self-closing slash is still bare, but void elements render on their own (<br> or <hr>), so they stay markup even unpaired
 export const VOID_HTML_TAGS: ReadonlySet<string> = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
-// Values that are a URL, a token, or an ID reference. Spacing them breaks the token, and an id and the href that points at it would stop matching
-// Text attributes (title, alt, value, aria-label) and unknown names (data-*, hx-*) are not in this set. Event handlers are on*
-const ATTRIBUTES_WITHOUT_TEXT: ReadonlySet<string> = new Set([
-  'action',
-  'aria-activedescendant',
-  'aria-controls',
-  'aria-describedby',
-  'aria-details',
-  'aria-errormessage',
-  'aria-flowto',
-  'aria-labelledby',
-  'aria-owns',
-  'cite',
-  'class',
-  'for',
-  'formaction',
-  'href',
-  'id',
-  'name',
-  'poster',
-  'src',
-  'srcset',
-  'style',
-]);
-
-const attributeValueIsToken = (name: string): boolean => {
-  const lower = name.toLowerCase();
-  return (lower.startsWith('on') && lower.length > 2) || ATTRIBUTES_WITHOUT_TEXT.has(lower);
-};
-
 export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9]*)\s*\/?>$/;
 export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9]*)/g;
+
+// Consume every quoted value so an apparent title inside a script or data attribute never gets a second match. See ADR 0039
+const QUOTED_ATTRIBUTE = /(?<=\s)([^\s"'<>/=]+)(\s*=\s*)(["'])([\s\S]*?)\3/g;
+const TEXT_ATTRIBUTES: ReadonlySet<string> = new Set(['alt', 'aria-description', 'aria-label', 'placeholder', 'title']);
 
 export const CJK_HTML_TAG_MENTION = new RegExp(`([${CJK}])(?=\uE004)`, 'g');
 export const HTML_TAG_MENTION_CJK = new RegExp(`(?<=\uE005)([${CJK}])`, 'g');
@@ -339,7 +313,7 @@ export class Pangu {
       return `\`${backtickManager.store(content)}\``;
     });
 
-    // Hide every URL from the rules. Attribute values reach spaceText() through the HTML step below, so a URL inside href="..." is hidden the same way
+    // Hide URLs before processing HTML so the same protection applies inside text attributes
     const urlManager = new PlaceholderReplacer('HTTP_URL_PLACEHOLDER_', '\uE00A', '\uE00B');
     newText = newText.replace(HTTP_URL, (match) => {
       const url = this.trimHttpUrl(match);
@@ -361,7 +335,7 @@ export class Pangu {
         closedTagNames.add(closingTag[1]!.toLowerCase());
       }
 
-      // Hide every real tag behind a placeholder; attribute values get spacing first
+      // Hide every real tag behind a placeholder after spacing its text attributes
       newText = newText.replace(HTML_TAG_PATTERN, (match) => {
         const bareTag = match.match(BARE_HTML_TAG);
         if (bareTag) {
@@ -370,12 +344,11 @@ export class Pangu {
             return mentionedTagManager.store(match);
           }
         }
-        // The name includes hyphens and colons (aria-controls, xml:lang). \w+ stopped at the hyphen, so aria-controls was read as controls and could not be looked up as itself
-        const processedTag = match.replace(/([\w:-]+)=(["'])([\s\S]*?)\2/g, (attrMatch, attrName: string, quote: string, attrValue: string) => {
-          if (attributeValueIsToken(attrName)) {
+        const processedTag = match.replace(QUOTED_ATTRIBUTE, (attrMatch, name: string, equals: string, quote: string, value: string) => {
+          if (!TEXT_ATTRIBUTES.has(name.toLowerCase())) {
             return attrMatch;
           }
-          return `${attrName}=${quote}${this.spaceText(attrValue)}${quote}`;
+          return `${name}${equals}${quote}${this.spaceText(value)}${quote}`;
         });
 
         return htmlTagManager.store(processedTag);

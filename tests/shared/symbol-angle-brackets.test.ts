@@ -13,20 +13,24 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('head <中文123漢字> tail')).toBe('head <中文 123 漢字> tail');
   });
 
-  it('handle < > symbols as HTML tags', () => {
-    expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
-    expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');
-    expect(pangu.spaceText('<div>測試<span>內容</span>結束</div>')).toBe('<div>測試<span>內容</span>結束</div>');
-    expect(pangu.spaceText('<a href="#">連結</a>')).toBe('<a href="#">連結</a>');
-    expect(pangu.spaceText('<img src="test.jpg" alt="測試圖片">')).toBe('<img src="test.jpg" alt="測試圖片">');
+  it('space only quoted text attributes', () => {
+    expect(pangu.spaceText('<input aria-description="前往另一种语言写成的文章。117种语言可用">')).toBe('<input aria-description="前往另一种语言写成的文章。117 种语言可用">');
 
-    // Attribute values are spaced, in either quote style
-    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試 123">');
-    expect(pangu.spaceText("<input value='測試123'>")).toBe("<input value='測試 123'>");
-    expect(pangu.spaceText("<div data-title='測試123'>")).toBe("<div data-title='測試 123'>");
-    expect(pangu.spaceText(`<input value='say "測試123"'>`)).toBe(`<input value='say "測試 123"'>`);
+    // Regex boundaries: keep the delimiter, whitespace around the equals sign and the complete attribute name
+    expect(pangu.spaceText("<input placeholder = '測試123'>")).toBe("<input placeholder = '測試 123'>");
+    expect(pangu.spaceText('<div title=測試123>')).toBe('<div title=測試123>');
+    expect(pangu.spaceText(`<div TITLE='say "測試123"'>`)).toBe(`<div TITLE='say "測試 123"'>`);
+    expect(pangu.spaceText('<div data-item.title="測試123" title="測試123">')).toBe('<div data-item.title="測試123" title="測試 123">');
+    expect(pangu.spaceText(`<div data-html = " title='測試123'">`)).toBe(`<div data-html = " title='測試123'">`);
+    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試123">');
+    expect(pangu.spaceText("<input value='測試123'>")).toBe("<input value='測試123'>");
+    expect(pangu.spaceText("<div data-title='測試123'>")).toBe("<div data-title='測試123'>");
+    expect(pangu.spaceText(`<input value='say "測試123"'>`)).toBe(`<input value='say "測試123"'>`);
+    expect(pangu.spaceText('<input type="hidden" value="測試123">')).toBe('<input type="hidden" value="測試123">');
+    expect(pangu.spaceText('<form id="測試123"></form><input form="測試123">')).toBe('<form id="測試123"></form><input form="測試123">');
+    expect(pangu.spaceText('<input list="測試123"><datalist id="測試123"></datalist>')).toBe('<input list="測試123"><datalist id="測試123"></datalist>');
 
-    // URL, token, and ID-reference values stay as written. Text values and unknown names are still spaced
+    // URL, token, and ID-reference values stay as written
     expect(pangu.spaceText('<a href="/zh-CN/docs/MDN/Community/Contributing/Translated_content#活跃语言"></a>')).toBe(
       '<a href="/zh-CN/docs/MDN/Community/Contributing/Translated_content#活跃语言"></a>',
     );
@@ -41,17 +45,24 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<div style="color:紅色"></div>')).toBe('<div style="color:紅色"></div>');
     expect(pangu.spaceText('<label for="什麼-id"></label>')).toBe('<label for="什麼-id"></label>');
     expect(pangu.spaceText('<form action="/搜尋-q"></form>')).toBe('<form action="/搜尋-q"></form>');
-    expect(pangu.spaceText('<form formaction="/搜尋-q"></form>')).toBe('<form formaction="/搜尋-q"></form>');
+    expect(pangu.spaceText('<button formaction="/搜尋-q"></button>')).toBe('<button formaction="/搜尋-q"></button>');
     expect(pangu.spaceText('<img src="封面-zh.jpg" alt="測試image">')).toBe('<img src="封面-zh.jpg" alt="測試 image">');
     expect(pangu.spaceText('<video poster="封面-zh.jpg"></video>')).toBe('<video poster="封面-zh.jpg"></video>');
     expect(pangu.spaceText('<img srcset="封面-zh.jpg 1x" alt="測試image">')).toBe('<img srcset="封面-zh.jpg 1x" alt="測試 image">');
     expect(pangu.spaceText('<button onclick="alert(\'測試123\')"></button>')).toBe('<button onclick="alert(\'測試123\')"></button>');
     expect(pangu.spaceText('<span aria-labelledby="toc-宣傳" aria-label="測試123"></span>')).toBe('<span aria-labelledby="toc-宣傳" aria-label="測試 123"></span>');
-    expect(pangu.spaceText('<input name="用戶-id" value="測試123">')).toBe('<input name="用戶-id" value="測試 123">');
-    // Regex boundary: the name is controls, not aria-controls, so the value is still spaced
-    expect(pangu.spaceText('<div controls="測試123"></div>')).toBe('<div controls="測試 123"></div>');
-    expect(pangu.spaceText('<div hx-target="測試123" data-noteta-code="代碼-A"></div>')).toBe('<div hx-target="測試 123" data-noteta-code="代碼 - A"></div>');
+    expect(pangu.spaceText('<input name="用戶-id" value="測試123">')).toBe('<input name="用戶-id" value="測試123">');
+    expect(pangu.spaceText('<div controls="測試123"></div>')).toBe('<div controls="測試123"></div>');
+    expect(pangu.spaceText('<div hx-target="#toc-宣傳" data-noteta-code="代碼-A"></div>')).toBe('<div hx-target="#toc-宣傳" data-noteta-code="代碼-A"></div>');
     expect(pangu.spaceText('<blockquote cite="來源-zh" title="參見JavaScript"></blockquote>')).toBe('<blockquote cite="來源-zh" title="參見 JavaScript"></blockquote>');
+  });
+
+  it('handle < > symbols as HTML tags', () => {
+    expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
+    expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');
+    expect(pangu.spaceText('<div>測試<span>內容</span>結束</div>')).toBe('<div>測試<span>內容</span>結束</div>');
+    expect(pangu.spaceText('<a href="#">連結</a>')).toBe('<a href="#">連結</a>');
+    expect(pangu.spaceText('<img src="test.jpg" alt="測試圖片">')).toBe('<img src="test.jpg" alt="測試圖片">');
 
     // Multiple tags
     expect(pangu.spaceText('<p>第一段</p><p>第二段</p>')).toBe('<p>第一段</p><p>第二段</p>');
