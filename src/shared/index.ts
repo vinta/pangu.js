@@ -326,8 +326,8 @@ export class Pangu {
 
     if (newText.includes('<')) {
       hasHtmlTags = true;
-      // Matches only opening, closing, and self-closing tags with a real tag name, so stray < > content is not read as a tag
-      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9]*(?:\s+[^>]*)?>/g;
+      // A quoted value may contain angle brackets. Only an unquoted > ends the tag.
+      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9]*(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>/g;
 
       // Tag names whose closing tag appears anywhere in the text: their opening tags are paired markup
       const closedTagNames = new Set<string>();

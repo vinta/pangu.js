@@ -57,6 +57,12 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<blockquote cite="來源-zh" title="參見JavaScript"></blockquote>')).toBe('<blockquote cite="來源-zh" title="參見 JavaScript"></blockquote>');
   });
 
+  it('keep a greater-than sign inside a quoted attribute', () => {
+    // Regex boundaries: a comparison inside a handler and a quoted value before another attribute
+    expect(pangu.spaceText(`<button onclick="if (n > 0) alert('測試123')" title="測試123">`)).toBe(`<button onclick="if (n > 0) alert('測試123')" title="測試 123">`);
+    expect(pangu.spaceText(`<div title='1 > 0' id="測試123">`)).toBe(`<div title='1 > 0' id="測試123">`);
+  });
+
   it('handle < > symbols as HTML tags', () => {
     expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
     expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');
