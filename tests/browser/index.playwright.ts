@@ -1061,6 +1061,12 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('p').innerHTML()).toBe('<ruby>台北<rt>Táiběi</rt></ruby> 101');
     });
 
+    test('keep the space between links when the first link ends in ruby', async ({ page }) => {
+      await page.setContent('<p><a><ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby></a><a>2020</a></p>');
+      await page.evaluate(() => pangu.spaceNode(document.body));
+      expect(await page.locator('p').innerHTML()).toBe('<a><ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby></a><pangu> </pangu><a>2020</a>');
+    });
+
     test('handle input field values by preserving them', async ({ page }) => {
       const htmlContent = loadFixture('input-fields.html');
 

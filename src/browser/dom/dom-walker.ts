@@ -91,11 +91,10 @@ export class DomWalker {
   public static isLastTextChild(parentNode: Node, targetNode: Node) {
     const { childNodes } = parentNode;
 
-    // Check if targetNode is the last child node (excluding comments) that has textContent
-    // Note: textContent includes text from all descendants, so element nodes can match too
+    // Trailing ruby annotations must not stop the boundary search at the base text inside a link.
     for (let i = childNodes.length - 1; i > -1; i--) {
       const childNode = childNodes[i]!;
-      if (childNode.nodeType !== Node.COMMENT_NODE && childNode.textContent) {
+      if (childNode.nodeType !== Node.COMMENT_NODE && !/^(rt|rp)$/i.test(childNode.nodeName) && childNode.textContent) {
         return childNode === targetNode;
       }
     }
