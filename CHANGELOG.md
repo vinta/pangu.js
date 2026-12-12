@@ -5,7 +5,7 @@
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:{CJK}`、`CJK:“CJK”`、`CJK:"CJK"` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
-  - `CJK:'CJK'` 和 `CJK:「CJK」` 不會加空格
+  - `CJK:「CJK」` 不會加空格
 
 ## v11.0.0 / 2026-12-05
 

@@ -7,7 +7,7 @@ We measured it on 376 source lines from zh.wikipedia discussion pages. The searc
 The decision:
 
 1. **A colon after CJK gets a trailing space before `(`, `[`, `{`, `"`, or `“`.** `綜合有五點意見值得參考:(1)在全球化的趨勢下` reads `綜合有五點意見值得參考: (1) 在全球化的趨勢下`, `例如:[5]` reads `例如: [5]`, and `請更正:"淞滬會戰"於1932年8月13日爆發` reads `請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發`. The bracket or quote does not have to close on its line.
-2. **Before `'` or a full-width bracket, the colon stays tight.** `内容写她爸时:'他未出生便已经消失'` and `漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」` are unchanged.
+2. **Before a full-width bracket, the colon stays tight.** `漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」` is unchanged.
 3. **The emoticon rules still read `:(` first.** The colon rule runs after them, so a frown never reaches it.
 
 Alternatives rejected:
@@ -20,6 +20,6 @@ Alternatives rejected:
 
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - A bracket that never closes gets the space too (`CJK:[CJK`).
-- A quotation in single quotes after a colon stays tight.
+- A colon before `'` is left to [pangu.js#362](https://github.com/vinta/pangu.js/issues/362).
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.

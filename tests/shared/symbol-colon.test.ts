@@ -56,11 +56,6 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('释文:“织也。”'))
                      .toBe('释文: “织也。”');
 
-    // A single quote or a full-width opener stays tight
-    // prettier-ignore
-    expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时"))
-                     .toBe("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时");
-
     // prettier-ignore
     expect(pangu.spaceText('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」'))
                      .toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
