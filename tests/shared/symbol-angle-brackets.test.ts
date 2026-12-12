@@ -63,6 +63,19 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText(`<div title='1 > 0' id="測試123">`)).toBe(`<div title='1 > 0' id="測試123">`);
   });
 
+  it('protect paired tags and attributes on hyphenated elements', () => {
+    // Reduced from the Japanese entry in MDN's language switcher
+    expect(pangu.spaceText('<mdn-language-switcher translations="[{&quot;native&quot;:&quot;日本語&quot;}]">')).toBe(
+      '<mdn-language-switcher translations="[{&quot;native&quot;:&quot;日本語&quot;}]">',
+    );
+
+    // Regex boundaries: paired tags, a bare mention, and a closing name with the same prefix
+    expect(pangu.spaceText('前面<mdn-button title="測試123">測試123</mdn-button>後面')).toBe('前面<mdn-button title="測試 123">測試 123</mdn-button>後面');
+    expect(pangu.spaceText('前面<mdn-button>測試123</mdn-button>後面')).toBe('前面<mdn-button>測試 123</mdn-button>後面');
+    expect(pangu.spaceText('前面<mdn-button>後面')).toBe('前面 <mdn-button> 後面');
+    expect(pangu.spaceText('前面<mdn>後面</mdn-button>')).toBe('前面 <mdn> 後面</mdn-button>');
+  });
+
   it('handle < > symbols as HTML tags', () => {
     expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
     expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');

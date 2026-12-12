@@ -228,8 +228,11 @@ export const MIDDLE_DOT = /(?<![ \u00a0\u00b7\u2022\u2027])[\u00b7\u2022\u2027](
 // A trailing self-closing slash is still bare, but void elements render on their own (<br> or <hr>), so they stay markup even unpaired
 export const VOID_HTML_TAGS: ReadonlySet<string> = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
-export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9]*)\s*\/?>$/;
-export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9]*)/g;
+const HTML_TAG_NAME = `[${A}][${AN}-]*`;
+export const BARE_HTML_TAG = new RegExp(`^<(${HTML_TAG_NAME})\\s*/?>$`);
+export const CLOSING_HTML_TAG = new RegExp(`</(${HTML_TAG_NAME})`, 'g');
+// A quoted value may contain angle brackets. Only an unquoted > ends the tag.
+const HTML_TAG_PATTERN = new RegExp(`</?${HTML_TAG_NAME}(?:\\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>`, 'g');
 
 // Consume every quoted value so an apparent title inside a script or data attribute never gets a second match. See ADR 0039
 const QUOTED_ATTRIBUTE = /(?<=\s)([^\s"'<>/=]+)(\s*=\s*)(["'])([\s\S]*?)\3/g;
@@ -326,8 +329,6 @@ export class Pangu {
 
     if (newText.includes('<')) {
       hasHtmlTags = true;
-      // A quoted value may contain angle brackets. Only an unquoted > ends the tag.
-      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9]*(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>/g;
 
       // Tag names whose closing tag appears anywhere in the text: their opening tags are paired markup
       const closedTagNames = new Set<string>();
