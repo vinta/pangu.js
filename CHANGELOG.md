@@ -1,5 +1,13 @@
 # Changelog
 
+## vX.Y.Z / xxxx-xx-xx
+
+### [pangu.js](https://www.npmjs.com/package/pangu)
+
+- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
+  - `CJK:"CJK"` 會變成 `CJK: "CJK"`，網頁上的兩個 `"` 必須在同一個文字節點內
+  - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
+
 ## v11.0.0 / 2026-12-05
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
