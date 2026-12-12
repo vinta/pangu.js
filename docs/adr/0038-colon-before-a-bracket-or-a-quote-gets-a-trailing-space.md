@@ -23,7 +23,6 @@ Alternatives rejected:
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - A bracket that never closes gets the space too (`CJK:[CJK`), and so do `CJK:[[CJK]]` and `CJK:{{CJK}}`.
 - A quotation in single quotes after a colon stays tight.
-- `"CJK:"CJK"` gets no space, because `FIX_QUOTE_ANY_QUOTE` pairs the first two quotes and strips it.
 - On a page, the rule reads one text node. `CJK:"<a>CJK</a>"` stays tight, because the closing quote is in another text node.
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
