@@ -76,6 +76,9 @@ export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
 export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
+// A colon after CJK also gets a trailing space before a half-width opener, where it labels a parenthetical, a link, or a quotation. The emoticon rules run first, so a ( still in contact is no frown.
+// A straight quote counts only when it closes on its line, and a single quote never does: either may be closing a string that the colon ends. See ADR 0038
+export const CJK_COLON_OPENER = new RegExp(`([${CJK}])(:)(?=[${LEFT_BRACKETS_BASIC}\u201c]|"[^"\\n]*")`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
 export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?!=)(?=[${CJK}${AN}])`, 'g');
@@ -358,6 +361,7 @@ export class Pangu {
     newText = newText.replace(EMOTICON_CJK, '$1 $2');
 
     newText = newText.replace(CJK_PUNCTUATION, '$1$2 ');
+    newText = newText.replace(CJK_COLON_OPENER, '$1$2 ');
     newText = newText.replace(PUNCTUATION_CJK, '$1 ');
     newText = newText.replace(CJK_TILDE, '$1$2 ');
     newText = newText.replace(CJK_TILDE_EQUALS, '$1 $2 ');
