@@ -1044,7 +1044,8 @@ test.describe('BrowserPangu', () => {
 
     test('skip spacing inside ruby annotations (real-world case)', async ({ page }) => {
       // https://github.com/vinta/pangu.js/issues/353
-      // rt/rp are ignored so boundary spacing pairs ruby base text with following CJK, not annotation content
+      // hè tí
+      // 赫蹏是专为中文网页内容设计的排版样式增强。
       const html =
         '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
       await page.setContent(`<p>${html}</p>`);
@@ -1056,12 +1057,16 @@ test.describe('BrowserPangu', () => {
     });
 
     test('space a ruby base from the digits after it', async ({ page }) => {
+      // Táiběi
+      // 台北 101
       await page.setContent('<p><ruby>台北<rt>Táiběi</rt></ruby>101</p>');
       await page.evaluate(() => pangu.spaceNode(document.body));
       expect(await page.locator('p').innerHTML()).toBe('<ruby>台北<rt>Táiběi</rt></ruby> 101');
     });
 
     test('keep the space between links when the first link ends in ruby', async ({ page }) => {
+      // とうきょう
+      // 東京 2020
       await page.setContent('<p><a><ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby></a><a>2020</a></p>');
       await page.evaluate(() => pangu.spaceNode(document.body));
       expect(await page.locator('p').innerHTML()).toBe('<a><ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby></a><pangu> </pangu><a>2020</a>');

@@ -91,7 +91,6 @@ export class DomWalker {
   public static isLastTextChild(parentNode: Node, targetNode: Node) {
     const { childNodes } = parentNode;
 
-    // Trailing ruby annotations must not stop the boundary search at the base text inside a link.
     for (let i = childNodes.length - 1; i > -1; i--) {
       const childNode = childNodes[i]!;
       if (childNode.nodeType !== Node.COMMENT_NODE && !/^(rt|rp)$/i.test(childNode.nodeName) && childNode.textContent) {
