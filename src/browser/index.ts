@@ -179,9 +179,9 @@ export class BrowserPangu extends Pangu {
           currentBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(currentBoundaryNode.nodeName) || currentContentNode.parentElement?.closest('sup')?.contains(nextContentNode) === false,
           nextBoundaryIsIgnored: DomWalker.ignoredTags.test(nextBoundaryNode.nodeName),
           nextBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(nextBoundaryNode.nodeName),
-          precedingNodeHidden: () => this.isPrecedingNodeHidden(nextNode),
-          currentNodeHidden: () => this.isNodeHidden(currentNode),
-          nextNodeHidden: () => this.isNodeHidden(nextNode),
+          precedingNodeHidden: () => this.visibilityDetector.shouldSkipSpacingBeforeNode(nextNode),
+          currentNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(currentNode),
+          nextNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(nextNode),
           inGridOrFlexContainer: () => !!nextBoundaryNode.parentNode && this.isGridOrFlexContainer(nextBoundaryNode.parentNode),
           codeElementMarginBetween: () => this.hasCodeElementMarginBetween(currentNode, nextNode),
         });
@@ -245,7 +245,7 @@ export class BrowserPangu extends Pangu {
     const textNodeSpacingDecisions = decideTextNodeSpacing({
       text: textNode.data,
       previousElementLastChar: this.findPreviousElementLastChar(textNode),
-      precedingNodeHidden: () => this.isPrecedingNodeHidden(textNode),
+      precedingNodeHidden: () => this.visibilityDetector.shouldSkipSpacingBeforeNode(textNode),
     });
 
     for (const textNodeSpacingDecision of textNodeSpacingDecisions) {
@@ -414,14 +414,6 @@ export class BrowserPangu extends Pangu {
       return parseFloat(window.getComputedStyle(currentNode).marginInlineEnd) > 0;
     }
     return false;
-  }
-
-  private isPrecedingNodeHidden(node: Node) {
-    return this.visibilityDetector.shouldSkipSpacingBeforeNode(node);
-  }
-
-  private isNodeHidden(node: Node) {
-    return this.visibilityDetector.shouldSkipSpacingAfterNode(node);
   }
 
   // The single seam that decides how spacing work is executed: synchronously

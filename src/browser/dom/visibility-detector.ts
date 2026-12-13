@@ -47,56 +47,27 @@ export class VisibilityDetector {
   }
 
   public shouldSkipSpacingAfterNode(node: Node) {
-    // Check if the node or its parent element is visually hidden
-    let elementToCheck: Element | null = null;
-
-    if (node instanceof Element) {
-      elementToCheck = node;
-    } else if (node.parentElement) {
-      elementToCheck = node.parentElement;
-    }
-
-    if (elementToCheck && this.isElementVisuallyHiddenCached(elementToCheck)) {
-      return true;
-    }
-
-    // Check if any ancestor is visually hidden
-    let currentElement = elementToCheck?.parentElement;
-    while (currentElement) {
-      if (this.isElementVisuallyHiddenCached(currentElement)) {
+    let element = node instanceof Element ? node : node.parentElement;
+    while (element) {
+      if (this.isElementVisuallyHiddenCached(element)) {
         return true;
       }
-      currentElement = currentElement.parentElement;
+      element = element.parentElement;
     }
-
     return false;
   }
 
   public shouldSkipSpacingBeforeNode(node: Node) {
-    // Find the previous sibling that might be hidden
-    let previousNode = node.previousSibling;
-
-    // Walk up the DOM tree to find the actual previous element
-    if (!previousNode && node.parentElement) {
-      let parent: Element | null = node.parentElement;
-      while (parent && !previousNode) {
-        previousNode = parent.previousSibling;
-        if (!previousNode) {
-          parent = parent.parentElement;
-        }
-      }
+    // Stop at the first previous sibling, even when it is a comment.
+    while (!node.previousSibling && node.parentElement) {
+      node = node.parentElement;
     }
 
-    // Check if the previous node is hidden
-    if (previousNode) {
-      if (previousNode instanceof Element && this.isElementVisuallyHiddenCached(previousNode)) {
-        return true;
-      } else if (previousNode instanceof Text && previousNode.parentElement && this.isElementVisuallyHiddenCached(previousNode.parentElement)) {
-        return true;
-      }
+    const previous = node.previousSibling;
+    if (previous instanceof Element) {
+      return this.isElementVisuallyHiddenCached(previous);
     }
-
-    return false;
+    return previous instanceof Text && previous.parentElement !== null && this.isElementVisuallyHiddenCached(previous.parentElement);
   }
 
   private isElementVisuallyHiddenCached(element: Element) {
