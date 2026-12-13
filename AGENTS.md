@@ -7,7 +7,6 @@
 
 ## Workflow
 
-- For multi-step, ambiguous, broad, or high-risk work, state a short 3–5 item plan before editing, covering approach, files, verification, and consequential open questions. Implement narrow, well-scoped fixes directly after gathering context.
 - For model-assisted prompt experiments, use [prompt-experiments](.agents/skills/prompt-experiments/SKILL.md). Ordinary deterministic spacing fixes use the Verification checks.
 - Before editing `CHANGELOG.md`, read [docs/maintenance/writing-changelog.md](docs/maintenance/writing-changelog.md).
 - Before writing code that uses dependencies, tools, browser or extension APIs, or release machinery, invoke `find-docs` and check current documentation. Use local source as needed; do not rely on training data for API or configuration details.
