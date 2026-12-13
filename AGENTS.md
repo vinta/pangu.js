@@ -16,9 +16,13 @@
 - Run the smallest check that covers the files changed, then broaden only when risk or failures require it: `npm run test:shared`, `test:node`, `test:browser`, or `test:extension` by area, and `npm run lint:package` for build, packaging, or export changes.
 - Do not leave new warnings behind.
 
-## Spacing Rules
+## Glossary
 
 - `CONTEXT.md` is the glossary of terms the spacing rules, docs, and code share. Read it before touching spacing rules, and use its terms, never the synonyms it lists under _Avoid_.
+- Never blanket find-replace a domain term: pangu vocabulary doubles as ordinary verbs (space, settle). After a rename, grep the changed files for the old word's remaining forms, identifiers included, and read each hit for noun versus verb.
+
+## Spacing Rules
+
 - Decisions that changed a spacing contract are ADRs in `docs/adr/`. Check them before proposing a rule change that reverses one.
 - Before fixing a spacing issue, name who reaches the code path (a page's text nodes, the string API, the CLI) and whether that input is one the engine means to support. When a case or a candidate looks rare or unusual, ask the user whether to support it before building for it. Put "stop doing it" in the candidate table beside the fixes. Attribute spacing in HTML strings grew a skip list, then an allowlist with per-element rules, across two PRs; deleting it fixed the bug with less code than master had.
 - When fixing a spacing issue, first try absorbing it into an existing rule (widen a character class, adjust a lookahead, rename the rule if its name stops matching). Add a separate rule when the tweak would overcomplicate the existing one, such as forcing one regex to serve two unrelated readings: optimize for total complexity of the rule set, not rule count.
@@ -27,10 +31,6 @@
 - When a simpler spacing rule is blocked only by rare test cases (typo-shaped input, degenerate shapes, nothing a real user reported), challenge the user to drop those cases instead of complicating the rule to preserve them. Show the candidate rule and exactly which expectations it breaks, then recommend dropping. Comment dropped cases out in place with `// Rare cases, ignore`, and record reversals of documented contracts as an ADR (precedent: ADR 0007). This licenses dropping rare-case contracts, not pruning tests in general.
 - Example inputs use real-world text only. Never invent a name, term, or sentence to show an unlisted or boundary case; made-up input proves nothing about real text. A synthetic token is allowed only for a regex-boundary unit test, and says so.
 - A per-line reading (pipe, plus, hyphen) must test its contact before an earlier rule spaces that contact away. Plus reading missed every `CJK+A` line until it moved ahead of the operator rules, while the glossary promised the flip all along. When a glossary promise fails on a shape, check rule order before the regex.
-
-## Glossary
-
-- Never blanket find-replace a domain term: pangu vocabulary doubles as ordinary verbs (space, settle). After a rename, grep the changed files for the old word's remaining forms, identifiers included, and read each hit for noun versus verb.
 
 ## Style
 
