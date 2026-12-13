@@ -92,10 +92,11 @@ describe('HTTP URLs', () => {
                      .toBe('詳見 https://vinta.ws/code/.');
   });
 
-  it('keep balanced parentheses in a URL and leave the surrounding pair outside', () => {
-    // Padding reveals which closing parenthesis the bracket rule sees after the URL is hidden
-    expect(pangu.spaceText('看( https://example.org/a(b)).')).toBe('看 (https://example.org/a(b)).');
-    expect(pangu.spaceText('看( https://example.org/a(b) )')).toBe('看 (https://example.org/a(b))');
+  it('leave the extra closing parenthesis outside a URL ending in a parenthesized title', () => {
+    // https://www.v2ex.com/t/667247
+    // prettier-ignore
+    expect(pangu.spaceText('写过编译器 [COOL]( https://en.wikipedia.org/wiki/Cool_(programming_language))'))
+                     .toBe('写过编译器 [COOL](https://en.wikipedia.org/wiki/Cool_(programming_language))');
   });
 
   it('leave a URL inside an attribute value untouched', () => {
