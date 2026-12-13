@@ -80,12 +80,11 @@ export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
 export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*")`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
-export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?!=)(?=[${CJK}${AN}])`, 'g');
+export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?=[${CJK}${AN}])`, 'g');
 export const CJK_TILDE_EQUALS = new RegExp(`([${CJK}])(~=)`, 'g');
 
-// Period has its own rule so file extensions, dot runs, and file paths stay intact; DOTS_CJK handles runs of dots first. Space only when CJK follows: the negative lookahead rejects a letter or digit,
-// which reads as a file extension and stays intact
-export const CJK_PERIOD = new RegExp(`([${CJK}])(\\.)(?![${AN}\\./])(?=[${CJK}${AN}])`, 'g');
+// Space a single period between two CJK characters. File extensions and paths stay tight, and DOTS_CJK already handled dot runs
+export const CJK_PERIOD = new RegExp(`([${CJK}])(\\.)(?=[${CJK}])`, 'g');
 export const AN_PERIOD_CJK = new RegExp(`([${AN}])(\\.)([${CJK}])`, 'g');
 
 export const AN_COLON_CJK = new RegExp(`([${AN}])(:)([${CJK}])`, 'g');
@@ -242,7 +241,7 @@ export const HTTP_URL = /(?<![A-Za-z0-9])https?:\/\/[^\s<>"`\u3000-\u303f\uff00-
 export const HTTP_URL_TRAILING_PUNCTUATION = /[.,;:!?'"]+$/;
 export const CJK_HTTP_URL = new RegExp(`([${CJK}])(?=\uE00A)`, 'g');
 
-// Used by fixBracketSpacing to strip the spaces just inside a bracket pair; everything else between the brackets stays unchanged
+// Strip only literal spaces just inside each bracket pair. Keep author-supplied non-breaking spaces (ADR 0009)
 export const BRACKET_PATTERNS = [
   { pattern: /<([^<>]*)>/g, open: '<', close: '>' },
   { pattern: /\(([^()]*)\)/g, open: '(', close: ')' },
@@ -255,7 +254,6 @@ export class PlaceholderReplacer {
   private static patternCache = new Map<string, RegExp>();
 
   private items: string[] = [];
-  private index = 0;
   private readonly pattern: RegExp;
 
   constructor(
@@ -275,12 +273,13 @@ export class PlaceholderReplacer {
   }
 
   public store(item: string) {
-    this.items[this.index] = item;
-    return `${this.startDelimiter}${this.placeholder}${this.index++}${this.endDelimiter}`;
+    const index = this.items.length;
+    this.items.push(item);
+    return `${this.startDelimiter}${this.placeholder}${index}${this.endDelimiter}`;
   }
 
   public restore(text: string) {
-    if (this.index === 0) {
+    if (this.items.length === 0) {
       return text;
     }
     return text.replace(this.pattern, (_match, index: string) => {
@@ -409,31 +408,25 @@ export class Pangu {
     newText = newText.replace(CJK_HYPHEN_FLAG, '$1 $2$3');
     newText = newText.replace(DIGIT_PLUS_CJK, '$1$2 $3');
 
-    // Plus reading is per line: a plus in direct contact with CJK makes every undecided plus on the line a separator with spaces on both sides, as in telecom bundle plans that chain products with +
-    // A decided plus keeps its reading: space-adjacent, affix-attached (100+, +886), or in a ++ run (C++). A line with no CJK contact keeps its joiner tokens tight (A+B, 5+5)
-    // It runs right after the affixes and before the operator rules, so a CJK+A contact flips the line's joiners like a CJK+CJK contact does (CJK+A+A reads CJK + A + A)
-    // Name suffixes are recognized here so their CJK contact still decides the line's other pluses (Disney+CJK A+B)
+    // Decide pluses and hyphens per line after affixes and before the operator rules separate them from CJK
     newText = newText
       .split('\n')
       .map((line) => {
-        const spaced = PLUS_CJK_CONTACT.test(line)
-          ? line.replace(PLUS_SEPARATOR, (_match, offset: number) => {
-              // Read through compound placeholders to recognize names such as non-Disney+ and foo-Apple TV+
-              // ponytail: mixed compounds and pluses rescan prefixes; use a single name lookup pass if long lines make this slow
-              if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(0, offset + 1)))) {
-                return ' + ';
-              }
-              return CLOSING_AFTER_SUFFIX.test(line[offset + 1] ?? '') ? '+' : '+ ';
-            })
-          : line;
-        return spaced.replace(RIGHT_BRACKET_PLUS_FULL_WIDTH_LEFT_BRACKET, ' +');
-      })
-      .join('\n');
+        // One plus touching CJK makes every undecided plus on the line a separator (CJK+A+A). Listed names still trigger this reading (Disney+CJK A+B)
+        if (PLUS_CJK_CONTACT.test(line)) {
+          line = line.replace(PLUS_SEPARATOR, (_match, offset: number) => {
+            // Read through compound placeholders to recognize names such as non-Disney+ and foo-Apple TV+
+            // ponytail: mixed compounds and pluses rescan prefixes; use a single name lookup pass if long lines make this slow
+            if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(0, offset + 1)))) {
+              return ' + ';
+            }
+            return CLOSING_AFTER_SUFFIX.test(line[offset + 1] ?? '') ? '+' : '+ ';
+          });
+        }
+        line = line.replace(RIGHT_BRACKET_PLUS_FULL_WIDTH_LEFT_BRACKET, ' +');
 
-    // Hyphen reading is per line and runs before the operator rules space the CJK contact away
-    newText = newText
-      .split('\n')
-      .map((line) => (HYPHEN_CJK_CONTACT.test(line) ? line.replace(HYPHEN_SEPARATOR, ' - ') : line))
+        return HYPHEN_CJK_CONTACT.test(line) ? line.replace(HYPHEN_SEPARATOR, ' - ') : line;
+      })
       .join('\n');
 
     newText = newText.replace(CJK_OPERATOR_ANS, '$1 $2 $3');
@@ -455,12 +448,7 @@ export class Pangu {
     // A line whose pipes touch no CJK keeps them tight as joiner tokens (x|y, ps aux|grep node)
     newText = newText
       .split('\n')
-      .map((line) => {
-        if (!PIPE_CJK_CONTACT.test(line)) {
-          return line;
-        }
-        return line.replace(PIPE_SEPARATOR, '$1 $2 ');
-      })
+      .map((line) => (PIPE_CJK_CONTACT.test(line) ? line.replace(PIPE_SEPARATOR, '$1 $2 ') : line))
       .join('\n');
 
     // A pipe/plus separator space can land just inside a closing quote; re-strip so the first pass already emits what a second pass would (idempotency)
@@ -483,7 +471,9 @@ export class Pangu {
     newText = newText.replace(S_A, '$1 $2');
     newText = newText.replace(COPYRIGHT_DIGIT, '$1 $2');
 
-    newText = this.fixBracketSpacing(newText);
+    for (const { pattern, open, close } of BRACKET_PATTERNS) {
+      newText = newText.replace(pattern, (_match, inner: string) => `${open}${inner.replace(/^ +| +$/g, '')}${close}`);
+    }
 
     // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
     newText = newText.replace(CJK_HTTP_URL, '$1 ');
@@ -507,30 +497,13 @@ export class Pangu {
     // Count once: a content script sees attacker text, and recounting per pass is quadratic on a long run of closing parentheses
     let unbalancedClosingParentheses = (url.match(/\)/g) ?? []).length - (url.match(/\(/g) ?? []).length;
     for (;;) {
-      const trimmed = url.replace(HTTP_URL_TRAILING_PUNCTUATION, '');
-      if (trimmed.endsWith(')') && unbalancedClosingParentheses > 0) {
-        unbalancedClosingParentheses--;
-        url = trimmed.slice(0, -1);
-        continue;
-      }
-      if (trimmed === url) {
+      url = url.replace(HTTP_URL_TRAILING_PUNCTUATION, '');
+      if (!url.endsWith(')') || unbalancedClosingParentheses <= 0) {
         return url;
       }
-      url = trimmed;
+      unbalancedClosingParentheses--;
+      url = url.slice(0, -1);
     }
-  }
-
-  private fixBracketSpacing(text: string) {
-    for (const { pattern, open, close } of BRACKET_PATTERNS) {
-      text = text.replace(pattern, (_match, innerContent: string) => {
-        if (!innerContent) {
-          return `${open}${close}`;
-        }
-        const trimmedContent = innerContent.replace(/^ +| +$/g, '');
-        return `${open}${trimmedContent}${close}`;
-      });
-    }
-    return text;
   }
 }
 

@@ -92,6 +92,13 @@ describe('HTTP URLs', () => {
                      .toBe('詳見 https://vinta.ws/code/.');
   });
 
+  it('leave the extra closing parenthesis outside a URL ending in a parenthesized title', () => {
+    // https://www.v2ex.com/t/667247
+    // prettier-ignore
+    expect(pangu.spaceText('写过编译器 [COOL]( https://en.wikipedia.org/wiki/Cool_(programming_language))'))
+                     .toBe('写过编译器 [COOL](https://en.wikipedia.org/wiki/Cool_(programming_language))');
+  });
+
   it('leave a URL inside an attribute value untouched', () => {
     // prettier-ignore
     expect(pangu.spaceText('<a href="https://zh.wikipedia.org/wiki/中文#歷史">中文</a>'))

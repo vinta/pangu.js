@@ -28,6 +28,17 @@ describe('Symbol ( )', () => {
                      .toBe('Chang Stream (变更记录流) 是指 collection (数据库集合) 的变更事件流');
   });
 
+  it('trim only ordinary spaces inside parentheses', () => {
+    // https://www.v2ex.com/t/98258
+    expect(pangu.spaceText('有个共享资源需要加锁，不知道我用threading.Lock()是否合适。')).toBe('有个共享资源需要加锁，不知道我用 threading.Lock() 是否合适。');
+
+    // https://www.v2ex.com/t/206734
+    expect(pangu.spaceText('urllib.quote( )不行，误伤冒号了')).toBe('urllib.quote() 不行，误伤冒号了');
+
+    // https://www.v2ex.com/t/106726
+    expect(pangu.spaceText('在这个app(\u00a0名字可以暂定为 家 )里都可以随意发表')).toBe('在这个 app (\u00a0名字可以暂定为 家) 里都可以随意发表');
+  });
+
   it('handle multiline content in round brackets', () => {
     // A space before a newline is mid-content, not a bracket-edge space: only the literal string edges get stripped
     expect(pangu.spaceText('(x \n)中')).toBe('(x \n) 中');
