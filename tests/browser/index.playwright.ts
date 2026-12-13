@@ -175,6 +175,61 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('中文 abc');
     });
 
+    for (const first of ['loadeddata', 'timeout']) {
+      test(`run the page pass once when ${first} wins the video wait`, async ({ page }) => {
+        await page.clock.pauseAt(Date.now() + 60000);
+        await page.setContent('<video></video><video></video><video></video><p>甲1</p>');
+        await page.evaluate(() => {
+          const videos = document.querySelectorAll('video');
+          Object.defineProperty(videos[0], 'readyState', { value: HTMLMediaElement.HAVE_FUTURE_DATA });
+          Object.defineProperty(videos[2], 'readyState', { value: HTMLMediaElement.HAVE_CURRENT_DATA });
+          let passes = 0;
+          pangu.onTextNodesSettled = () => {
+            document.body.dataset.passes = String(++passes);
+          };
+          pangu.autoSpacePage({ pageDelayMs: 50 });
+          videos[1]!.dispatchEvent(new Event('loadeddata'));
+        });
+
+        const passes = () => page.evaluate(() => Number(document.body.dataset.passes ?? 0));
+        await page.clock.runFor(first === 'timeout' ? 5000 + 49 : 50);
+        expect(await passes()).toBe(0);
+        if (first === 'timeout') {
+          await page.clock.runFor(1);
+          expect(await passes()).toBe(1);
+        }
+
+        await page.evaluate(() => document.querySelectorAll('video')[2]!.dispatchEvent(new Event('loadeddata')));
+        await page.clock.runFor(49);
+        expect(await passes()).toBe(first === 'timeout' ? 1 : 0);
+        await page.clock.runFor(1);
+        expect(await passes()).toBe(1);
+        await page.clock.runFor(5000);
+        expect(await passes()).toBe(1);
+      });
+    }
+
+    test('flush title and body changes at the maximum wait during a burst of mutations', async ({ page }) => {
+      await page.clock.pauseAt(Date.now() + 60000);
+      await page.setContent('<title>Title</title><p>Body</p>');
+      await page.evaluate(() => pangu.autoSpacePage({ pageDelayMs: 60000, nodeDelayMs: 100, nodeMaxWaitMs: 150 }));
+
+      const update = (value: string) =>
+        page.evaluate((text) => {
+          document.title = text;
+          document.querySelector('p')!.textContent = text;
+        }, value);
+      const texts = () => page.evaluate(() => [document.title, document.querySelector('p')!.textContent]);
+
+      await update('甲1');
+      await page.clock.runFor(75);
+      await update('乙2');
+      await page.clock.runFor(75);
+      expect(await texts()).toEqual(['乙2', '乙2']);
+      await update('丙3');
+      expect(await texts()).toEqual(['丙 3', '丙 3']);
+    });
+
     test('handle boundary against an unchanged sibling when a placeholder is filled after the page pass', async ({ page }) => {
       // An empty inline placeholder the page fills later, tight against text the page pass already settled
       await page.setContent('<p id="container">（<span id="count"></span>人的回答統計）</p>');
