@@ -23,6 +23,6 @@ Alternatives rejected:
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - An opening square bracket gets the space even without a closing bracket (`CJK:[CJK`).
 - When a link splits the quotation in `請更正:"<a>淞滬會戰</a>"。`, the colon stays tight.
-- A colon before `'` is left to [pangu.js#362](https://github.com/vinta/pangu.js/issues/362).
+- A colon before `'` is left to [pangu.js#370](https://github.com/vinta/pangu.js/issues/370).
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
