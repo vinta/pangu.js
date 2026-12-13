@@ -273,18 +273,6 @@ export class BrowserPangu extends Pangu {
     }
   }
 
-  // Same processing as the queued paths, but synchronous, for pre-paint re-spacing
-  // inside the MutationObserver callback. Returns false when the subtree exceeds
-  // maxContentNodes, so the caller can fall back to the debounced queue
-  private spaceNodeSync(node: Node, maxContentNodes: number) {
-    const contentNodes = DomWalker.collectContentNodes(node);
-    if (contentNodes.length > maxContentNodes) {
-      return false;
-    }
-    this.spaceContentNodes(this.withNeighborContentNodes(contentNodes).reverse());
-    return true;
-  }
-
   // A mutated node's content nodes plus the content node on each side, so the junction with an unchanged sibling is paired too: a placeholder span filled after the page was spaced sits tight against
   // text the page pass already settled
   private withNeighborContentNodes(contentNodes: (Text | Element)[]) {
@@ -433,6 +421,18 @@ export class BrowserPangu extends Pangu {
   private setupAutoSpacePageObserver(nodeDelayMs: number, nodeMaxWaitMs: number) {
     const queue: Node[] = [];
 
+    // Re-space page re-renders before paint. Large subtrees and new content go through the debounced queue.
+    const spaceOrQueue = (node: Node, isPageRerender: boolean) => {
+      if (isPageRerender) {
+        const contentNodes = DomWalker.collectContentNodes(node);
+        if (contentNodes.length <= BrowserPangu.maxSyncContentNodes) {
+          this.spaceContentNodes(this.withNeighborContentNodes(contentNodes).reverse());
+          return;
+        }
+      }
+      queue.push(node);
+    };
+
     // Debounce timers outlive disconnect(): both callbacks bail once stopAutoSpacePage() dropped this observer
     const spaceTitleDebounced = debounce(
       () => {
@@ -495,8 +495,7 @@ export class BrowserPangu extends Pangu {
     const observer = new MutationObserver((mutations) => {
       let titleChanged = false;
 
-      // If this batch removed content we already spaced, there is usually a page re-render
-      // So the added nodes below are re-spaced with spaceNodeSync(), before the browser paints the re-rendered text
+      // Removing content we already spaced usually means the page re-rendered it in this batch.
       let removedSpacedContent = false;
       for (const mutation of mutations) {
         for (const node of mutation.removedNodes) {
@@ -510,8 +509,6 @@ export class BrowserPangu extends Pangu {
         }
       }
 
-      // Element: https://developer.mozilla.org/en-US/docs/Web/API/Element
-      // Text: https://developer.mozilla.org/en-US/docs/Web/API/Text
       for (const mutation of mutations) {
         // Skip to avoid double processing - title handled separately by spaceTitleDebounced()
         if (mutation.target.parentNode?.nodeName === 'TITLE' || mutation.target.nodeName === 'TITLE') {
@@ -519,49 +516,23 @@ export class BrowserPangu extends Pangu {
           continue;
         }
 
-        // Queue parent elements for spacing processing
-        switch (mutation.type) {
-          case 'characterData': {
-            // Text content changed (e.g., textContent set to a string with CJK directly followed by ANS)
-            const { target: node } = mutation;
-            if (node instanceof Text && node.parentNode) {
-              const lastWritten = this.lastWrittenData.get(node);
-              if (lastWritten !== undefined) {
-                if (node.data === lastWritten) {
-                  break;
-                }
-
-                // The current text node's data doesn't match what we last wrote, which usually means there is a page re-render
-                // So re-space it before the next paint so the re-render never paints
-                if (this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncContentNodes)) {
-                  break;
-                }
-              }
-              // <p>Hello CJK</p>
-              // "Hello CJK" is the text node, <p> is the parent element
-              queue.push(node.parentNode); // Queue parent element, not text node
+        if (mutation.type === 'characterData') {
+          const { target } = mutation;
+          if (target instanceof Text && target.parentNode) {
+            const lastWritten = this.lastWrittenData.get(target);
+            // Skip our own writes. A different value on a node we wrote is a page re-render.
+            if (target.data !== lastWritten) {
+              spaceOrQueue(target.parentNode, lastWritten !== undefined);
             }
-            break;
           }
-          case 'childList': {
-            // New nodes added to DOM (e.g., innerHTML change, appendChild)
-            for (const node of mutation.addedNodes) {
-              if (node.nodeType === Node.ELEMENT_NODE) {
-                if (removedSpacedContent && this.spaceNodeSync(node, BrowserPangu.maxSyncContentNodes)) {
-                  continue;
-                }
-                queue.push(node); // Element added, process its text content
-              } else if (node.nodeType === Node.TEXT_NODE && node.parentNode) {
-                if (removedSpacedContent && this.spaceNodeSync(node.parentNode, BrowserPangu.maxSyncContentNodes)) {
-                  continue;
-                }
-                queue.push(node.parentNode); // Text node added, process its parent
-              }
+        } else if (mutation.type === 'childList') {
+          for (const node of mutation.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              spaceOrQueue(node, removedSpacedContent);
+            } else if (node.nodeType === Node.TEXT_NODE && node.parentNode) {
+              spaceOrQueue(node.parentNode, removedSpacedContent);
             }
-            break;
           }
-          default:
-            break;
         }
       }
 
