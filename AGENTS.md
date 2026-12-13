@@ -7,6 +7,7 @@
 
 ## Workflow
 
+- In GitHub issues, group examples in one code block after the scope sentence, as in [#370](https://github.com/vinta/pangu.js/issues/370). Follow each call with its `// expected:` output. Put any explanation below the block. Omit actual output and proposed fixes.
 - For model-assisted prompt experiments, use [prompt-experiments](.agents/skills/prompt-experiments/SKILL.md). Ordinary deterministic spacing fixes use the Verification checks.
 - Before editing `CHANGELOG.md`, read [docs/maintenance/writing-changelog.md](docs/maintenance/writing-changelog.md).
 
