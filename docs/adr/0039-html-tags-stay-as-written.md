@@ -19,5 +19,6 @@ Alternatives rejected:
 - This reverses the attribute sentence in ADR 0005, and the single-quoted values from [pangu.js#347](https://github.com/vinta/pangu.js/pull/347). `<input value='測試123'>` stays as written.
 - Text in `title` and `alt` stays tight in an HTML string.
 - [ADR 0026](0026-urls-are-protected-units.md) said attribute values reach `spaceText()`. They no longer do: a URL inside `href="..."` is hidden with its tag.
+- A tag name with a hyphen is read as a tag, so a custom element's attribute values stay as written too: `<mdn-language-switcher translations="[{&quot;native&quot;:&quot;日本語&quot;}]">`.
 - A `>` inside a quoted attribute value still ends the tag there, and the rest of the tag is read as text.
 - Glossary: the HTML entry says attribute values are protected with their tag.
