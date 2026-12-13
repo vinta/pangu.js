@@ -80,12 +80,11 @@ export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
 export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*")`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
-export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?!=)(?=[${CJK}${AN}])`, 'g');
+export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?=[${CJK}${AN}])`, 'g');
 export const CJK_TILDE_EQUALS = new RegExp(`([${CJK}])(~=)`, 'g');
 
-// Period has its own rule so file extensions, dot runs, and file paths stay intact; DOTS_CJK handles runs of dots first. Space only when CJK follows: the negative lookahead rejects a letter or digit,
-// which reads as a file extension and stays intact
-export const CJK_PERIOD = new RegExp(`([${CJK}])(\\.)(?![${AN}\\./])(?=[${CJK}${AN}])`, 'g');
+// Space a single period between two CJK characters. File extensions and paths stay tight, and DOTS_CJK already handled dot runs
+export const CJK_PERIOD = new RegExp(`([${CJK}])(\\.)(?=[${CJK}])`, 'g');
 export const AN_PERIOD_CJK = new RegExp(`([${AN}])(\\.)([${CJK}])`, 'g');
 
 export const AN_COLON_CJK = new RegExp(`([${AN}])(:)([${CJK}])`, 'g');
