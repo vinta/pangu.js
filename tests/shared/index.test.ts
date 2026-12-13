@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { Pangu } from '../../dist/shared/index.js';
+import { Pangu, PlaceholderReplacer } from '../../dist/shared/index.js';
 
 const pangu = new Pangu();
+
+describe('PlaceholderReplacer', () => {
+  it('keep zero-based placeholders reusable across stores and restores', () => {
+    const items = new PlaceholderReplacer('ITEM_', '[', ']');
+    expect(items.restore('[ITEM_0]')).toBe('[ITEM_0]');
+
+    const first = items.store('甲');
+    expect(first).toBe('[ITEM_0]');
+    expect(items.restore(first)).toBe('甲');
+
+    const second = items.store('乙');
+    expect(second).toBe('[ITEM_1]');
+    expect(items.restore(`${second}${first}${second}`)).toBe('乙甲乙');
+  });
+});
 
 describe('Pangu', () => {
   describe('spaceText()', () => {
