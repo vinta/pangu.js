@@ -76,8 +76,8 @@ export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
 export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
-// A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. The emoticon rules already handled frowns. See ADR 0038
-export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*")`, 'g');
+// A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. A single quote opens only when CJK, a letter, or a digit follows it, so a closing quote after a colon stays tight. The emoticon rules already handled frowns. See ADR 0038
+export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*"|'[${CJK}${AN}])`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
 export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?=[${CJK}${AN}])`, 'g');
