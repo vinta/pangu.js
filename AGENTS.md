@@ -7,7 +7,10 @@
 
 ## Workflow
 
-- In GitHub issues, group examples in one code block after the scope sentence, as in [#370](https://github.com/vinta/pangu.js/issues/370). Follow each call with its `// expected:` output. Put any explanation below the block. Omit actual output and proposed fixes.
+- In GitHub issues, put real examples right after the scope. Keep explanations brief and focused on expected behavior. Omit actual output, rule analysis, proposed fixes, and prototype results.
+  - Follow each call with the exact output on `// expected:` lines, even when the input should stay unchanged ([#362](https://github.com/vinta/pangu.js/issues/362)).
+  - Group related examples in one code block. Split them when a short explanation between blocks clarifies why the cases differ ([#370](https://github.com/vinta/pangu.js/issues/370)).
+  - For page examples, include the URL and expected HTML. Describe any effects the HTML alone cannot show, such as the visible gap or what gets copied as plain text ([#366](https://github.com/vinta/pangu.js/issues/366)).
 - For model-assisted prompt experiments, use [prompt-experiments](.agents/skills/prompt-experiments/SKILL.md). Ordinary deterministic spacing fixes use the Verification checks.
 - Before editing `CHANGELOG.md`, read [docs/maintenance/writing-changelog.md](docs/maintenance/writing-changelog.md).
 
