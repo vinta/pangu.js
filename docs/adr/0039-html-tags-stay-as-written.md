@@ -20,5 +20,4 @@ Alternatives rejected:
 - Text in `title` and `alt` stays tight in an HTML string.
 - [ADR 0026](0026-urls-are-protected-units.md) said attribute values reach `spaceText()`. They no longer do: a URL inside `href="..."` is hidden with its tag.
 - A `>` inside a quoted attribute value still ends the tag there, and the rest of the tag is read as text.
-- CJK right before a URL inside an attribute still gets a space (`value="參考https://zh.wikipedia.org/wiki/中文"`), because the URL boundary rule runs after the tags are restored.
 - Glossary: the HTML entry says attribute values are protected with their tag.

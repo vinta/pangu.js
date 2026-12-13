@@ -487,6 +487,9 @@ export class Pangu {
 
     newText = this.fixBracketSpacing(newText);
 
+    // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
+    newText = newText.replace(CJK_HTTP_URL, '$1 ');
+
     if (hasHtmlTags) {
       newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
       newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
@@ -494,7 +497,6 @@ export class Pangu {
       newText = htmlTagManager.restore(newText);
     }
 
-    newText = newText.replace(CJK_HTTP_URL, '$1 ');
     newText = urlManager.restore(newText);
     newText = backtickManager.restore(newText);
 
