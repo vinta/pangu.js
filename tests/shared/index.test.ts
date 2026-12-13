@@ -30,6 +30,12 @@ describe('Pangu', () => {
                        .toBe('遇到了一個問題，決定用 thread 來解決，嗯，在現有我兩個問了題');
     });
 
+    it('decide plus, hyphen, and pipe spacing independently on each line', () => {
+      // prettier-ignore
+      expect(pangu.spaceText('甲+乙 A+B [GDP]-(NSA) x|y\n甲-乙 A+B [GDP]-(NSA) x|y\n甲|乙 A+B [GDP]-(NSA) x|y'))
+                       .toBe('甲 + 乙 A + B [GDP]-(NSA) x|y\n甲 - 乙 A+B [GDP] - (NSA) x|y\n甲 | 乙 A+B [GDP]-(NSA) x | y');
+    });
+
     it('space text is idempotent', () => {
       // Formatter contract: a second pass never changes the output, so format-then-check always passes
       for (const text of ['"字+"', '"字|"', '你好"字+"世界', '多行"字+"\n下行"字|"', '聽說Hadoop工程師睡不著的時候都會MapReduce羊']) {
