@@ -56,4 +56,4 @@
 
 - `npm run bump-version <x.y.z>` bumps `package.json`, the extension manifest, `src/shared/index.ts`, and `examples/package.json`, then builds and packs the extension zip. It does not commit or tag. Run it only when the task explicitly asks for a release/version flow.
 - Before changing release or packaging scripts, verify their generated output paths.
-- For a release, follow [docs/releasing.md](docs/releasing.md). Tag and push only after the user says "publish". Never run `npm publish` locally: publishing runs in GitHub Actions on a pushed `v*` tag.
+- For a release, follow [docs/maintenance/releasing.md](docs/maintenance/releasing.md). Tag and push only after the user says "publish". Never run `npm publish` locally: publishing runs in GitHub Actions on a pushed `v*` tag.
