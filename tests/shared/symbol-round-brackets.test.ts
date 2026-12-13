@@ -28,6 +28,11 @@ describe('Symbol ( )', () => {
                      .toBe('Chang Stream (变更记录流) 是指 collection (数据库集合) 的变更事件流');
   });
 
+  it('trim only ordinary spaces inside parentheses', () => {
+    expect(pangu.spaceText('項目()與(  )')).toBe('項目 () 與 ()');
+    expect(pangu.spaceText('前面( \u00a0中文\u00a0 )後面')).toBe('前面 (\u00a0中文\u00a0) 後面');
+  });
+
   it('handle multiline content in round brackets', () => {
     // A space before a newline is mid-content, not a bracket-edge space: only the literal string edges get stripped
     expect(pangu.spaceText('(x \n)中')).toBe('(x \n) 中');
