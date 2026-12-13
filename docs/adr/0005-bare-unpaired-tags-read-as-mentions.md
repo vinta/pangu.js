@@ -19,4 +19,5 @@ Alternatives rejected:
 - Between half-width characters a mention degenerates to joiner-token behavior (`條件是 a<b>c 的情況`), consistent with ADR 0003, because a mention only gets spaces at direct CJK contact.
 - A markup fragment whose closing tag lives in a different chunk reads as a mention and gets spaced (`<div>中文` alone becomes `<div> 中文`). Raw markup piped through the text engine in pieces was already a known casualty class, see ADR 0004. Accepted cost.
 - A lone closing tag in prose (`記得加上</div>結尾`) keeps the markup reading and stays cramped. Too rare to earn a rule, and closing-tag syntax is a strong markup signal.
+- A paired tag in direct CJK contact keeps the markup reading and stays cramped (`前面<mdn-button>測試123</mdn-button>後面`). Spacing the pair from the CJK around it is an open FIXME.
 - Self-closing syntax by itself is not a markup signal: a bare JSX-style tag reads as a mention (`這裡放 <Spinner /> 元件`), and only the void-element list keeps `<br />` and `<hr />` on the markup reading.
