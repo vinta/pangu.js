@@ -12,7 +12,7 @@
     "server": "node server.js"
   },
   "dependencies": {
-    "pangu": "11.0.0"
+    "pangu": "11.1.0"
   },
   "devDependencies": {
     "typescript": "6.0.3",
