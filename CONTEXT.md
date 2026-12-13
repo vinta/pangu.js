@@ -2,6 +2,8 @@
 
 pangu.js inserts whitespace between CJK and ANS characters automatically. It ships as a text engine, a Node.js tool, a browser DOM processor, and a Chrome extension built on them.
 
+When adding or editing an entry, a definition uses only bold glossary terms, platform names as the platform spells them (`Text` node, string, line, element), and ordinary English in its ordinary sense. One word carries one sense: a word needed in a technical sense gets its own entry or gets replaced. A term matches the code identifier for the same concept; when they diverge, define the code's word or rename the code.
+
 ## Language
 
 **Space**:
