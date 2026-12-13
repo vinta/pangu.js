@@ -94,6 +94,28 @@ test.describe('Visibility Detector', () => {
     expect(result.startsWithSpace).toBe(false); // No unwanted space
   });
 
+  test('trim a leading space after a hidden element or text node, stopping at a comment', async ({ page }) => {
+    await page.setContent('<p><span hidden>A</span><b><em> 甲</em></b></p><p><span hidden>B</span><!-- gap --><b><em> 乙</em></b></p><p hidden>C<em> 丙</em></p>');
+
+    const texts = await page.evaluate(() => {
+      pangu.spacePage();
+      return Array.from(document.querySelectorAll('em'), (element) => element.textContent);
+    });
+
+    expect(texts).toEqual(['甲', ' 乙', '丙']);
+  });
+
+  test('skip spacing before a link when either side has a hidden ancestor', async ({ page }) => {
+    await page.setContent('<p><span hidden><b>甲</b></span><a>A</a></p><p>乙<span hidden><a>B</a></span></p><p>丙<span><a>C</a></span></p>');
+
+    const texts = await page.evaluate(() => {
+      pangu.spacePage();
+      return Array.from(document.querySelectorAll('p'), (element) => element.textContent);
+    });
+
+    expect(texts).toEqual(['甲A', '乙B', '丙 C']);
+  });
+
   test('should skip spacing between hidden element and CJK with taskScheduler enabled', async ({ page }) => {
     await page.setContent('<div id="content"></div>');
 
