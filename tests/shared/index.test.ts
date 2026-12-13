@@ -31,9 +31,16 @@ describe('Pangu', () => {
     });
 
     it('decide plus, hyphen, and pipe spacing independently on each line', () => {
+      // https://www.v2ex.com/t/60849
+      expect(pangu.spaceText('1, 双语版，简体中文+英文版\n2, 双系统, Mac+Windows')).toBe('1, 双语版，简体中文 + 英文版\n2, 双系统, Mac+Windows');
+
+      // https://www.v2ex.com/t/131725
+      expect(pangu.spaceText('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱-王筝')).toBe('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱 - 王筝');
+
+      // https://www.v2ex.com/t/843486
       // prettier-ignore
-      expect(pangu.spaceText('甲+乙 A+B [GDP]-(NSA) x|y\n甲-乙 A+B [GDP]-(NSA) x|y\n甲|乙 A+B [GDP]-(NSA) x|y'))
-                       .toBe('甲 + 乙 A + B [GDP]-(NSA) x|y\n甲 - 乙 A+B [GDP] - (NSA) x|y\n甲 | 乙 A+B [GDP]-(NSA) x | y');
+      expect(pangu.spaceText('2.实际输出 CSV 文件表头：时间|A|B|C|D|E……\n3.基本功能是绘制出 A|B|C 等随时间的变化曲线（ csv 文件太多的时候用 EXCEL 绘制太麻烦）'))
+                       .toBe('2. 实际输出 CSV 文件表头：时间 | A | B | C | D | E……\n3. 基本功能是绘制出 A|B|C 等随时间的变化曲线（ csv 文件太多的时候用 EXCEL 绘制太麻烦）');
     });
 
     it('space text is idempotent', () => {
