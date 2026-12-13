@@ -63,9 +63,9 @@ describe('Symbol :', () => {
     // Synthetic boundary cases for a nested Python format field and a quote after an empty string
     expect(pangu.spaceText('{用户:{宽度}}')).toBe('{用户:{宽度}}');
     expect(pangu.spaceText('["","A 姓名:"]')).toBe('["","A 姓名:"]');
-    // The colon stays tight before the closing quote; other rules already space these shapes today
-    expect(pangu.spaceText("'跳转到:',")).toBe("' 跳转到:',");
-    expect(pangu.spaceText("print('学号:', student['stuid'])")).toBe("print (' 学号:', student ['stuid'])");
+    // A quoted CJK label is a string literal: both inputs stay exactly as written
+    expect(pangu.spaceText("'跳转到:',")).toBe("'跳转到:',");
+    expect(pangu.spaceText("print('学号:', student['stuid'])")).toBe("print('学号:', student['stuid'])");
   });
 
   it('handle : symbol as emoticon', () => {
