@@ -408,31 +408,25 @@ export class Pangu {
     newText = newText.replace(CJK_HYPHEN_FLAG, '$1 $2$3');
     newText = newText.replace(DIGIT_PLUS_CJK, '$1$2 $3');
 
-    // Plus reading is per line: a plus in direct contact with CJK makes every undecided plus on the line a separator with spaces on both sides, as in telecom bundle plans that chain products with +
-    // A decided plus keeps its reading: space-adjacent, affix-attached (100+, +886), or in a ++ run (C++). A line with no CJK contact keeps its joiner tokens tight (A+B, 5+5)
-    // It runs right after the affixes and before the operator rules, so a CJK+A contact flips the line's joiners like a CJK+CJK contact does (CJK+A+A reads CJK + A + A)
-    // Name suffixes are recognized here so their CJK contact still decides the line's other pluses (Disney+CJK A+B)
+    // Decide pluses and hyphens per line after affixes and before the operator rules separate them from CJK
     newText = newText
       .split('\n')
       .map((line) => {
-        const spaced = PLUS_CJK_CONTACT.test(line)
-          ? line.replace(PLUS_SEPARATOR, (_match, offset: number) => {
-              // Read through compound placeholders to recognize names such as non-Disney+ and foo-Apple TV+
-              // ponytail: mixed compounds and pluses rescan prefixes; use a single name lookup pass if long lines make this slow
-              if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(0, offset + 1)))) {
-                return ' + ';
-              }
-              return CLOSING_AFTER_SUFFIX.test(line[offset + 1] ?? '') ? '+' : '+ ';
-            })
-          : line;
-        return spaced.replace(RIGHT_BRACKET_PLUS_FULL_WIDTH_LEFT_BRACKET, ' +');
-      })
-      .join('\n');
+        // One plus touching CJK makes every undecided plus on the line a separator (CJK+A+A). Listed names still trigger this reading (Disney+CJK A+B)
+        if (PLUS_CJK_CONTACT.test(line)) {
+          line = line.replace(PLUS_SEPARATOR, (_match, offset: number) => {
+            // Read through compound placeholders to recognize names such as non-Disney+ and foo-Apple TV+
+            // ponytail: mixed compounds and pluses rescan prefixes; use a single name lookup pass if long lines make this slow
+            if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(0, offset + 1)))) {
+              return ' + ';
+            }
+            return CLOSING_AFTER_SUFFIX.test(line[offset + 1] ?? '') ? '+' : '+ ';
+          });
+        }
+        line = line.replace(RIGHT_BRACKET_PLUS_FULL_WIDTH_LEFT_BRACKET, ' +');
 
-    // Hyphen reading is per line and runs before the operator rules space the CJK contact away
-    newText = newText
-      .split('\n')
-      .map((line) => (HYPHEN_CJK_CONTACT.test(line) ? line.replace(HYPHEN_SEPARATOR, ' - ') : line))
+        return HYPHEN_CJK_CONTACT.test(line) ? line.replace(HYPHEN_SEPARATOR, ' - ') : line;
+      })
       .join('\n');
 
     newText = newText.replace(CJK_OPERATOR_ANS, '$1 $2 $3');
@@ -454,12 +448,7 @@ export class Pangu {
     // A line whose pipes touch no CJK keeps them tight as joiner tokens (x|y, ps aux|grep node)
     newText = newText
       .split('\n')
-      .map((line) => {
-        if (!PIPE_CJK_CONTACT.test(line)) {
-          return line;
-        }
-        return line.replace(PIPE_SEPARATOR, '$1 $2 ');
-      })
+      .map((line) => (PIPE_CJK_CONTACT.test(line) ? line.replace(PIPE_SEPARATOR, '$1 $2 ') : line))
       .join('\n');
 
     // A pipe/plus separator space can land just inside a closing quote; re-strip so the first pass already emits what a second pass would (idempotency)
