@@ -29,8 +29,14 @@ describe('Symbol ( )', () => {
   });
 
   it('trim only ordinary spaces inside parentheses', () => {
-    expect(pangu.spaceText('項目()與(  )')).toBe('項目 () 與 ()');
-    expect(pangu.spaceText('前面( \u00a0中文\u00a0 )後面')).toBe('前面 (\u00a0中文\u00a0) 後面');
+    // https://www.v2ex.com/t/98258
+    expect(pangu.spaceText('有个共享资源需要加锁，不知道我用threading.Lock()是否合适。')).toBe('有个共享资源需要加锁，不知道我用 threading.Lock() 是否合适。');
+
+    // https://www.v2ex.com/t/206734
+    expect(pangu.spaceText('urllib.quote( )不行，误伤冒号了')).toBe('urllib.quote() 不行，误伤冒号了');
+
+    // https://www.v2ex.com/t/106726
+    expect(pangu.spaceText('在这个app(\u00a0名字可以暂定为 家 )里都可以随意发表')).toBe('在这个 app (\u00a0名字可以暂定为 家) 里都可以随意发表');
   });
 
   it('handle multiline content in round brackets', () => {
