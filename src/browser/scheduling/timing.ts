@@ -1,36 +1,21 @@
-export function once<T extends (...args: any[]) => unknown>(func: T) {
-  let executed = false;
-  return function (...args: Parameters<T>) {
-    if (executed) {
-      return undefined;
-    }
-    executed = true;
-    return func(...args);
-  };
-}
-
-export function debounce<T extends (...args: any[]) => void>(func: T, delay: number, mustRunDelay = Infinity) {
+export function debounce(func: () => void, delay: number, mustRunDelay: number) {
   let timer: number | null = null;
   let startTime: number | null = null;
 
-  return function (...args: Parameters<T>) {
+  return () => {
     const currentTime = Date.now();
-
     if (timer) {
       clearTimeout(timer);
     }
-
     if (!startTime) {
       startTime = currentTime;
     }
 
     if (currentTime - startTime >= mustRunDelay) {
-      func(...args);
+      func();
       startTime = currentTime;
     } else {
-      timer = window.setTimeout(() => {
-        func(...args);
-      }, delay);
+      timer = window.setTimeout(func, delay);
     }
   };
 }
@@ -38,41 +23,31 @@ export function debounce<T extends (...args: any[]) => void>(func: T, delay: num
 // Wait for videos to load before spacing to avoid layout shifts
 // See: https://github.com/vinta/pangu.js/issues/117
 export function waitForVideosToLoad(delayMs: number, onLoaded: () => void) {
-  // A hidden player (closed lightbox, no src) never fires loadeddata and cannot be disturbed by spacing, so only visible videos gate the page pass
-  const videos = Array.from(document.getElementsByTagName('video')).filter((video) => video.getClientRects().length > 0);
-
-  if (videos.length === 0) {
-    // No videos, proceed with normal delay
+  // Hidden players may never fire loadeddata. Only visible videos that are still loading can delay the page pass.
+  const pending = Array.from(document.getElementsByTagName('video')).filter((video) => video.getClientRects().length > 0 && video.readyState < 3);
+  let remaining = pending.length;
+  if (remaining === 0) {
     setTimeout(onLoaded, delayMs);
-  } else {
-    // Check if all videos are already loaded
-    const allVideosLoaded = videos.every((video) => video.readyState >= 3);
-
-    if (allVideosLoaded) {
-      // All videos loaded, proceed with normal delay
-      setTimeout(onLoaded, delayMs);
-    } else {
-      // Wait for all videos to load
-      let loadedCount = 0;
-      const videoCount = videos.length;
-
-      const checkAllLoaded = () => {
-        loadedCount++;
-        if (loadedCount >= videoCount) {
-          setTimeout(onLoaded, delayMs);
-        }
-      };
-
-      for (const video of videos) {
-        if (video.readyState >= 3) {
-          checkAllLoaded();
-        } else {
-          video.addEventListener('loadeddata', checkAllLoaded, { once: true });
-        }
-      }
-
-      // Fallback timeout in case videos never load
-      setTimeout(onLoaded, delayMs + 5000);
-    }
+    return;
   }
+
+  // The last loadeddata event and the fallback can both schedule the page pass.
+  let finished = false;
+  const finish = () => {
+    if (!finished) {
+      finished = true;
+      onLoaded();
+    }
+  };
+
+  const onVideoLoaded = () => {
+    remaining--;
+    if (remaining === 0) {
+      setTimeout(finish, delayMs);
+    }
+  };
+  for (const video of pending) {
+    video.addEventListener('loadeddata', onVideoLoaded, { once: true });
+  }
+  setTimeout(finish, delayMs + 5000);
 }

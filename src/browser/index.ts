@@ -3,7 +3,7 @@ import { decideBoundarySpacing, decideTextNodeSpacing, respaceCurrentTail } from
 import { DomWalker } from './dom/dom-walker.js';
 import { VisibilityDetector } from './dom/visibility-detector.js';
 import { TaskQueue, TaskScheduler, type TaskSchedulerConfig } from './scheduling/task-scheduler.js';
-import { debounce, once, waitForVideosToLoad } from './scheduling/timing.js';
+import { debounce, waitForVideosToLoad } from './scheduling/timing.js';
 
 export interface AutoSpacePageConfig {
   pageDelayMs?: number;
@@ -67,14 +67,11 @@ export class BrowserPangu extends Pangu {
     const observer = this.setupAutoSpacePageObserver(nodeDelayMs, nodeMaxWaitMs);
 
     // Skipped once stopAutoSpacePage() dropped this observer before the delay elapsed
-    waitForVideosToLoad(
-      pageDelayMs,
-      once(() => {
-        if (this.autoSpacePageObserver === observer) {
-          this.spacePage();
-        }
-      }),
-    );
+    waitForVideosToLoad(pageDelayMs, () => {
+      if (this.autoSpacePageObserver === observer) {
+        this.spacePage();
+      }
+    });
   }
 
   public spacePage() {
