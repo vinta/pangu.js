@@ -57,7 +57,7 @@
 
 ## Releasing
 
-- `npm run bump-version <version>` bumps `package.json`, the extension manifest, `src/shared/index.ts`, and `examples/package.json`, then builds and packs the extension zip. It does not commit or tag. Run it only when the task explicitly asks for a release/version flow.
+- `npm run bump-version <x.y.z>` bumps `package.json`, the extension manifest, `src/shared/index.ts`, and `examples/package.json`, then builds and packs the extension zip. It does not commit or tag. Run it only when the task explicitly asks for a release/version flow.
 - Before changing release or packaging scripts, verify their generated output paths.
 
 When the release won't ship a new extension to the Chrome Web Store, restore the manifest version with `git restore browser-extensions/chrome/manifest.json` before committing, so the manifest doesn't claim an extension release that never happens. [`/verify-before-npm-publish`](.claude/skills/verify-before-npm-publish/SKILL.md) decides: it fails when extension build inputs changed since the last store release but the manifest wasn't bumped, or didn't change but the manifest was.
