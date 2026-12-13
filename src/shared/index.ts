@@ -497,16 +497,12 @@ export class Pangu {
     // Count once: a content script sees attacker text, and recounting per pass is quadratic on a long run of closing parentheses
     let unbalancedClosingParentheses = (url.match(/\)/g) ?? []).length - (url.match(/\(/g) ?? []).length;
     for (;;) {
-      const trimmed = url.replace(HTTP_URL_TRAILING_PUNCTUATION, '');
-      if (trimmed.endsWith(')') && unbalancedClosingParentheses > 0) {
-        unbalancedClosingParentheses--;
-        url = trimmed.slice(0, -1);
-        continue;
-      }
-      if (trimmed === url) {
+      url = url.replace(HTTP_URL_TRAILING_PUNCTUATION, '');
+      if (!url.endsWith(')') || unbalancedClosingParentheses <= 0) {
         return url;
       }
-      url = trimmed;
+      unbalancedClosingParentheses--;
+      url = url.slice(0, -1);
     }
   }
 }
