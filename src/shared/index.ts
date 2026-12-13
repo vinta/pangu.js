@@ -255,7 +255,6 @@ export class PlaceholderReplacer {
   private static patternCache = new Map<string, RegExp>();
 
   private items: string[] = [];
-  private index = 0;
   private readonly pattern: RegExp;
 
   constructor(
@@ -275,12 +274,13 @@ export class PlaceholderReplacer {
   }
 
   public store(item: string) {
-    this.items[this.index] = item;
-    return `${this.startDelimiter}${this.placeholder}${this.index++}${this.endDelimiter}`;
+    const index = this.items.length;
+    this.items.push(item);
+    return `${this.startDelimiter}${this.placeholder}${index}${this.endDelimiter}`;
   }
 
   public restore(text: string) {
-    if (this.index === 0) {
+    if (this.items.length === 0) {
       return text;
     }
     return text.replace(this.pattern, (_match, index: string) => {
