@@ -189,6 +189,10 @@ describe('Symbol < >', () => {
                      .toBe('這裡放 <Spinner /> 元件');
 
     // prettier-ignore
+    expect(pangu.spaceText('我们可以通过<keep-alive>组件来保持动态组件的存活'))
+                     .toBe('我们可以通过 <keep-alive> 组件来保持动态组件的存活');
+
+    // prettier-ignore
     expect(pangu.spaceText('先引入<iostream>標頭檔'))
                      .toBe('先引入 <iostream> 標頭檔');
 
