@@ -5,11 +5,12 @@
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
-  - `CJK:"CJK"` 會變成 `CJK: "CJK"`，網頁上的兩個 `"` 必須在同一個文字節點內
+  - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
 - `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355))
-  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串；網頁上只處理文字節點，本來就不會動到屬性
-- 名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）也會被當成標籤了，屬性值不會加空格
+  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
+- `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
+  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
 
 ## v11.0.0 / 2026-12-05
 
@@ -18,13 +19,15 @@
 - 各位觀眾！Paranoid Text Spacing 演算法 v11 王者歸來！
   - `CJK:)` 和 `CJK:(` 的 `:` 不會變成 `：` 了，`CJK:(CJK)` 也一樣 ([#316](https://github.com/vinta/pangu.js/issues/316)、[pangu.py#19](https://github.com/vinta/pangu.py/issues/19))
   - `CJK:)CJK` 會變成 `CJK :) CJK`（`:(`、`:-)`、`:-(`、`:D`、`:P`、`:p` 也一樣）
-  - 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK` ([#97](https://github.com/vinta/pangu.js/issues/97))
+  - `spacePage()` 特別處理了行內的 `<code>`，現在 `CJK<code>A</code>CJK` 會變成 `CJK <code>A</code> CJK` ([#97](https://github.com/vinta/pangu.js/issues/97))
+    - 只影響 `spacePage()`
     - 空格加在 `<code>` 外面，`<code>` 裡面的文字一樣不會動
     - `<code>` 某一側本來就有 CSS margin 的話，那一側不會加空格（`<kbd>`、`<samp>`、`<tt>` 也一樣）
-  - 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
+    - 用 `spaceText()` 處理含有 HTML 標籤的字串時，標籤旁邊不會加空格（`<kbd>`、`<samp>`、`<tt>` 也一樣）
+  - `spacePage()` 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
     - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
     - `<tt>` 也一樣，`CJK<tt>A</tt>CJK` 會變成 `CJK <tt>A</tt> CJK`
-  - 單引號的 HTML 屬性值也會加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>` ([#347](https://github.com/vinta/pangu.js/pull/347))
+  - `spaceText()` 也會對單引號的 HTML 屬性值加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`；`spacePage()` 本來就不會動到屬性 ([#347](https://github.com/vinta/pangu.js/pull/347))
 - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
 - `pangu/browser` 的 `DomWalker.collectTextNodes()` 和 `DomWalker.findAdjacentTextNode()` 改名為 `collectContentNodes()` 和 `findAdjacentContentNode()`，回傳值除了 text node 也包含 `<code>` 這類元素
 
@@ -52,12 +55,12 @@
 
 - 新增 `pangu/shared` 的 exports，包含 `pangu`、`Pangu` 和組成規則用的 regex 常數
 - 新增 `pangu/browser` 的 exports，包含 `DomWalker`、`VisibilityDetector`、`TaskScheduler` 和 `TaskQueue`
-- 包在 `<span>` 或 `<a>` 裡的圖片跟旁邊的文字之間不會加空格 ([#201](https://github.com/vinta/pangu.js/issues/201))
+- `spacePage()` 不會在包在 `<span>` 或 `<a>` 裡的圖片跟旁邊的文字之間加空格 ([#201](https://github.com/vinta/pangu.js/issues/201))
 - 中文碰到 `-` 的那一行，`CJK-CJK[A]-(CJK)` 會變成 `CJK - CJK [A] - (CJK)`
 - `CJK=(CJK)` 會變成 `CJK = (CJK)`（`-`、`*`、`&` 也一樣）
-- 特別處理了 `<i>`，現在 `CJK<i>A</i>CJK` 會變成 `CJK <i>A</i> CJK`，本來不會加空格
-- `<a>` 和區塊元素相鄰時，區塊邊界不會加空格
-- 隱藏的 `<a>` 前面不會加空格
+- `spacePage()` 特別處理了 `<i>`，現在 `CJK<i>A</i>CJK` 會變成 `CJK <i>A</i> CJK`，本來不會加空格；`spaceText()` 不受影響
+- `<a>` 和區塊元素相鄰時，`spacePage()` 不會在區塊邊界加空格
+- `spacePage()` 不會在隱藏的 `<a>` 前面加空格
 - `pangu/browser` 改成指向 bundler 用的 build，會 import 旁邊的檔案。沒有 bundler、直接用 `<script type="module">` 載入的話，請改用獨立的單一檔案 `dist/browser/pangu.js`
 
 ## v10.2.0 / 2026-09-19
