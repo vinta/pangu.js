@@ -2,7 +2,6 @@
 
 ## Constraints
 
-- Generated files: `dist/` and `browser-extensions/chrome/dist/` are build or test output; avoid hand-editing them unless the task explicitly targets generated artifacts.
 - Preserve the zero-runtime-dependency package design unless the user explicitly accepts a new dependency and its maintenance cost.
 - Keep exact dependency versions in `package.json`; do not introduce `^` or `~` ranges.
 
