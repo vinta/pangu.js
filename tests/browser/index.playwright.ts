@@ -299,6 +299,34 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('<span>丙 3</span><span> 丁 4</span>');
     });
 
+    for (const change of ['edit text', 'replace text', 'replace element']) {
+      test(`re-space 256 content nodes immediately and queue 257 on a page re-render (${change})`, async ({ page }) => {
+        await page.clock.pauseAt(Date.now() + 60000);
+        const padding = '<span>。</span>'.repeat(255);
+        await page.setContent(`<p>甲1${padding}</p><p>甲1${padding}<span>。</span></p>`);
+        await page.evaluate((change) => {
+          pangu.spacePage();
+          pangu.autoSpacePage({ pageDelayMs: 60000, nodeDelayMs: 500 });
+          for (const paragraph of document.querySelectorAll('p')) {
+            if (change === 'edit text') {
+              paragraph.firstChild!.nodeValue = '乙2';
+            } else if (change === 'replace text') {
+              paragraph.firstChild!.replaceWith('乙2');
+            } else {
+              const replacement = paragraph.cloneNode(true);
+              replacement.firstChild!.nodeValue = '乙2';
+              paragraph.replaceWith(replacement);
+            }
+          }
+        }, change);
+
+        const texts = () => page.evaluate(() => Array.from(document.querySelectorAll('p'), (paragraph) => paragraph.firstChild!.nodeValue));
+        expect(await texts()).toEqual(['乙 2', '乙2']);
+        await page.clock.runFor(600);
+        expect(await texts()).toEqual(['乙 2', '乙 2']);
+      });
+    }
+
     test('keep a late fix at the tail of the unchanged sibling when a placeholder after it is filled', async ({ page }) => {
       await page.setContent('<p id="container">私視+<span id="count"></span></p>');
 
