@@ -102,7 +102,7 @@ Half-width punctuation is not converted to full-width, with one exception. A lon
 One of `:)`, `:(`, `:-)`, `:-(`, `:D`, `:P`, `:p`. It reads as one unit: nothing inside it is modified, and it is spaced from CJK on both sides (`CJK :) CJK`). Two shapes are not emoticons. In `:(` and `:-(`, a parenthesis that closes on its line before any other parenthesis opens a parenthetical (`CJK: (CJK)`). A `:D`, `:P`, or `:p` before a letter or digit starts a word, so its colon gets a trailing space like any colon before a letter (`CJK: DA`). See ADR 0036.
 
 **HTML**:
-Tags are protected from spacing rules, attribute values included. The exception is a tag mention, which is spaced. See ADR 0039.
+Tags are protected from spacing rules, attribute values included. **Text spacing** does not space a tag from the text in direct contact with it (`CJK<b>A</b>CJK` stays as written). On a page a text node holds no tags, so that contact belongs to **boundary spacing**. The exception is a tag mention, which is spaced. See ADR 0005 and ADR 0039.
 
 **Tag mention**:
 A bare tag with no attributes, a non-void name, and no closing counterpart anywhere in the text. It can be self-closing or not (`CJK <div> CJK`, `CJK List<String> CJK`, `CJK <Spinner /> CJK`). A tag mention reads as one unit that is mentioned in prose, not as markup: it is spaced where it is in direct contact with CJK, and tight against ANS characters. Paired tags, void elements (`<br>`, `<br />`), and tags with attributes stay protected markup.
