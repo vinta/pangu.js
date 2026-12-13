@@ -36,6 +36,17 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<ul aria-labelledby="_R_icqn76H1_" aria-label="了解GitHub submenu">')).toBe('<ul aria-labelledby="_R_icqn76H1_" aria-label="了解GitHub submenu">');
   });
 
+  it('protect tags with hyphenated names', () => {
+    // Reduced from the Japanese entry in MDN's language switcher
+    expect(pangu.spaceText('<mdn-language-switcher translations="[{&quot;native&quot;:&quot;日本語&quot;}]">')).toBe(
+      '<mdn-language-switcher translations="[{&quot;native&quot;:&quot;日本語&quot;}]">',
+    );
+
+    // Regex boundaries: paired tags, and a closing name with the same prefix
+    expect(pangu.spaceText('前面<mdn-button>測試123</mdn-button>後面')).toBe('前面<mdn-button>測試 123</mdn-button>後面');
+    expect(pangu.spaceText('前面<mdn>後面</mdn-button>')).toBe('前面 <mdn> 後面</mdn-button>');
+  });
+
   it('handle < > symbols as HTML tags', () => {
     expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
     expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');

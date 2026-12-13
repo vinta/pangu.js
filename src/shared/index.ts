@@ -229,8 +229,8 @@ export const MIDDLE_DOT = /(?<![ \u00a0\u00b7\u2022\u2027])[\u00b7\u2022\u2027](
 // A bare unpaired non-void tag amid prose is a tag mention, not markup: it reads as one unit and is spaced from CJK it directly touches
 // A trailing self-closing slash is still bare, but void elements render on their own (<br> or <hr>), so they stay markup even unpaired
 export const VOID_HTML_TAGS: ReadonlySet<string> = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9]*)\s*\/?>$/;
-export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9]*)/g;
+export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9-]*)\s*\/?>$/;
+export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9-]*)/g;
 
 export const CJK_HTML_TAG_MENTION = new RegExp(`([${CJK}])(?=\uE004)`, 'g');
 export const HTML_TAG_MENTION_CJK = new RegExp(`(?<=\uE005)([${CJK}])`, 'g');
@@ -324,7 +324,7 @@ export class Pangu {
     if (newText.includes('<')) {
       hasHtmlTags = true;
       // Matches only opening, closing, and self-closing tags with a real tag name, so stray < > content is not read as a tag
-      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9]*(?:\s+[^>]*)?>/g;
+      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^>]*)?>/g;
 
       // Tag names whose closing tag appears anywhere in the text: their opening tags are paired markup
       const closedTagNames = new Set<string>();
