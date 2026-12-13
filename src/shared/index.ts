@@ -241,7 +241,7 @@ export const HTTP_URL = /(?<![A-Za-z0-9])https?:\/\/[^\s<>"`\u3000-\u303f\uff00-
 export const HTTP_URL_TRAILING_PUNCTUATION = /[.,;:!?'"]+$/;
 export const CJK_HTTP_URL = new RegExp(`([${CJK}])(?=\uE00A)`, 'g');
 
-// Used by fixBracketSpacing to strip the spaces just inside a bracket pair; everything else between the brackets stays unchanged
+// Strip only literal spaces just inside each bracket pair. Keep author-supplied non-breaking spaces (ADR 0009)
 export const BRACKET_PATTERNS = [
   { pattern: /<([^<>]*)>/g, open: '<', close: '>' },
   { pattern: /\(([^()]*)\)/g, open: '(', close: ')' },
@@ -471,7 +471,9 @@ export class Pangu {
     newText = newText.replace(S_A, '$1 $2');
     newText = newText.replace(COPYRIGHT_DIGIT, '$1 $2');
 
-    newText = this.fixBracketSpacing(newText);
+    for (const { pattern, open, close } of BRACKET_PATTERNS) {
+      newText = newText.replace(pattern, (_match, inner: string) => `${open}${inner.replace(/^ +| +$/g, '')}${close}`);
+    }
 
     // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
     newText = newText.replace(CJK_HTTP_URL, '$1 ');
@@ -506,19 +508,6 @@ export class Pangu {
       }
       url = trimmed;
     }
-  }
-
-  private fixBracketSpacing(text: string) {
-    for (const { pattern, open, close } of BRACKET_PATTERNS) {
-      text = text.replace(pattern, (_match, innerContent: string) => {
-        if (!innerContent) {
-          return `${open}${close}`;
-        }
-        const trimmedContent = innerContent.replace(/^ +| +$/g, '');
-        return `${open}${trimmedContent}${close}`;
-      });
-    }
-    return text;
   }
 }
 
