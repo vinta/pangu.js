@@ -13,14 +13,8 @@
 ## Verification
 
 - Run `npm run build` before `npm run lint` or `npm run typecheck`; these checks depend on generated package outputs. The `test` and `test:*` scripts already run the full build.
-- Run the smallest meaningful check for the files changed, then broaden only when risk or failures require it.
-- For shared spacing changes, run `npm run test:shared`; add or update tests in `tests/shared/` when behavior changes.
-- For Node API or CLI changes, run `npm run test:node`; use focused fixture coverage for file-processing behavior.
-- For browser DOM behavior, run `npm run test:browser` or a focused Playwright test when possible.
-- For extension source changes, run `npm run build:extension`, and `npm run test:extension` when behavior changes; run broader tests if shared or browser library behavior is affected.
-- For build, packaging, or export changes, run `npm run build` and `npm run lint:package`.
-- For docs/config-only changes, at minimum run `git diff --check`.
-- Do not leave new warnings behind. If a meaningful check cannot run, state exactly what was skipped, why, and the next best check.
+- Run the smallest check that covers the files changed, then broaden only when risk or failures require it: `npm run test:shared`, `test:node`, `test:browser`, or `test:extension` by area, and `npm run lint:package` for build, packaging, or export changes.
+- Do not leave new warnings behind.
 
 ## Spacing Rules
 
