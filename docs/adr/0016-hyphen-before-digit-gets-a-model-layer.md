@@ -18,6 +18,6 @@ Alternatives rejected:
 ## Consequences
 
 - ADR 0015's operator default is narrowed on one shape, and only for extension users with the model present. Every npm consumer's output is unchanged.
-- The two hyphen-sign FIXME expectations in `tests/shared/symbol-minus-signs.test.ts` stay commented out, even though the model layer answers both correctly. They record what the _rules_ cannot do, which has not changed, and a browser-dependent path can never be what a shared-layer test asserts.
+- The two hyphen-sign FIXME expectations in `tests/shared/symbol-minus-sign.test.ts` stay commented out, even though the model layer answers both correctly. They record what the _rules_ cannot do, which has not changed, and a browser-dependent path can never be what a shared-layer test asserts.
 - pangu gains a code path whose result depends on a model, so the invariant is that it can never be load-bearing: rules first, model late, silent degradation. A page with no model is not a degraded page, it is the normal one.
 - The feature is Chrome-only in practice, since no other browser ships an on-device prompt API. Feature detection at runtime, not a manifest floor bump.
