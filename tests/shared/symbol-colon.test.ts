@@ -53,12 +53,19 @@ describe('Symbol :', () => {
     // prettier-ignore
     expect(pangu.spaceText('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」'))
                      .toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
+
+    // prettier-ignore
+    expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时"))
+                     .toBe("内容写她爸时: '他未出生便已经消失'，意思应该是表达在这个女的未出生时");
   });
 
   it('keep : tight before a format field or a closing quote', () => {
     // Synthetic boundary cases for a nested Python format field and a quote after an empty string
     expect(pangu.spaceText('{用户:{宽度}}')).toBe('{用户:{宽度}}');
     expect(pangu.spaceText('["","A 姓名:"]')).toBe('["","A 姓名:"]');
+    // The colon stays tight before the closing quote; other rules already space these shapes today
+    expect(pangu.spaceText("'跳转到:',")).toBe("' 跳转到:',");
+    expect(pangu.spaceText("print('学号:', student['stuid'])")).toBe("print (' 学号:', student ['stuid'])");
   });
 
   it('handle : symbol as emoticon', () => {
