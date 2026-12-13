@@ -319,10 +319,8 @@ export class Pangu {
 
     const htmlTagManager = new PlaceholderReplacer('HTML_TAG_PLACEHOLDER_', '\uE002', '\uE003');
     const mentionedTagManager = new PlaceholderReplacer('HTML_TAG_MENTION_', '\uE004', '\uE005');
-    let hasHtmlTags = false;
 
     if (newText.includes('<')) {
-      hasHtmlTags = true;
       // Matches only opening, closing, and self-closing tags with a real tag name, so stray < > content is not read as a tag
       const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^>]*)?>/g;
 
@@ -490,12 +488,10 @@ export class Pangu {
     // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
     newText = newText.replace(CJK_HTTP_URL, '$1 ');
 
-    if (hasHtmlTags) {
-      newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
-      newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
-      newText = mentionedTagManager.restore(newText);
-      newText = htmlTagManager.restore(newText);
-    }
+    newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
+    newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
+    newText = mentionedTagManager.restore(newText);
+    newText = htmlTagManager.restore(newText);
 
     newText = urlManager.restore(newText);
     newText = backtickManager.restore(newText);
