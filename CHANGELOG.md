@@ -7,6 +7,8 @@
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
   - `CJK:"CJK"` 會變成 `CJK: "CJK"`，網頁上的兩個 `"` 必須在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
+- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355))
+  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串；網頁上只處理文字節點，本來就不會動到屬性
 
 ## v11.0.0 / 2026-12-05
 

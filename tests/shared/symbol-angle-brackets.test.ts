@@ -13,6 +13,29 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('head <中文123漢字> tail')).toBe('head <中文 123 漢字> tail');
   });
 
+  it('keep attribute values as written', () => {
+    // URL fragments, IDs and ID references from MDN and zh.wikipedia
+    expect(pangu.spaceText('<a href="/zh-CN/docs/MDN/Community/Contributing/Translated_content#活跃语言"></a>')).toBe(
+      '<a href="/zh-CN/docs/MDN/Community/Contributing/Translated_content#活跃语言"></a>',
+    );
+    expect(pangu.spaceText('<h2 id="什么是-javascript-语言">标题</h2>')).toBe('<h2 id="什么是-javascript-语言">标题</h2>');
+    expect(pangu.spaceText('<a aria-controls="toc-宣傳-sublist"></a>')).toBe('<a aria-controls="toc-宣傳-sublist"></a>');
+    expect(pangu.spaceText('<a href="#什么是-javascript-语言">链接</a><h2 id="什么是-javascript-语言">标题</h2>')).toBe(
+      '<a href="#什么是-javascript-语言">链接</a><h2 id="什么是-javascript-语言">标题</h2>',
+    );
+    expect(pangu.spaceText("<a href='#什么是-javascript-语言'></a>")).toBe("<a href='#什么是-javascript-语言'></a>");
+    expect(pangu.spaceText('<pre class="brush: html notranslate live-sample---基本选择">')).toBe('<pre class="brush: html notranslate live-sample---基本选择">');
+    expect(pangu.spaceText('<div data-noteta-code="zh-hans:在线;zh-hant:在線;zh-hk:線上;zh-tw:線上;zh-mo:線上;">')).toBe(
+      '<div data-noteta-code="zh-hans:在线;zh-hant:在線;zh-hk:線上;zh-tw:線上;zh-mo:線上;">',
+    );
+
+    // Text in a title or an aria-label stays as written too, while the text between the tags gets spacing
+    expect(pangu.spaceText('<a href="/wiki/JavaScript%E5%BC%95%E6%93%8E" title="JavaScript引擎">JavaScript引擎</a>')).toBe(
+      '<a href="/wiki/JavaScript%E5%BC%95%E6%93%8E" title="JavaScript引擎">JavaScript 引擎</a>',
+    );
+    expect(pangu.spaceText('<ul aria-labelledby="_R_icqn76H1_" aria-label="了解GitHub submenu">')).toBe('<ul aria-labelledby="_R_icqn76H1_" aria-label="了解GitHub submenu">');
+  });
+
   it('handle < > symbols as HTML tags', () => {
     expect(pangu.spaceText('<p>一行文本</p>')).toBe('<p>一行文本</p>');
     expect(pangu.spaceText('<p>文字<strong>加粗</strong></p>')).toBe('<p>文字<strong>加粗</strong></p>');
@@ -20,11 +43,11 @@ describe('Symbol < >', () => {
     expect(pangu.spaceText('<a href="#">連結</a>')).toBe('<a href="#">連結</a>');
     expect(pangu.spaceText('<img src="test.jpg" alt="測試圖片">')).toBe('<img src="test.jpg" alt="測試圖片">');
 
-    // Attribute values are spaced, in either quote style
-    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試 123">');
-    expect(pangu.spaceText("<input value='測試123'>")).toBe("<input value='測試 123'>");
-    expect(pangu.spaceText("<div data-title='測試123'>")).toBe("<div data-title='測試 123'>");
-    expect(pangu.spaceText(`<input value='say "測試123"'>`)).toBe(`<input value='say "測試 123"'>`);
+    // Attribute values stay as written, in either quote style
+    expect(pangu.spaceText('<input value="測試123">')).toBe('<input value="測試123">');
+    expect(pangu.spaceText("<input value='測試123'>")).toBe("<input value='測試123'>");
+    expect(pangu.spaceText("<div data-title='測試123'>")).toBe("<div data-title='測試123'>");
+    expect(pangu.spaceText(`<input value='say "測試123"'>`)).toBe(`<input value='say "測試123"'>`);
 
     // Multiple tags
     expect(pangu.spaceText('<p>第一段</p><p>第二段</p>')).toBe('<p>第一段</p><p>第二段</p>');

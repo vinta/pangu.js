@@ -310,7 +310,7 @@ export class Pangu {
       return `\`${backtickManager.store(content)}\``;
     });
 
-    // Hide every URL from the rules. Attribute values reach spaceText() through the HTML step below, so a URL inside href="..." is hidden the same way
+    // Hide every URL from the rules
     const urlManager = new PlaceholderReplacer('HTTP_URL_PLACEHOLDER_', '\uE00A', '\uE00B');
     newText = newText.replace(HTTP_URL, (match) => {
       const url = this.trimHttpUrl(match);
@@ -332,7 +332,7 @@ export class Pangu {
         closedTagNames.add(closingTag[1]!.toLowerCase());
       }
 
-      // Hide every real tag behind a placeholder; attribute values get spacing first
+      // Hide every real tag behind a placeholder, so its attribute values stay as written. See ADR 0039
       newText = newText.replace(HTML_TAG_PATTERN, (match) => {
         const bareTag = match.match(BARE_HTML_TAG);
         if (bareTag) {
@@ -341,11 +341,7 @@ export class Pangu {
             return mentionedTagManager.store(match);
           }
         }
-        const processedTag = match.replace(/(\w+)=(["'])([\s\S]*?)\2/g, (_attrMatch, attrName: string, quote: string, attrValue: string) => {
-          return `${attrName}=${quote}${this.spaceText(attrValue)}${quote}`;
-        });
-
-        return htmlTagManager.store(processedTag);
+        return htmlTagManager.store(match);
       });
     }
 
