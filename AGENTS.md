@@ -19,7 +19,7 @@
 - For Node API or CLI changes, run `npm run test:node`; use focused fixture coverage for file-processing behavior.
 - For browser DOM behavior, run `npm run test:browser` or a focused Playwright test when possible.
 - For extension source changes, run `npm run build:extension`, and `npm run test:extension` when behavior changes; run broader tests if shared or browser library behavior is affected.
-- For build, packaging, or export changes, run `npm run build` and the relevant package or smoke check.
+- For build, packaging, or export changes, run `npm run build` and `npm run lint:package`.
 - For docs/config-only changes, at minimum run `git diff --check`.
 - Do not leave new warnings behind. If a meaningful check cannot run, state exactly what was skipped, why, and the next best check.
 
