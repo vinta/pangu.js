@@ -43,7 +43,7 @@
 
 - Avoid hard-wrapping Markdown prose; keep paragraphs and list items on single logical lines unless a format requires manual line breaks.
 - Do not wrap code comments early. Fill each comment line up to Prettier's `printWidth` (200, in `.prettierrc.json`) and break only when the line would exceed it. Prettier never reflows comment text, so an early-wrapped comment stays narrow forever.
-- Write code comments in English with ANS characters only. Never paste CJK sample text from tests into a comment; describe the shape generically (`CJK | CJK`, `A+CJK`) and use `\uXXXX` escape notation when a specific character matters.
+- Write code comments in English with ANS characters only. Never paste CJK sample text from tests into a comment: a generic shape written with `CJK` and ANS class names (`CJK | CJK`, `A+CJK`) is cleaner and easier to read than a full real-world example line. Use `\uXXXX` escape notation when a specific character matters.
 - Prefix a console call with `[pangu]` only in code that runs in an ordinary web page's console (content scripts, `src/shared/`), where the prefix is the only filter separating our logs from the site's. Options page, popup, and service worker logs stay unprefixed.
 
 ## Tests
