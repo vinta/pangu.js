@@ -229,8 +229,8 @@ export const MIDDLE_DOT = /(?<![ \u00a0\u00b7\u2022\u2027])[\u00b7\u2022\u2027](
 // A bare unpaired non-void tag amid prose is a tag mention, not markup: it reads as one unit and is spaced from CJK it directly touches
 // A trailing self-closing slash is still bare, but void elements render on their own (<br> or <hr>), so they stay markup even unpaired
 export const VOID_HTML_TAGS: ReadonlySet<string> = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
-export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9]*)\s*\/?>$/;
-export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9]*)/g;
+export const BARE_HTML_TAG = /^<([a-zA-Z][a-zA-Z0-9-]*)\s*\/?>$/;
+export const CLOSING_HTML_TAG = /<\/([a-zA-Z][a-zA-Z0-9-]*)/g;
 
 export const CJK_HTML_TAG_MENTION = new RegExp(`([${CJK}])(?=\uE004)`, 'g');
 export const HTML_TAG_MENTION_CJK = new RegExp(`(?<=\uE005)([${CJK}])`, 'g');
@@ -310,7 +310,7 @@ export class Pangu {
       return `\`${backtickManager.store(content)}\``;
     });
 
-    // Hide every URL from the rules. Attribute values reach spaceText() through the HTML step below, so a URL inside href="..." is hidden the same way
+    // Hide every URL from the rules
     const urlManager = new PlaceholderReplacer('HTTP_URL_PLACEHOLDER_', '\uE00A', '\uE00B');
     newText = newText.replace(HTTP_URL, (match) => {
       const url = this.trimHttpUrl(match);
@@ -319,12 +319,10 @@ export class Pangu {
 
     const htmlTagManager = new PlaceholderReplacer('HTML_TAG_PLACEHOLDER_', '\uE002', '\uE003');
     const mentionedTagManager = new PlaceholderReplacer('HTML_TAG_MENTION_', '\uE004', '\uE005');
-    let hasHtmlTags = false;
 
     if (newText.includes('<')) {
-      hasHtmlTags = true;
       // Matches only opening, closing, and self-closing tags with a real tag name, so stray < > content is not read as a tag
-      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9]*(?:\s+[^>]*)?>/g;
+      const HTML_TAG_PATTERN = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^>]*)?>/g;
 
       // Tag names whose closing tag appears anywhere in the text: their opening tags are paired markup
       const closedTagNames = new Set<string>();
@@ -332,7 +330,7 @@ export class Pangu {
         closedTagNames.add(closingTag[1]!.toLowerCase());
       }
 
-      // Hide every real tag behind a placeholder; attribute values get spacing first
+      // Hide every real tag behind a placeholder, so its attribute values stay as written. See ADR 0039
       newText = newText.replace(HTML_TAG_PATTERN, (match) => {
         const bareTag = match.match(BARE_HTML_TAG);
         if (bareTag) {
@@ -341,11 +339,7 @@ export class Pangu {
             return mentionedTagManager.store(match);
           }
         }
-        const processedTag = match.replace(/(\w+)=(["'])([\s\S]*?)\2/g, (_attrMatch, attrName: string, quote: string, attrValue: string) => {
-          return `${attrName}=${quote}${this.spaceText(attrValue)}${quote}`;
-        });
-
-        return htmlTagManager.store(processedTag);
+        return htmlTagManager.store(match);
       });
     }
 
@@ -491,14 +485,14 @@ export class Pangu {
 
     newText = this.fixBracketSpacing(newText);
 
-    if (hasHtmlTags) {
-      newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
-      newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
-      newText = mentionedTagManager.restore(newText);
-      newText = htmlTagManager.restore(newText);
-    }
-
+    // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
     newText = newText.replace(CJK_HTTP_URL, '$1 ');
+
+    newText = newText.replace(CJK_HTML_TAG_MENTION, '$1 ');
+    newText = newText.replace(HTML_TAG_MENTION_CJK, ' $1');
+    newText = mentionedTagManager.restore(newText);
+    newText = htmlTagManager.restore(newText);
+
     newText = urlManager.restore(newText);
     newText = backtickManager.restore(newText);
 
