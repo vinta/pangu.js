@@ -92,6 +92,12 @@ describe('HTTP URLs', () => {
                      .toBe('詳見 https://vinta.ws/code/.');
   });
 
+  it('keep balanced parentheses in a URL and leave the surrounding pair outside', () => {
+    // Padding reveals which closing parenthesis the bracket rule sees after the URL is hidden
+    expect(pangu.spaceText('看( https://example.org/a(b)).')).toBe('看 (https://example.org/a(b)).');
+    expect(pangu.spaceText('看( https://example.org/a(b) )')).toBe('看 (https://example.org/a(b))');
+  });
+
   it('leave a URL inside an attribute value untouched', () => {
     // prettier-ignore
     expect(pangu.spaceText('<a href="https://zh.wikipedia.org/wiki/中文#歷史">中文</a>'))
