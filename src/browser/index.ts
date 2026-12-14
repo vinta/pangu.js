@@ -33,6 +33,9 @@ export class BrowserPangu extends Pangu {
   // A code element reads as one ANS letter at a boundary, whatever it holds: its own first character would bring a symbol reading, and a leading slash stays tight. See ADR 0037
   private static readonly codeElementJunctionText = 'A';
 
+  // Minimum margin (in em, matching native text-autospace's 1/8em) on a non-code element that already separates two content nodes, so hairline margins like 1px on <del> still allow a space
+  private static readonly minBoundaryMarginEm = 0.125;
+
   // Pre-paint re-space stays bounded: subtrees with more content nodes than this fall back to the queue
   private static readonly maxSyncContentNodes = 256;
 
@@ -183,7 +186,7 @@ export class BrowserPangu extends Pangu {
           currentNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(currentNode),
           nextNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(nextNode),
           inGridOrFlexContainer: () => !!nextBoundaryNode.parentNode && this.isGridOrFlexContainer(nextBoundaryNode.parentNode),
-          codeElementMarginBetween: () => this.hasCodeElementMarginBetween(currentNode, nextNode),
+          marginBetween: () => this.hasMarginBetween(currentNode, nextNode),
         });
 
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
@@ -393,14 +396,48 @@ export class BrowserPangu extends Pangu {
     return { whitespaceBetween, contentBetween, spaceLikeBetween, blockEdgeBetween };
   }
 
-  // The code element's margin on the side facing the text node: inline-start when it comes after the text, inline-end when it comes before
-  private hasCodeElementMarginBetween(currentNode: Text | Element, nextNode: Text | Element) {
-    if (nextNode instanceof Element) {
-      return parseFloat(window.getComputedStyle(nextNode).marginInlineStart) > 0;
+  // Inline margins facing the boundary between two content nodes: any positive margin on a code element counts (ADR 0037); non-code elements must reach minBoundaryMarginEm
+  private hasMarginBetween(currentNode: Text | Element, nextNode: Text | Element) {
+    let totalMarginEm = 0;
+
+    let left: Element | null = currentNode instanceof Element ? currentNode : currentNode.parentElement;
+    while (left && !left.contains(nextNode)) {
+      const style = window.getComputedStyle(left);
+      const margin = parseFloat(style.marginInlineEnd);
+      if (margin > 0) {
+        if (left === currentNode) {
+          return true;
+        }
+        const fontSize = parseFloat(style.fontSize);
+        if (fontSize > 0) {
+          totalMarginEm += margin / fontSize;
+          if (totalMarginEm >= BrowserPangu.minBoundaryMarginEm) {
+            return true;
+          }
+        }
+      }
+      left = left.parentElement;
     }
-    if (currentNode instanceof Element) {
-      return parseFloat(window.getComputedStyle(currentNode).marginInlineEnd) > 0;
+
+    let right: Element | null = nextNode instanceof Element ? nextNode : nextNode.parentElement;
+    while (right && !right.contains(currentNode)) {
+      const style = window.getComputedStyle(right);
+      const margin = parseFloat(style.marginInlineStart);
+      if (margin > 0) {
+        if (right === nextNode) {
+          return true;
+        }
+        const fontSize = parseFloat(style.fontSize);
+        if (fontSize > 0) {
+          totalMarginEm += margin / fontSize;
+          if (totalMarginEm >= BrowserPangu.minBoundaryMarginEm) {
+            return true;
+          }
+        }
+      }
+      right = right.parentElement;
     }
+
     return false;
   }
 

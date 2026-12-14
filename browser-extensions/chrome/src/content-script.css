@@ -6,6 +6,7 @@ code,
 pre,
 textarea,
 input,
-[contenteditable]:not([contenteditable='false']) {
+[contenteditable]:not([contenteditable='false']),
+heti-spacing {
   text-autospace: no-autospace;
 }
