@@ -138,6 +138,9 @@ $ pangu -t "你在每個commit裡修改的程式碼越多，你在code review時
 $ pangu -f path/to/file.txt
 新來的 Designer 趁特價的時候幫自己買了一本 GoF Design Patterns
 
+$ pangu -w a.txt b.txt
+# rewrites the files in place, prints nothing and exits 0
+
 $ pangu -c "盤古新聞網：工程師會議中默不作聲，PM恐成最大贏家"; echo $?
 Corrected: 盤古新聞網：工程師會議中默不作聲，PM 恐成最大贏家
 1
@@ -145,6 +148,16 @@ Corrected: 盤古新聞網：工程師會議中默不作聲，PM 恐成最大贏
 $ echo "他們在release的前一天爆炸" | pangu
 他們在 release 的前一天爆炸
 ```
+
+`-w, --write` spaces one or more files in place, with the same spacing as `-f`. Only files whose contents change are written, so the modification time of a file that already has proper spacing stays the same. Permissions, ownership, hard links and symlinks are preserved, and the original contents are restored if a write fails. All paths are validated first: a missing path, anything that is not a regular file (a directory, a FIFO, a device) or `-` (stdin) makes the CLI write nothing and exit 1. A file that is not valid UTF-8 (such as Big5 or GBK text) is left unchanged and reported, with exit code 1 at the end, and a UTF-8 BOM is kept. It cannot be combined with `-t`, `-f` or `-c`. The shell handles file selection:
+
+```bash
+$ git ls-files -z '*.md' | xargs -0 pangu -w
+$ find notes -name '*.txt' -exec pangu -w {} +
+```
+
+> [!WARNING]
+> Spacing Markdown files can break their formatting, see [#260](https://github.com/vinta/pangu.js/issues/260) and [#127](https://github.com/vinta/pangu.js/issues/127). Use `-w` on plain text files, or review the diff before you commit.
 
 ## License
 

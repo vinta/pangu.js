@@ -11,6 +11,8 @@
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
+- CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373))
+  - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
 
 ## v11.0.0 / 2026-12-05
 

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
+import { closeSync, ftruncateSync, openSync, readFileSync, statSync, writeSync } from 'node:fs';
 import { text } from 'node:stream/consumers';
 import pangu from './index.js';
 
 const usage = `
-usage: pangu [-h] [-v] [-t | -f | -c] [text_or_path]
+usage: pangu [-h] [-v] [-t | -f | -c | -w] [text_or_path ...]
 
 pangu.js v${pangu.version} -- Paranoid text spacing for good readability, to automatically insert whitespace between CJK and half-width characters (alphabetical letters, numerical digits and symbols).
 
 positional arguments:
-  text_or_path   the text or file path to apply spacing; omit it to read stdin when input is piped
+  text_or_path   the text or file path to apply spacing; omit it to read stdin when input is piped (with -w, one or more file paths)
 
 optional arguments:
   -h, --help     show this help message and exit
@@ -16,11 +17,12 @@ optional arguments:
   -t, --text     specify the input value is a text
   -f, --file     specify the input value is a file path (pass - to read from stdin)
   -c, --check    check if text has proper spacing (exit 0 if yes, 1 if no)
+  -w, --write    rewrite the given files in place, only files whose contents change are written
 `.trim();
 
 const [, , ...args] = process.argv;
 
-type Mode = '--text' | '--file' | '--check';
+type Mode = '--text' | '--file' | '--check' | '--write';
 
 const modeFlags: Record<string, Mode> = {
   '-t': '--text',
@@ -29,6 +31,8 @@ const modeFlags: Record<string, Mode> = {
   '--file': '--file',
   '-c': '--check',
   '--check': '--check',
+  '-w': '--write',
+  '--write': '--write',
 };
 
 // An explicit - always means stdin. A missing argument only falls back to stdin when something is actually piped in, so running pangu with no arguments in a terminal still prints
@@ -52,6 +56,16 @@ function spaceTextPrinted(text: string | undefined) {
   }
 }
 
+// Prints a system error (anything with a code) as one line and sets the exit code. Returns false for anything else, so the caller can rethrow a real bug
+function reportSystemError(error: unknown, path: string) {
+  if (error instanceof Error && 'code' in error) {
+    console.error(`pangu: error: ${'path' in error ? error.message : `${error.message} '${path}'`}`);
+    process.exitCode = 1;
+    return true;
+  }
+  return false;
+}
+
 // An empty string is what -f "$EMPTY_VAR" expands to, so it counts as a missing path rather than a file to open
 function spaceFilePrinted(path: string | undefined) {
   if (path) {
@@ -61,9 +75,7 @@ function spaceFilePrinted(path: string | undefined) {
     } catch (error) {
       // A system error (ENOENT, EACCES, EISDIR) is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message names the path only when the failed syscall
       // took one: a directory opens fine and fails at read, which takes a file descriptor
-      if (error instanceof Error && 'code' in error) {
-        console.error(`pangu: error: ${'path' in error ? error.message : `${error.message} '${path}'`}`);
-        process.exitCode = 1;
+      if (reportSystemError(error, path)) {
         return;
       }
       throw error;
@@ -74,6 +86,113 @@ function spaceFilePrinted(path: string | undefined) {
     console.error('pangu: error: argument --file: expected a file path');
     console.log(usage);
     process.exitCode = 1;
+  }
+}
+
+// Returns a message when the path cannot be rewritten, or undefined when it can. statSync follows symlinks, so a symlink to a regular file is valid and a dangling one is missing
+function validateWritePath(path: string) {
+  if (path === '-') {
+    return "argument --write: '-' (stdin) is not supported, pass file paths";
+  }
+  if (path === '') {
+    return 'argument --write: expected a file path, got an empty string';
+  }
+  try {
+    const stats = statSync(path);
+    if (stats.isDirectory()) {
+      return `EISDIR: '${path}' is a directory, not a file`;
+    }
+    // A FIFO or a device (/dev/zero) would block or never end when read, so only regular files are accepted
+    if (!stats.isFile()) {
+      return `'${path}' is not a regular file`;
+    }
+  } catch (error) {
+    if (error instanceof Error && 'code' in error) {
+      return 'path' in error ? error.message : `${error.message} '${path}'`;
+    }
+    throw error;
+  }
+  return undefined;
+}
+
+function writeAt(fd: number, content: Buffer) {
+  ftruncateSync(fd, 0);
+  let offset = 0;
+  while (offset < content.length) {
+    offset += writeSync(fd, content, offset, content.length - offset, offset);
+  }
+}
+
+// fatal makes decoding throw on invalid UTF-8 instead of substituting U+FFFD, which would destroy a Big5 or GBK file when written back. ignoreBOM keeps a leading BOM in the string, so it survives
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+// Reads first (read-only) and only opens the file for writing when the content changes, so an already-spaced read-only file is not an error. Writes into the existing inode instead of a temp file
+// plus rename, so permissions, ownership, hard links and symlinks (open follows them) all stay intact. The price is that the write is not atomic: when it fails partway, the original bytes are put
+// back (best effort) before the error is reported. Nothing is written for a file whose content does not change, so its mtime stays. Returns an error message for a file that is not valid UTF-8
+function spaceFileInPlace(path: string) {
+  const original = readFileSync(path);
+  let decoded: string;
+  try {
+    decoded = utf8Decoder.decode(original);
+  } catch {
+    return `'${path}' is not valid UTF-8, left unchanged`;
+  }
+  const spaced = Buffer.from(pangu.spaceText(decoded), 'utf8');
+  if (spaced.equals(original)) {
+    return undefined;
+  }
+  const fd = openSync(path, 'r+');
+  try {
+    try {
+      writeAt(fd, spaced);
+    } catch (error) {
+      try {
+        writeAt(fd, original);
+      } catch {
+        console.error(`pangu: error: could not restore the original contents of '${path}'`);
+      }
+      throw error;
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return undefined;
+}
+
+// Every path is validated before the first write: when any one is invalid, all the problems are reported, nothing is written and the exit code is 1, so a typo in a shell glob never leaves
+// a half-rewritten tree. Once writing starts, an error on one file (read or write failure) is reported with its path and the remaining files are still processed, with exit code 1 at the end
+function spaceFilesInPlace(paths: string[]) {
+  if (paths.length === 0) {
+    console.error('pangu: error: argument --write: expected at least one file path');
+    console.log(usage);
+    process.exitCode = 1;
+    return;
+  }
+
+  const problems = paths.flatMap((path) => {
+    const problem = validateWritePath(path);
+    return problem ? [problem] : [];
+  });
+  if (problems.length > 0) {
+    for (const problem of problems) {
+      console.error(`pangu: error: ${problem}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  for (const path of paths) {
+    try {
+      const problem = spaceFileInPlace(path);
+      if (problem) {
+        console.error(`pangu: error: ${problem}`);
+        process.exitCode = 1;
+      }
+    } catch (error) {
+      if (!reportSystemError(error, path)) {
+        throw error;
+      }
+    }
   }
 }
 
@@ -93,7 +212,7 @@ function checkSpacing(text: string | undefined) {
 
 // Every exit goes through process.exitCode rather than process.exit(), because process.exit() truncates a piped stdout at one pipe buffer and pangu now streams whole files through it
 async function main() {
-  // -t, -f and -c are mutually exclusive
+  // -t, -f, -c and -w are mutually exclusive
   const givenModes = new Set(args.filter((arg) => arg in modeFlags).map((flag) => modeFlags[flag]));
   if (givenModes.size > 1) {
     const [first, second] = [...givenModes];
@@ -134,6 +253,10 @@ async function main() {
     case '-c':
     case '--check':
       checkSpacing(wantsStdin(args[1]) ? await readStdin() : args[1]);
+      break;
+    case '-w':
+    case '--write':
+      spaceFilesInPlace(args.slice(1));
       break;
     case '-':
       spaceTextPrinted(await readStdin());
