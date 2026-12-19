@@ -150,7 +150,10 @@ test.describe('text-autospace stylesheet', () => {
     expect(result.symbolsOn).toBeCloseTo(result.symbolsOff, 0);
   });
 
-  test('should not widen heti-spacing beyond its own margin', async ({ page }) => {
+  test('should not widen heti-spacing beyond its own margin', async ({ page, browserName }) => {
+    // WebKit still autospaces the boundaries of an inline child that sets no-autospace, and the extension only ships to Chromium
+    test.skip(browserName === 'webkit', 'WebKit ignores no-autospace on an inline child at its boundaries');
+
     const result = await page.evaluate(() => {
       const content = document.getElementById('content')!;
       content.innerHTML = `
