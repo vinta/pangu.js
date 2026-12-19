@@ -149,4 +149,34 @@ test.describe('text-autospace stylesheet', () => {
 
     expect(result.symbolsOn).toBeCloseTo(result.symbolsOff, 0);
   });
+
+  test('should not widen heti-spacing beyond its own margin', async ({ page, browserName }) => {
+    // WebKit still autospaces the boundaries of an inline child that sets no-autospace, and the extension only ships to Chromium
+    test.skip(browserName === 'webkit', 'WebKit ignores no-autospace on an inline child at its boundaries');
+
+    const result = await page.evaluate(() => {
+      const content = document.getElementById('content')!;
+      content.innerHTML = `
+        <style>
+          heti-spacing { display: inline; }
+          .heti-spacing-start { margin-inline-end: 0.25em; }
+          .heti-spacing-end { margin-inline-start: 0.25em; }
+        </style>
+        <div style="font-size: 100px; white-space: nowrap">
+          <span id="heti-on">标点挤压（基于<heti-spacing class="heti-spacing-start heti-spacing-end">JavaScript</heti-spacing>脚本）；</span>
+          <span id="heti-off" style="text-autospace: no-autospace">标点挤压（基于<heti-spacing class="heti-spacing-start heti-spacing-end">JavaScript</heti-spacing>脚本）；</span>
+        </div>
+      `;
+
+      const width = (id: string) => document.getElementById(id)!.getBoundingClientRect().width;
+      return {
+        computed: getComputedStyle(content.querySelector('#heti-on heti-spacing')!).getPropertyValue('text-autospace'),
+        hetiOn: width('heti-on'),
+        hetiOff: width('heti-off'),
+      };
+    });
+
+    expect(result.computed).toBe('no-autospace');
+    expect(result.hetiOn).toBeCloseTo(result.hetiOff, 0);
+  });
 });

@@ -983,6 +983,86 @@ test.describe('BrowserPangu', () => {
       expect(result).toBe('<kbd><span>ESC</span></kbd><span>关闭</span>');
     });
 
+    test('not add a space where heti-spacing already provides a margin (real-world case)', async ({ page }) => {
+      // https://sivan.github.io/heti/
+      await page.setContent(`
+        <style>
+          heti-spacing { display: inline; }
+          .heti-spacing-start { margin-inline-end: 0.25em; }
+          .heti-spacing-end { margin-inline-start: 0.25em; }
+        </style>
+        <p>标点挤压（基于<heti-spacing class="heti-spacing-start heti-spacing-end">JavaScript</heti-spacing>脚本）；</p>
+      `);
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => ({
+        html: document.querySelector('p')!.innerHTML,
+        text: document.querySelector('p')!.textContent,
+      }));
+      expect(result.html).toBe('标点挤压（基于<heti-spacing class="heti-spacing-start heti-spacing-end">JavaScript</heti-spacing>脚本）；');
+      expect(result.text).toBe('标点挤压（基于JavaScript脚本）；');
+    });
+
+    test('only skip spacing on the side where an inline element has a margin', async ({ page }) => {
+      await page.setContent(`
+        <style>
+          heti-spacing { display: inline; }
+          .heti-spacing-start { margin-inline-end: 0.25em; }
+          .heti-spacing-end { margin-inline-start: 0.25em; }
+        </style>
+        <p id="start-only">基于<heti-spacing class="heti-spacing-start">JavaScript</heti-spacing>脚本</p>
+        <p id="end-only">基于<heti-spacing class="heti-spacing-end">JavaScript</heti-spacing>脚本</p>
+        <p id="nested">基于<heti-spacing class="heti-spacing-start heti-spacing-end"><a href="#">JavaScript</a></heti-spacing>脚本</p>
+      `);
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => ({
+        startOnly: document.getElementById('start-only')!.innerHTML,
+        endOnly: document.getElementById('end-only')!.innerHTML,
+        nested: document.getElementById('nested')!.innerHTML,
+      }));
+      expect(result.startOnly).toBe('基于<heti-spacing class="heti-spacing-start"> JavaScript</heti-spacing>脚本');
+      expect(result.endOnly).toBe('基于<heti-spacing class="heti-spacing-end">JavaScript</heti-spacing> 脚本');
+      expect(result.nested).toBe('基于<heti-spacing class="heti-spacing-start heti-spacing-end"><a href="#">JavaScript</a></heti-spacing>脚本');
+    });
+
+    test('still add a space next to a 1px margin on <del> (real-world case)', async ({ page }) => {
+      // https://sivan.github.io/heti/
+      await page.setContent(`
+        <style>
+          del { margin-inline-start: 1px; margin-inline-end: 1px; }
+        </style>
+        <p>我考了<del>58</del></p>
+      `);
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => document.querySelector('p')!.innerHTML);
+      expect(result).toBe('我考了 <del>58</del>');
+    });
+
+    test('keep ADR 0037 margin threshold for code elements and ignore negative margins', async ({ page }) => {
+      await page.setContent(`
+        <style>
+          code { margin-inline-start: 0.1em; margin-inline-end: 0.1em; }
+          span { margin-inline-start: -0.25em; margin-inline-end: -0.25em; }
+        </style>
+        <p id="small-code">中文<code>x</code>中文</p>
+        <p id="negative">中文<span>abc</span>中文</p>
+      `);
+      await page.evaluate(() => {
+        pangu.spacePage();
+      });
+      const result = await page.evaluate(() => ({
+        smallCode: document.getElementById('small-code')!.innerHTML,
+        negative: document.getElementById('negative')!.innerHTML,
+      }));
+      expect(result.smallCode).toBe('中文<code>x</code>中文');
+      expect(result.negative).toBe('中文<span> abc</span> 中文');
+    });
+
     test('not add a space around <code> under no-pangu-spacing', async ({ page }) => {
       await page.setContent('<p class="no-pangu-spacing">使用<code>/kill</code>不能击杀它。</p>');
       await page.evaluate(() => {
