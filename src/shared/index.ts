@@ -288,6 +288,27 @@ export class PlaceholderReplacer {
   }
 }
 
+// Quoted string literals on one line, with an optional Python/JS string prefix (f, r, b, u, fr, ...)
+// A single quote that touches a letter or digit is an apostrophe (Don't, it's), not a string delimiter
+const QUOTED_SPAN = /(?<![A-Za-z0-9])[A-Za-z]{0,2}'(?:\\.|[^'\\\n])*'(?![A-Za-z0-9])|[A-Za-z]{0,2}"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\\n])*`/g;
+// Code syntax outside the quoted strings: a call or subscript whose ( or [ follows an identifier or a closing ) or ] with no space,
+// an assignment to a name, property, or subscript, or a keyword statement such as return or throw
+const CODE_CALL_OR_SUBSCRIPT = /(?:[A-Za-z_$][\w$]*|[\)\]])[\[(]/;
+const CODE_ASSIGNMENT = /(?:[A-Za-z_$][\w$]*|[\)\]])\s*=(?![=>])/;
+const CODE_KEYWORD_STATEMENT = /^\s*(?:return|raise|throw|yield|export\s+default)\b/;
+
+function isCodeLineWithQuotedCjk(line: string) {
+  const quoted = line.match(QUOTED_SPAN) ?? [];
+  if (!quoted.some((span) => ANY_CJK.test(span))) {
+    return false;
+  }
+  const outside = line.replace(QUOTED_SPAN, '').replace(HTTP_URL, '');
+  if (ANY_CJK.test(outside)) {
+    return false;
+  }
+  return CODE_CALL_OR_SUBSCRIPT.test(outside) || CODE_ASSIGNMENT.test(outside) || CODE_KEYWORD_STATEMENT.test(outside);
+}
+
 export class Pangu {
   public readonly version: string = '11.1.0';
 
@@ -302,6 +323,13 @@ export class Pangu {
     }
 
     let newText = text;
+
+    // Hide a code line whose CJK is only inside quoted strings, so spacing leaves the line as written
+    const codeLineManager = new PlaceholderReplacer('CODE_LINE_PLACEHOLDER_', '\uE00C', '\uE00D');
+    newText = newText
+      .split('\n')
+      .map((line) => (isCodeLineWithQuotedCjk(line) ? codeLineManager.store(line) : line))
+      .join('\n');
 
     // Hide backtick content from the quote rules; the backticks themselves still get spacing
     const backtickManager = new PlaceholderReplacer('BACKTICK_CONTENT_', '\uE000', '\uE001');
@@ -485,6 +513,7 @@ export class Pangu {
 
     newText = urlManager.restore(newText);
     newText = backtickManager.restore(newText);
+    newText = codeLineManager.restore(newText);
 
     return newText;
   }
