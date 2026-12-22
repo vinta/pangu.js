@@ -105,6 +105,19 @@ test.describe('Visibility Detector', () => {
     expect(texts).toEqual(['甲', ' 乙', '丙']);
   });
 
+  test('keep a leading space after a hidden element that follows visible text', async ({ page }) => {
+    await page.setContent(
+      '<p>Read<span hidden>(opens in a new tab)</span> more</p><p>價格 100<span hidden>元</span><span hidden>起</span><b> per month</b></p><p>Hello<script>1</script> 世界</p><div><div>標題</div><span hidden>D</span><b> 內容</b></div>',
+    );
+
+    const texts = await page.evaluate(() => {
+      pangu.spacePage();
+      return [...Array.from(document.querySelectorAll('p'), (element) => element.innerText), document.querySelector('div > b')!.textContent];
+    });
+
+    expect(texts).toEqual(['Read more', '價格 100 per month', 'Hello 世界', '內容']);
+  });
+
   test('skip spacing before a link when either side has a hidden ancestor', async ({ page }) => {
     await page.setContent('<p><span hidden><b>甲</b></span><a>A</a></p><p>乙<span hidden><a>B</a></span></p><p>丙<span><a>C</a></span></p>');
 
