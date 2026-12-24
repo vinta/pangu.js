@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, linkSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -155,5 +156,178 @@ describe('CLI', () => {
       expect(status).toBe(1);
       expect(stderr).toContain('pangu: error: argument --file: not allowed with argument --text');
     }
+  });
+
+  describe('--write', () => {
+    const unspaced = '不能信任那些Terminal或Editor用白底的人';
+    const spaced = '不能信任那些 Terminal 或 Editor 用白底的人';
+    const alreadySpaced = '新來的 Designer 趁特價的時候幫自己買了一本 GoF Design Patterns';
+    let dir: string;
+
+    const run = (...cliArgs: string[]) => {
+      const { status, stdout, stderr } = spawnSync('node', [cliPath, ...cliArgs], { encoding: 'utf8' });
+      return { status, stdout, stderr };
+    };
+
+    const isRoot = process.getuid?.() === 0;
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'pangu-write-'));
+    });
+
+    afterEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('rewrite changed files in place and leave a spaced file untouched', () => {
+      const a = join(dir, 'a.txt');
+      const b = join(dir, 'b.txt');
+      writeFileSync(a, unspaced);
+      writeFileSync(b, alreadySpaced);
+      const past = new Date('2020-01-01T00:00:00Z');
+      utimesSync(b, past, past);
+
+      const result = run('-w', a, b);
+      expect(result).toEqual({ status: 0, stdout: '', stderr: '' });
+      expect(readFileSync(a, 'utf8')).toBe(spaced);
+      expect(readFileSync(b, 'utf8')).toBe(alreadySpaced);
+      expect(statSync(b).mtimeMs).toBe(past.getTime());
+      expect(run('--write', a).status).toBe(0);
+      expect(readdirSync(dir).sort()).toEqual(['a.txt', 'b.txt']);
+    });
+
+    it('preserve CRLF and trailing newlines', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, `${unspaced}\r\n老婆餅裡面沒有老婆，JavaScript裡面也沒有Java\r\n\r\n`);
+      expect(run('-w', a).status).toBe(0);
+      expect(readFileSync(a, 'utf8')).toBe(`${spaced}\r\n老婆餅裡面沒有老婆，JavaScript 裡面也沒有 Java\r\n\r\n`);
+
+      writeFileSync(a, unspaced);
+      expect(run('-w', a).status).toBe(0);
+      expect(readFileSync(a, 'utf8')).toBe(spaced);
+    });
+
+    it.skipIf(process.platform === 'win32')('preserve file permissions', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, unspaced);
+      chmodSync(a, 0o640);
+      expect(run('-w', a).status).toBe(0);
+      expect(statSync(a).mode & 0o777).toBe(0o640);
+      expect(readFileSync(a, 'utf8')).toBe(spaced);
+    });
+
+    it('keep a hard link pointing at the rewritten inode', () => {
+      const a = join(dir, 'a.txt');
+      const link = join(dir, 'link.txt');
+      writeFileSync(a, unspaced);
+      linkSync(a, link);
+      expect(run('-w', a).status).toBe(0);
+      expect(readFileSync(link, 'utf8')).toBe(spaced);
+      expect(statSync(a).ino).toBe(statSync(link).ino);
+    });
+
+    it.skipIf(process.platform === 'win32')('rewrite the target of a symlink and keep the symlink', () => {
+      const target = join(dir, 'target.txt');
+      const link = join(dir, 'link.txt');
+      writeFileSync(target, unspaced);
+      symlinkSync(target, link);
+      expect(run('-w', link).status).toBe(0);
+      expect(lstatSync(link).isSymbolicLink()).toBe(true);
+      expect(readFileSync(target, 'utf8')).toBe(spaced);
+    });
+
+    it('reject no path', () => {
+      const { status, stderr } = run('-w');
+      expect(status).toBe(1);
+      expect(stderr).toContain('pangu: error: argument --write: expected at least one file path');
+    });
+
+    it('reject stdin with -', () => {
+      const { status, stderr } = run('-w', '-');
+      expect(status).toBe(1);
+      expect(stderr).toContain("pangu: error: argument --write: '-' (stdin) is not supported");
+    });
+
+    it('reject a missing path and a directory naming each path', () => {
+      const missing = join(dir, 'missing.txt');
+      const { status, stderr } = run('-w', missing, dir);
+      expect(status).toBe(1);
+      expect(stderr).toMatch(/^pangu: error: ENOENT\b.*\n/);
+      expect(stderr).toContain(missing);
+      expect(stderr).toContain(`pangu: error: EISDIR: '${dir}' is a directory`);
+    });
+
+    it('write nothing when any path is invalid', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, unspaced);
+      const { status } = run('-w', a, join(dir, 'missing.txt'));
+      expect(status).toBe(1);
+      expect(readFileSync(a, 'utf8')).toBe(unspaced);
+    });
+
+    it.skipIf(process.platform === 'win32')('reject a character device without reading it', () => {
+      const { status, stderr } = run('-w', '/dev/null');
+      expect(status).toBe(1);
+      expect(stderr).toContain("pangu: error: '/dev/null' is not a regular file");
+    });
+
+    it.skipIf(process.platform === 'win32')('reject a FIFO without blocking', () => {
+      const fifo = join(dir, 'pipe');
+      execFileSync('mkfifo', [fifo]);
+      const { status, stderr } = run('-w', fifo);
+      expect(status).toBe(1);
+      expect(stderr).toContain(`pangu: error: '${fifo}' is not a regular file`);
+    });
+
+    it.skipIf(process.platform === 'win32' || isRoot)('accept an already-spaced read-only file', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, alreadySpaced);
+      chmodSync(a, 0o444);
+      expect(run('-w', a)).toEqual({ status: 0, stdout: '', stderr: '' });
+      expect(readFileSync(a, 'utf8')).toBe(alreadySpaced);
+    });
+
+    it('leave a file that is not valid UTF-8 byte-identical, report it and keep going', () => {
+      const big5 = join(dir, 'big5.txt');
+      const b = join(dir, 'b.txt');
+      const bytes = Buffer.from([0xa4, 0xa4, 0xa4, 0xe5, 0x61, 0x62, 0x63]);
+      writeFileSync(big5, bytes);
+      writeFileSync(b, unspaced);
+      const { status, stderr } = run('-w', big5, b);
+      expect(status).toBe(1);
+      expect(stderr).toContain(`pangu: error: '${big5}' is not valid UTF-8, left unchanged`);
+      expect(readFileSync(big5).equals(bytes)).toBe(true);
+      expect(readFileSync(b, 'utf8')).toBe(spaced);
+    });
+
+    it('keep a UTF-8 BOM byte for byte', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(unspaced)]));
+      expect(run('-w', a).status).toBe(0);
+      expect(readFileSync(a).equals(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(spaced)]))).toBe(true);
+    });
+
+    it.skipIf(process.platform === 'win32' || isRoot)('report an unwritable file and still rewrite the others', () => {
+      const locked = join(dir, 'locked.txt');
+      const b = join(dir, 'b.txt');
+      writeFileSync(locked, unspaced);
+      chmodSync(locked, 0o444);
+      writeFileSync(b, unspaced);
+      const { status, stderr } = run('-w', locked, b);
+      expect(status).toBe(1);
+      expect(stderr).toContain(locked);
+      expect(readFileSync(locked, 'utf8')).toBe(unspaced);
+      expect(readFileSync(b, 'utf8')).toBe(spaced);
+    });
+
+    it('reject combinations with -t, -f and -c', () => {
+      const a = join(dir, 'a.txt');
+      writeFileSync(a, unspaced);
+      expect(run('-w', '-t', a).stderr).toContain('pangu: error: argument --text: not allowed with argument --write');
+      expect(run('-w', '-f', a).stderr).toContain('pangu: error: argument --file: not allowed with argument --write');
+      expect(run('-w', '-c', a).stderr).toContain('pangu: error: argument --check: not allowed with argument --write');
+      expect(run('-w', '-c', a).status).toBe(1);
+      expect(readFileSync(a, 'utf8')).toBe(unspaced);
+    });
   });
 });
