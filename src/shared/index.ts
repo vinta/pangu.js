@@ -241,6 +241,35 @@ export const HTTP_URL = /(?<![A-Za-z0-9])https?:\/\/[^\s<>"`\u3000-\u303f\uff00-
 export const HTTP_URL_TRAILING_PUNCTUATION = /[.,;:!?'"]+$/;
 export const CJK_HTTP_URL = new RegExp(`([${CJK}])(?=\uE00A)`, 'g');
 
+// spaceHtml() reads a string the way the HTML tokenizer does. All sticky or resumed from lastIndex, so a long or unclosed construct is scanned once. See ADR 0040
+export const HTML_TAG_OPEN = /<(\/?)([A-Za-z][^\t\n\f\r />]*)/y;
+// A quote starts a value only right after =, so a stray quote elsewhere is just part of a name. A quoted value with no closing quote runs to the end of the string
+export const HTML_ATTRIBUTE = /[\t\n\f\r /]*([^\t\n\f\r />][^\t\n\f\r />=]*)(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)(?:"|$)|'([^']*)(?:'|$)|([^\t\n\f\r >]*)))?/y;
+export const HTML_TAG_CLOSE = /([\t\n\f\r /]*)>/y;
+export const HTML_COMMENT_END = /--!?>/g;
+export const HTML_MARKUP_OPEN = /<[A-Za-z/!?]/g;
+export const HTML_TEXT_ATTRIBUTES: ReadonlySet<string> = new Set(['alt', 'aria-description', 'aria-label', 'placeholder', 'title']);
+// Elements whose content is not markup. title is the one spacePage() spaces
+export const HTML_RAW_TEXT_ELEMENTS = /^(script|style|textarea|title|iframe|xmp|noembed|noframes|plaintext)$/;
+// The other elements that spacePage() never writes inside, see DomWalker.ignoredTags
+export const HTML_SKIPPED_ELEMENTS = /^(code|kbd|pre|samp|tt|rt|rp)$/;
+// Numeric references, names ending in a semicolon, and the names that browsers also read without one, a list that HTML has frozen
+export const HTML_CHARACTER_REFERENCE =
+  /&(?:#[xX]([0-9A-Fa-f]+);?|#([0-9]+);?|([A-Za-z][A-Za-z0-9]*);|(?:AMP|amp|LT|lt|GT|gt|QUOT|quot|COPY|copy|REG|reg|[AEIOUYaeiouy]?acute|[AEIOUaeiou](?:circ|grave)|[AEIOUaeiouy]?uml|[ANOano]tilde|[Aa]ring|AElig|aelig|szlig|[Cc]?cedil|[Oo]slash|ETH|eth|THORN|thorn|nbsp|iexcl|cent|pound|curren|yen|brvbar|sect|ordf|laquo|not|shy|macr|deg|plusmn|sup[123]|micro|para|middot|ordm|raquo|frac(?:12|14|34)|iquest|times|divide))/g;
+// The names that text spacing reads as their character. Any other reference is kept whole, and nothing is spaced against it
+export const HTML_NAMED_REFERENCES: ReadonlyMap<string, string> = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['nbsp', '\u00a0'],
+  ['middot', '\u00b7'],
+  ['hellip', '\u2026'],
+  ['ldquo', '\u201c'],
+  ['rdquo', '\u201d'],
+]);
+
 // Strip only literal spaces just inside each bracket pair. Keep author-supplied non-breaking spaces (ADR 0009)
 export const BRACKET_PATTERNS = [
   { pattern: /<([^<>]*)>/g, open: '<', close: '>' },
@@ -489,8 +518,236 @@ export class Pangu {
     return newText;
   }
 
+  // Spaces the text between the tags of an HTML string, each piece on its own as a page does with its text nodes, and the values of the text attributes. Markup stays as written
+  public spaceHtml(html: string) {
+    if (typeof html !== 'string') {
+      console.warn(`[pangu] spaceHtml(html) only accepts string but got ${typeof html}`);
+      return html;
+    }
+
+    let spacedHtml = '';
+    let textStart = 0;
+    let searchStart = 0;
+    let foreignDepth = 0; // Inside <svg> or <math>, where a trailing /> does close an element
+    let skipped: { name: string; depth: number } | undefined; // The open element whose content stays as written
+
+    const spaceTextBefore = (end: number) => {
+      const text = html.slice(textStart, end);
+      return skipped ? text : this.spaceHtmlTextRun(text);
+    };
+    // The rest of an unclosed construct stays as written
+    const leaveRest = (start: number) => spacedHtml + spaceTextBefore(start) + html.slice(start);
+
+    for (let start = html.indexOf('<'); start !== -1; start = html.indexOf('<', searchStart)) {
+      HTML_TAG_OPEN.lastIndex = start;
+      const tagOpen = HTML_TAG_OPEN.exec(html);
+
+      if (!tagOpen) {
+        const end = this.findHtmlCommentEnd(html, start);
+        if (end === undefined) {
+          searchStart = start + 1; // A < that opens nothing is text
+          continue;
+        }
+        if (end === -1) {
+          return leaveRest(start);
+        }
+        spacedHtml += spaceTextBefore(start) + html.slice(start, end);
+        textStart = searchStart = end;
+        continue;
+      }
+
+      const isEndTag = tagOpen[1] === '/';
+      const name = tagOpen[2]!.toLowerCase();
+      const textValues: { start: number; value: string }[] = [];
+      let isOptedOut = false;
+      let position = HTML_TAG_OPEN.lastIndex;
+
+      HTML_ATTRIBUTE.lastIndex = position;
+      for (let attribute = HTML_ATTRIBUTE.exec(html); attribute; attribute = HTML_ATTRIBUTE.exec(html)) {
+        position = HTML_ATTRIBUTE.lastIndex;
+        const attributeName = attribute[1]!.toLowerCase();
+        const quotedValue = attribute[2] ?? attribute[3];
+        const value = quotedValue ?? attribute[4] ?? '';
+        // The same opt-outs spacePage() honors
+        isOptedOut ||= (attributeName === 'contenteditable' && value.toLowerCase() !== 'false') || (attributeName === 'class' && value.split(/[\t\n\f\r ]+/).includes('no-pangu-spacing'));
+        // An unquoted value stays as written, since a space would end it
+        if (quotedValue !== undefined && HTML_TEXT_ATTRIBUTES.has(attributeName)) {
+          textValues.push({ start: position - 1 - quotedValue.length, value: quotedValue });
+        }
+      }
+
+      HTML_TAG_CLOSE.lastIndex = position;
+      const tagClose = HTML_TAG_CLOSE.exec(html);
+      if (!tagClose) {
+        return leaveRest(start);
+      }
+      const end = HTML_TAG_CLOSE.lastIndex;
+
+      spacedHtml += spaceTextBefore(start);
+      let copied = start;
+      if (!isEndTag && !skipped && !isOptedOut) {
+        for (const textValue of textValues) {
+          spacedHtml += html.slice(copied, textValue.start) + this.spaceHtmlCharacters(textValue.value);
+          copied = textValue.start + textValue.value.length;
+        }
+      }
+      spacedHtml += html.slice(copied, end);
+
+      const isForeignRoot = name === 'svg' || name === 'math';
+      const isSelfClosed = (foreignDepth > 0 || isForeignRoot) && tagClose[1]!.endsWith('/');
+      if (isForeignRoot && !isSelfClosed) {
+        foreignDepth = Math.max(0, foreignDepth + (isEndTag ? -1 : 1));
+      }
+
+      // The end tags of <rt> and <rp> are optional
+      if (skipped && /^r[pt]$/.test(skipped.name) && /^(r[bpt]|rtc|ruby)$/.test(name)) {
+        skipped = undefined;
+      }
+      if (skipped) {
+        if (name === skipped.name && !isSelfClosed) {
+          skipped.depth += isEndTag ? -1 : 1;
+          if (skipped.depth === 0) {
+            skipped = undefined;
+          }
+        }
+      } else if (!isEndTag && !isSelfClosed && !VOID_HTML_TAGS.has(name) && (isOptedOut || HTML_SKIPPED_ELEMENTS.test(name))) {
+        skipped = { name, depth: 1 };
+      }
+
+      textStart = searchStart = end;
+
+      if (!isEndTag && !isSelfClosed && HTML_RAW_TEXT_ELEMENTS.test(name)) {
+        const rawTextEnd = this.findHtmlRawTextEnd(html, end, name);
+        if (rawTextEnd === -1) {
+          return spacedHtml + html.slice(end);
+        }
+        // A title holds text only, so it is one piece whatever looks like a tag inside it
+        spacedHtml += name === 'title' ? spaceTextBefore(rawTextEnd) : html.slice(end, rawTextEnd);
+        textStart = searchStart = rawTextEnd;
+      }
+    }
+
+    return spacedHtml + spaceTextBefore(html.length);
+  }
+
   public hasProperSpacing(text: string) {
     return this.spaceText(text) === text;
+  }
+
+  // A comment, doctype, CDATA section or other <! <? </ construct that opens at start: the index past it, -1 when unclosed, or undefined when the < is text
+  private findHtmlCommentEnd(html: string, start: number) {
+    if (html.startsWith('<!--', start)) {
+      HTML_COMMENT_END.lastIndex = start + 2; // <!--> is a whole comment
+      return HTML_COMMENT_END.exec(html) ? HTML_COMMENT_END.lastIndex : -1;
+    }
+
+    const isCdata = html.startsWith('<![CDATA[', start);
+    const next = html[start + 1];
+    if (next !== '!' && next !== '?' && !(next === '/' && start + 2 < html.length)) {
+      return undefined;
+    }
+
+    const closer = isCdata ? ']]>' : '>';
+    const found = html.indexOf(closer, start + 2);
+    return found === -1 ? -1 : found + closer.length;
+  }
+
+  // The index of the end tag that closes a raw text element, or -1
+  private findHtmlRawTextEnd(html: string, from: number, name: string) {
+    if (name === 'plaintext') {
+      return -1;
+    }
+
+    const endTag = `</${name}(?=[\\t\\n\\f\\r />])`;
+    // In a script, a <script> inside <!-- --> makes the next </script> part of the code
+    const token = new RegExp(name === 'script' ? `<!(?=--)|-->|<script(?=[\\t\\n\\f\\r />])|${endTag}` : endTag, 'gi');
+    token.lastIndex = from;
+
+    let isInComment = false;
+    let isInNestedScript = false;
+    for (let match = token.exec(html); match; match = token.exec(html)) {
+      if (match[0] === '<!') {
+        isInComment = true;
+      } else if (match[0] === '-->') {
+        isInComment = isInNestedScript = false;
+      } else if (match[0][1] !== '/') {
+        isInNestedScript = isInComment;
+      } else if (isInNestedScript) {
+        isInNestedScript = false;
+      } else {
+        return match.index;
+      }
+    }
+    return -1;
+  }
+
+  // Text between tags must stay text: spacing may strip a space inside < >, which would turn a typed "< b >" into a tag
+  private spaceHtmlTextRun(text: string) {
+    const spacedText = this.spaceHtmlCharacters(text);
+    return (spacedText.match(HTML_MARKUP_OPEN)?.length ?? 0) > (text.match(HTML_MARKUP_OPEN)?.length ?? 0) ? text : spacedText;
+  }
+
+  // Text spacing on the characters that the references stand for, with every reference written back as it was
+  private spaceHtmlCharacters(text: string) {
+    if (!text.includes('&')) {
+      return this.spaceText(text);
+    }
+
+    const characters: { read: string; written: string }[] = [];
+    let copied = 0;
+    const copyTo = (end: number) => {
+      for (const character of text.slice(copied, end)) {
+        characters.push({ read: character, written: character });
+      }
+    };
+    for (const match of text.matchAll(HTML_CHARACTER_REFERENCE)) {
+      const [written, hex, decimal, name] = match;
+      copyTo(match.index);
+      copied = match.index + written.length;
+      const codePoint = hex ? parseInt(hex, 16) : decimal ? parseInt(decimal, 10) : 0;
+      // Control, surrogate and Private Use Area code points (the engine's placeholders) are not read
+      const isReadable = (codePoint >= 0x20 && codePoint < 0x80) || (codePoint >= 0xa0 && codePoint < 0xd800) || (codePoint >= 0xf900 && codePoint <= 0x10ffff);
+      // U+FFFC stands for a reference that is not read: it is in no character class of any rule
+      const read = isReadable ? String.fromCodePoint(codePoint) : (HTML_NAMED_REFERENCES.get(name ?? written.slice(1)) ?? '\ufffc');
+      characters.push({ read, written });
+    }
+    copyTo(text.length);
+
+    const readText = characters.map((character) => character.read).join('');
+    const spacedCharacters = Array.from(this.spaceText(readText));
+
+    // Spacing only adds or removes spaces and normalizes middle dots, so the other characters pair up one to one
+    let spacedText = '';
+    let i = 0;
+    let j = 0;
+    for (;;) {
+      let writtenSpaces = '';
+      let spaces = 0;
+      while (characters[i]?.read === ' ') {
+        writtenSpaces += characters[i++]!.written;
+        spaces++;
+      }
+      let newSpaces = 0;
+      while (spacedCharacters[j] === ' ') {
+        newSpaces++;
+        j++;
+      }
+      // A space written as a reference stays as written
+      spacedText += writtenSpaces.length === spaces ? ' '.repeat(newSpaces) : writtenSpaces;
+
+      const character = characters[i++];
+      const spacedCharacter = spacedCharacters[j++];
+      if (!character) {
+        return spacedCharacter === undefined ? spacedText : text;
+      }
+      if (character.read === spacedCharacter) {
+        spacedText += character.written;
+      } else if (spacedCharacter === '\u30fb') {
+        spacedText += character.written === character.read ? spacedCharacter : character.written;
+      } else {
+        return text;
+      }
+    }
   }
 
   private trimHttpUrl(url: string) {

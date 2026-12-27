@@ -122,7 +122,12 @@ const text = pangu.spaceText('與PM戰鬥的人，應當小心自己不要成為
 // text = '與 PM 戰鬥的人，應當小心自己不要成為 PM'
 
 const content = await pangu.spaceFile('/path/to/text.txt');
+
+const html = pangu.spaceHtml('<a title="JavaScript引擎">JavaScript引擎</a>');
+// html = '<a title="JavaScript 引擎">JavaScript 引擎</a>'
 ```
+
+`spaceText()` is for plain text. Use `spaceHtml()` for an HTML string: it spaces the text between tags and the `alt`, `aria-description`, `aria-label`, `placeholder` and `title` attributes, and keeps the markup, scripts, styles and code as written. Each piece of text is spaced on its own, so nothing is added across a tag (`文字<br/>換行` stays as written). It is available from `pangu`, `pangu/browser` and `pangu/shared`.
 
 You **SHOULD NOT** use `pangu.js` to space Markdown documents, this library is specially designed for HTML webpages and plain texts without any markup language. See [issue #127](https://github.com/vinta/pangu.js/issues/127).
 
