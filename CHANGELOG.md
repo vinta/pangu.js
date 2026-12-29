@@ -553,7 +553,7 @@
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 新年新氣象，翻新 Option Page 的 UI 和 Icon
-- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API） ([#20](https://github.com/vinta/pangu.js/pull/20) by [@ChanCheng](https://github.com/ChanCheng))
+- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API）([#20](https://github.com/vinta/pangu.js/pull/20) by [@ChanCheng](https://github.com/ChanCheng))
 - 修正在 Gmail 中加空格的問題
 - 改善效率問題
 
@@ -574,13 +574,13 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 感謝 [@jiefoxi](https://github.com/jiefoxi)，現在英文超連結和中文之間也會加上空格了
+- 現在英文超連結和中文之間也會加上空格了 ([#3](https://github.com/vinta/pangu.js/pull/3) by [@jiefoxi](https://github.com/jiefoxi))
 
 ## v1.5 / 2012-04-04
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 新增 Firefox 版本
+- 新增 Firefox 版本 ([#2](https://github.com/vinta/pangu.js/issues/2) by [@jiefoxi](https://github.com/jiefoxi))
 - 目前支援「中文（繁體、簡體）」、「日文（漢字、平假名、片假名）」加空格
 - 修正網址黑白名單沒有作用的問題
 
