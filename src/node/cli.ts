@@ -154,12 +154,23 @@ async function main() {
     return;
   }
 
-  if (args.length === 0) {
+  const [firstArg] = args;
+  if (firstArg === undefined) {
     spaceTextPrinted(wantsStdin(undefined) ? await readStdin() : undefined);
     return;
   }
 
-  switch (args[0]) {
+  // Every mode but -w takes one value. Ignoring the rest would make "a.txt -w" space the text "a.txt" and exit 0 without touching the file
+  const takesOneValue = !['-h', '--help', '-v', '--version', '-w', '--write'].includes(firstArg);
+  const extraArgs = args.slice(firstArg in modeFlags ? 2 : 1);
+  if (takesOneValue && extraArgs.length > 0) {
+    console.error(`pangu: error: unrecognized arguments: ${extraArgs.join(' ')}`);
+    console.log(usage);
+    process.exitCode = 1;
+    return;
+  }
+
+  switch (firstArg) {
     case '-h':
     case '--help':
       console.log(usage);
@@ -176,11 +187,7 @@ async function main() {
     case '--file':
       // An explicit - is the conventional spelling for "the file is stdin" (cf. tar -f -). A missing path is a usage error instead of a stdin fallback, so that -f with an empty path variable
       // reports the missing path instead of silently spacing whatever happens to be piped in
-      if (args.length > 2) {
-        console.error(`pangu: error: unrecognized arguments: ${args.slice(2).join(' ')}`);
-        console.log(usage);
-        process.exitCode = 1;
-      } else if (args[1] === '-') {
+      if (args[1] === '-') {
         spaceTextPrinted(await readStdin());
       } else {
         spaceFilePrinted(args[1]);
@@ -198,7 +205,7 @@ async function main() {
       spaceTextPrinted(await readStdin());
       break;
     default:
-      spaceTextPrinted(args[0]);
+      spaceTextPrinted(firstArg);
   }
 }
 

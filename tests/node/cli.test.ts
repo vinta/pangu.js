@@ -150,17 +150,29 @@ describe('CLI', () => {
     }
   });
 
-  it('reject more than one file path', () => {
+  it('reject more than one value with every mode but -w', () => {
+    const run = (...cliArgs: string[]) => {
+      const { status, stderr } = spawnSync('node', [cliPath, ...cliArgs], { encoding: 'utf8' });
+      return { status, stderr };
+    };
     writeFileSync(tempFile, '與PM戰鬥的人');
-    try {
-      execFileSync('node', [cliPath, '-f', tempFile, 'b.txt', 'c.txt'], { encoding: 'utf8', stdio: 'pipe' });
-      expect.unreachable('CLI should reject extra file paths');
-    } catch (error) {
-      const { status, stdout, stderr } = error as { status: number; stdout: string; stderr: string };
-      expect(status).toBe(1);
-      expect(stdout).not.toContain('與 PM 戰鬥的人');
-      expect(stderr).toBe('pangu: error: unrecognized arguments: b.txt c.txt\n');
-    }
+    expect(run('-f', tempFile, 'b.txt', 'c.txt')).toEqual({ status: 1, stderr: 'pangu: error: unrecognized arguments: b.txt c.txt\n' });
+    expect(run('-t', '與PM戰鬥的人', '測試CLI參數')).toEqual({ status: 1, stderr: 'pangu: error: unrecognized arguments: 測試CLI參數\n' });
+    expect(run('-c', '與 PM 戰鬥的人', '測試CLI參數')).toEqual({ status: 1, stderr: 'pangu: error: unrecognized arguments: 測試CLI參數\n' });
+    expect(run('與PM戰鬥的人', '測試CLI參數')).toEqual({ status: 1, stderr: 'pangu: error: unrecognized arguments: 測試CLI參數\n' });
+  });
+
+  it('reject a mode flag placed after the value', () => {
+    writeFileSync(tempFile, '與PM戰鬥的人');
+    const { status, stdout, stderr } = spawnSync('node', [cliPath, tempFile, '-w'], { encoding: 'utf8' });
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/^usage: pangu/);
+    expect(stderr).toBe('pangu: error: unrecognized arguments: -w\n');
+  });
+
+  it('preserve a leading BOM of stdin', () => {
+    const output = execFileSync('node', [cliPath], { encoding: 'utf8', input: '\uFEFF與PM戰鬥的人\n' });
+    expect(output).toBe('\uFEFF與 PM 戰鬥的人\n');
   });
 
   it('report a file that is not UTF-8 in one line naming the path', () => {

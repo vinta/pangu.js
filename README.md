@@ -151,7 +151,7 @@ $ echo "他們在release的前一天爆炸" | pangu
 ```
 
 > [!WARNING]
-> Spacing Markdown files can break their formatting, see [#260](https://github.com/vinta/pangu.js/issues/260) and [#127](https://github.com/vinta/pangu.js/issues/127). Use `-w` on plain text files only.
+> Spacing Markdown files can break their formatting, see [#260](https://github.com/vinta/pangu.js/issues/260) and [#127](https://github.com/vinta/pangu.js/issues/127). Use `-w` on plain text files only. It overwrites the files and keeps no backup.
 
 ## License
 
