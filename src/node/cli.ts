@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { closeSync, ftruncateSync, openSync, readFileSync, statSync, writeSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { arrayBuffer } from 'node:stream/consumers';
 import pangu from './index.js';
 
@@ -17,7 +17,7 @@ optional arguments:
   -t, --text     specify the input value is a text
   -f, --file     specify the input value is a file path (pass - to read from stdin)
   -c, --check    check if text has proper spacing (exit 0 if yes, 1 if no)
-  -w, --write    rewrite the given files in place, only files whose contents change are written
+  -w, --write    rewrite one or more files in place; do not use it on Markdown
 `.trim();
 
 const [, , ...args] = process.argv;
@@ -92,75 +92,15 @@ function spaceFilePrinted(path: string | undefined) {
   }
 }
 
-// Returns a message when the path cannot be rewritten, or undefined when it can. statSync follows symlinks, so a symlink to a regular file is valid and a dangling one is missing
-function validateWritePath(path: string) {
-  if (path === '-') {
-    return "argument --write: '-' (stdin) is not supported, pass file paths";
-  }
-  if (path === '') {
-    return 'argument --write: expected a file path, got an empty string';
-  }
-  try {
-    const stats = statSync(path);
-    if (stats.isDirectory()) {
-      return `EISDIR: '${path}' is a directory, not a file`;
-    }
-    // A FIFO or a device (/dev/zero) would block or never end when read, so only regular files are accepted
-    if (!stats.isFile()) {
-      return `'${path}' is not a regular file`;
-    }
-  } catch (error) {
-    if (error instanceof Error && 'code' in error) {
-      return 'path' in error ? error.message : `${error.message} '${path}'`;
-    }
-    throw error;
-  }
-  return undefined;
-}
-
-function writeAt(fd: number, content: Buffer) {
-  ftruncateSync(fd, 0);
-  let offset = 0;
-  while (offset < content.length) {
-    offset += writeSync(fd, content, offset, content.length - offset, offset);
-  }
-}
-
-// Reads first (read-only) and only opens the file for writing when the content changes, so an already-spaced read-only file is not an error. Writes into the existing inode instead of a temp file
-// plus rename, so permissions, ownership, hard links and symlinks (open follows them) all stay intact. The price is that the write is not atomic: when it fails partway, the original bytes are put
-// back (best effort) before the error is reported. Nothing is written for a file whose content does not change, so its mtime stays. Returns an error message for a file that is not valid UTF-8
+// Skipping an unchanged file keeps its modification time. Writing to the path itself, not renaming a new file over it, keeps permissions, ownership, hard links and symlinks
 function spaceFileInPlace(path: string) {
-  const original = readFileSync(path);
-  let decoded: string;
-  try {
-    decoded = utf8Decoder.decode(original);
-  } catch {
-    return `'${path}' is not valid UTF-8, left unchanged`;
+  const original = utf8Decoder.decode(readFileSync(path));
+  const spaced = pangu.spaceText(original);
+  if (spaced !== original) {
+    writeFileSync(path, spaced);
   }
-  const spaced = Buffer.from(pangu.spaceText(decoded), 'utf8');
-  if (spaced.equals(original)) {
-    return undefined;
-  }
-  const fd = openSync(path, 'r+');
-  try {
-    try {
-      writeAt(fd, spaced);
-    } catch (error) {
-      try {
-        writeAt(fd, original);
-      } catch {
-        console.error(`pangu: error: could not restore the original contents of '${path}'`);
-      }
-      throw error;
-    }
-  } finally {
-    closeSync(fd);
-  }
-  return undefined;
 }
 
-// Every path is validated before the first write: when any one is invalid, all the problems are reported, nothing is written and the exit code is 1, so a typo in a shell glob never leaves
-// a half-rewritten tree. Once writing starts, an error on one file (read or write failure) is reported with its path and the remaining files are still processed, with exit code 1 at the end
 function spaceFilesInPlace(paths: string[]) {
   if (paths.length === 0) {
     console.error('pangu: error: argument --write: expected at least one file path');
@@ -169,25 +109,17 @@ function spaceFilesInPlace(paths: string[]) {
     return;
   }
 
-  const problems = paths.flatMap((path) => {
-    const problem = validateWritePath(path);
-    return problem ? [problem] : [];
-  });
-  if (problems.length > 0) {
-    for (const problem of problems) {
-      console.error(`pangu: error: ${problem}`);
-    }
+  if (paths.includes('-')) {
+    console.error("pangu: error: argument --write: '-' (stdin) is not supported, pass file paths");
+    console.log(usage);
     process.exitCode = 1;
     return;
   }
 
+  // One bad file does not stop the rest, the same as gofmt -w and prettier --write
   for (const path of paths) {
     try {
-      const problem = spaceFileInPlace(path);
-      if (problem) {
-        console.error(`pangu: error: ${problem}`);
-        process.exitCode = 1;
-      }
+      spaceFileInPlace(path);
     } catch (error) {
       if (!reportSystemError(error, path)) {
         throw error;

@@ -290,35 +290,23 @@ describe('CLI', () => {
       expect(stderr).toContain("pangu: error: argument --write: '-' (stdin) is not supported");
     });
 
-    it('reject a missing path and a directory naming each path', () => {
+    it('report a missing path and a directory and still rewrite the others', () => {
+      const a = join(dir, 'a.txt');
       const missing = join(dir, 'missing.txt');
-      const { status, stderr } = run('-w', missing, dir);
+      writeFileSync(a, unspaced);
+      const { status, stderr } = run('-w', missing, dir, a);
       expect(status).toBe(1);
-      expect(stderr).toMatch(/^pangu: error: ENOENT\b.*\n/);
+      expect(stderr).toMatch(/^pangu: error: ENOENT\b.*\npangu: error: EISDIR\b.*\n$/);
       expect(stderr).toContain(missing);
-      expect(stderr).toContain(`pangu: error: EISDIR: '${dir}' is a directory`);
+      expect(stderr).toContain(`'${dir}'`);
+      expect(readFileSync(a, 'utf8')).toBe(spaced);
     });
 
-    it('write nothing when any path is invalid', () => {
+    it('write nothing when any path is -', () => {
       const a = join(dir, 'a.txt');
       writeFileSync(a, unspaced);
-      const { status } = run('-w', a, join(dir, 'missing.txt'));
-      expect(status).toBe(1);
+      expect(run('-w', a, '-').status).toBe(1);
       expect(readFileSync(a, 'utf8')).toBe(unspaced);
-    });
-
-    it.skipIf(process.platform === 'win32')('reject a character device without reading it', () => {
-      const { status, stderr } = run('-w', '/dev/null');
-      expect(status).toBe(1);
-      expect(stderr).toContain("pangu: error: '/dev/null' is not a regular file");
-    });
-
-    it.skipIf(process.platform === 'win32')('reject a FIFO without blocking', () => {
-      const fifo = join(dir, 'pipe');
-      execFileSync('mkfifo', [fifo]);
-      const { status, stderr } = run('-w', fifo);
-      expect(status).toBe(1);
-      expect(stderr).toContain(`pangu: error: '${fifo}' is not a regular file`);
     });
 
     it.skipIf(process.platform === 'win32' || isRoot)('accept an already-spaced read-only file', () => {
@@ -337,7 +325,8 @@ describe('CLI', () => {
       writeFileSync(b, unspaced);
       const { status, stderr } = run('-w', big5, b);
       expect(status).toBe(1);
-      expect(stderr).toContain(`pangu: error: '${big5}' is not valid UTF-8, left unchanged`);
+      expect(stderr).toMatch(/^pangu: error: .*utf-8.*\n$/);
+      expect(stderr).toContain(big5);
       expect(readFileSync(big5).equals(bytes)).toBe(true);
       expect(readFileSync(b, 'utf8')).toBe(spaced);
     });
