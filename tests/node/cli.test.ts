@@ -147,6 +147,19 @@ describe('CLI', () => {
     }
   });
 
+  it('reject more than one file path', () => {
+    writeFileSync(tempFile, '與PM戰鬥的人');
+    try {
+      execFileSync('node', [cliPath, '-f', tempFile, 'b.txt', 'c.txt'], { encoding: 'utf8', stdio: 'pipe' });
+      expect.unreachable('CLI should reject extra file paths');
+    } catch (error) {
+      const { status, stdout, stderr } = error as { status: number; stdout: string; stderr: string };
+      expect(status).toBe(1);
+      expect(stdout).not.toContain('與 PM 戰鬥的人');
+      expect(stderr).toBe('pangu: error: unrecognized arguments: b.txt c.txt\n');
+    }
+  });
+
   it('reject mutually exclusive mode flags', () => {
     try {
       execFileSync('node', [cliPath, '-t', '-f', tempFile], { encoding: 'utf8', stdio: 'pipe' });
