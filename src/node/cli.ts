@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { closeSync, ftruncateSync, openSync, readFileSync, statSync, writeSync } from 'node:fs';
-import { text } from 'node:stream/consumers';
+import { arrayBuffer } from 'node:stream/consumers';
 import pangu from './index.js';
 
 const usage = `
@@ -35,6 +35,9 @@ const modeFlags: Record<string, Mode> = {
   '--write': '--write',
 };
 
+// fatal makes decoding throw on invalid UTF-8 instead of substituting U+FFFD, which would destroy a Big5 or GBK file when written back. ignoreBOM keeps a leading BOM in the string, so it survives
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
 // An explicit - always means stdin. A missing argument only falls back to stdin when something is actually piped in, so running pangu with no arguments in a terminal still prints
 // the usage instead of waiting for input that never comes
 function wantsStdin(arg: string | undefined) {
@@ -42,9 +45,9 @@ function wantsStdin(arg: string | undefined) {
 }
 
 // Reading has to be async: readFileSync(0) throws EAGAIN once a pipe carries more than a buffer or two. console.log() puts a trailing newline back, so dropping one here passes piped
-// input through byte for byte
+// input through byte for byte. Input that is not UTF-8 throws, the same as spaceFileSync()
 async function readStdin() {
-  return (await text(process.stdin)).replace(/\n$/, '');
+  return utf8Decoder.decode(await arrayBuffer(process.stdin)).replace(/\n$/, '');
 }
 
 function spaceTextPrinted(text: string | undefined) {
@@ -73,8 +76,8 @@ function spaceFilePrinted(path: string | undefined) {
     try {
       spacedText = pangu.spaceFileSync(path);
     } catch (error) {
-      // A system error (ENOENT, EACCES, EISDIR) is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message names the path only when the failed syscall
-      // took one: a directory opens fine and fails at read, which takes a file descriptor
+      // A system error (ENOENT, EACCES, EISDIR) or a file that is not UTF-8 is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message names the path only when
+      // the failed syscall took one: a directory opens fine and fails at read, which takes a file descriptor, and decoding takes only the bytes
       if (reportSystemError(error, path)) {
         return;
       }
@@ -122,9 +125,6 @@ function writeAt(fd: number, content: Buffer) {
     offset += writeSync(fd, content, offset, content.length - offset, offset);
   }
 }
-
-// fatal makes decoding throw on invalid UTF-8 instead of substituting U+FFFD, which would destroy a Big5 or GBK file when written back. ignoreBOM keeps a leading BOM in the string, so it survives
-const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 // Reads first (read-only) and only opens the file for writing when the content changes, so an already-spaced read-only file is not an error. Writes into the existing inode instead of a temp file
 // plus rename, so permissions, ownership, hard links and symlinks (open follows them) all stay intact. The price is that the write is not atomic: when it fails partway, the original bytes are put
@@ -270,4 +270,13 @@ async function main() {
   }
 }
 
-await main();
+try {
+  await main();
+} catch (error) {
+  if (error instanceof Error && 'code' in error && error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') {
+    console.error(`pangu: error: ${error.message} (stdin)`);
+    process.exitCode = 1;
+  } else {
+    throw error;
+  }
+}

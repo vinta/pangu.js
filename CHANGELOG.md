@@ -14,6 +14,8 @@
 - CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373))
   - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
 - CLI 的 `-f` 只接受一個檔案路徑，多給的路徑會出現錯誤訊息，本來會直接忽略
+- CLI 讀到不是 UTF-8 的檔案或 stdin 時會出現錯誤訊息並回傳 1，本來會把無法解碼的 bytes 換成 `U+FFFD`
+  - `spaceFile()` 和 `spaceFileSync()` 也一樣，會丟出 `TypeError`
 
 ## v11.0.0 / 2026-12-05
 

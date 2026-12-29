@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// CJK CJK A A A in Big5, which is not valid UTF-8
+const BIG5_BYTES = Buffer.from('a4a4a4e5616263', 'hex');
+
 describe('CLI', () => {
   const cliPath = resolve(__dirname, '../../dist/node/cli.js');
   const fixtureDir = resolve(__dirname, '../../fixtures');
@@ -157,6 +160,32 @@ describe('CLI', () => {
       expect(status).toBe(1);
       expect(stdout).not.toContain('與 PM 戰鬥的人');
       expect(stderr).toBe('pangu: error: unrecognized arguments: b.txt c.txt\n');
+    }
+  });
+
+  it('report a file that is not UTF-8 in one line naming the path', () => {
+    writeFileSync(tempFile, BIG5_BYTES);
+    try {
+      execFileSync('node', [cliPath, '-f', tempFile], { encoding: 'utf8', stdio: 'pipe' });
+      expect.unreachable('CLI should exit 1 for a file that is not UTF-8');
+    } catch (error) {
+      const { status, stdout, stderr } = error as { status: number; stdout: string; stderr: string };
+      expect(status).toBe(1);
+      expect(stdout).toBe('');
+      expect(stderr).toMatch(/^pangu: error: .*utf-8.*\n$/);
+      expect(stderr).toContain(tempFile);
+    }
+  });
+
+  it('report stdin that is not UTF-8 in one line', () => {
+    try {
+      execFileSync('node', [cliPath, '-f', '-'], { encoding: 'utf8', input: BIG5_BYTES, stdio: 'pipe' });
+      expect.unreachable('CLI should exit 1 for stdin that is not UTF-8');
+    } catch (error) {
+      const { status, stdout, stderr } = error as { status: number; stdout: string; stderr: string };
+      expect(status).toBe(1);
+      expect(stdout).toBe('');
+      expect(stderr).toMatch(/^pangu: error: .*utf-8.*\n$/);
     }
   });
 
