@@ -4,14 +4,15 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
-- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
+- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361) by [@fernandomenuk](https://github.com/fernandomenuk))
   - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
-- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355))
+- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355)、[#359](https://github.com/vinta/pangu.js/pull/359) by [@Yurii201811](https://github.com/Yurii201811))
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
-- CLI 的 `-f -` 會保留開頭的 BOM，也不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379))
+- `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
+- CLI 的 `-f -` 會保留開頭的 BOM，也不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379) by [@cangercat](https://github.com/cangercat))
 
 ## v11.0.0 / 2026-12-05
 
