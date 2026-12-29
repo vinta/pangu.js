@@ -58,6 +58,15 @@ describe('CLI', () => {
     expect(output).toBe('老婆餅裡面沒有老婆，JavaScript 裡面也沒有 Java\n');
   });
 
+  it.each([
+    { name: 'an empty file', input: '', expected: '' },
+    { name: 'a missing final newline', input: '中文abc', expected: '中文 abc' },
+    { name: 'a UTF-8 BOM and trailing newlines', input: '\uFEFF中文abc\n\n', expected: '\uFEFF中文 abc\n\n' },
+    { name: 'CRLF line endings', input: '中文abc\r\n第二行ABC\r\n', expected: '中文 abc\r\n第二行 ABC\r\n' },
+  ])('preserve $name when reading a file from stdin', ({ input, expected }) => {
+    expect(execFileSync('node', [cliPath, '-f', '-'], { encoding: 'utf8', input })).toBe(expected);
+  });
+
   it('handle text by default', () => {
     const output = execFileSync('node', [cliPath, '與PM戰鬥的人'], { encoding: 'utf8' });
     expect(output.trim()).toBe('與 PM 戰鬥的人');

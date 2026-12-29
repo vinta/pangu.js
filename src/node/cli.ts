@@ -192,7 +192,8 @@ async function main() {
       // An explicit - is the conventional spelling for "the file is stdin" (cf. tar -f -). A missing path is a usage error instead of a stdin fallback, so that -f with an empty path variable
       // reports the missing path instead of silently spacing whatever happens to be piped in
       if (args[1] === '-') {
-        spaceTextPrinted(await readStdin());
+        // Match -f PATH: readStdin() drops a final newline for console.log() to put back, which would add one to a file that has none
+        process.stdout.write(pangu.spaceText(utf8Decoder.decode(await arrayBuffer(process.stdin))));
       } else {
         spaceFilePrinted(args[1]);
       }
