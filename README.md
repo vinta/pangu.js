@@ -138,7 +138,7 @@ $ pangu -t "你在每個commit裡修改的程式碼越多，你在code review時
 $ pangu -f path/to/file.txt
 新來的 Designer 趁特價的時候幫自己買了一本 GoF Design Patterns
 
-# rewrite files in place
+# rewrite files in place without a backup, DO NOT use it on Markdown files
 $ pangu -w *.txt
 $ find path/to/notes -name '*.txt' -exec pangu -w {} +
 
@@ -149,9 +149,6 @@ Corrected: 盤古新聞網：工程師會議中默不作聲，PM 恐成最大贏
 $ echo "他們在release的前一天爆炸" | pangu
 他們在 release 的前一天爆炸
 ```
-
-> [!WARNING]
-> Spacing Markdown files can break their formatting, see [#260](https://github.com/vinta/pangu.js/issues/260) and [#127](https://github.com/vinta/pangu.js/issues/127). Use `-w` on plain text files only. It overwrites the files and keeps no backup.
 
 ## License
 
