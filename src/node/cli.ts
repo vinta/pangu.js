@@ -4,12 +4,16 @@ import { arrayBuffer } from 'node:stream/consumers';
 import pangu from './index.js';
 
 const usage = `
-usage: pangu [-h] [-v] [-t | -f | -c | -w] [text_or_path ...]
+usage: pangu [-t | -c] [text]
+       pangu -f path
+       pangu -w path [path ...]
+       pangu -h | -v
 
 pangu.js v${pangu.version} -- Paranoid text spacing for good readability, to automatically insert whitespace between CJK and half-width characters (alphabetical letters, numerical digits and symbols).
 
 positional arguments:
-  text_or_path   the text or file path to apply spacing; omit it to read stdin when input is piped (with -w, one or more file paths)
+  text           the text to apply spacing; omit it to read stdin when input is piped
+  path           the file path to apply spacing
 
 optional arguments:
   -h, --help     show this help message and exit
