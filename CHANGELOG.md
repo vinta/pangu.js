@@ -11,6 +11,7 @@
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
+- CLI 的 `-f -` 會保留開頭的 BOM，也不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379))
 
 ## v11.0.0 / 2026-12-05
 

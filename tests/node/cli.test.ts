@@ -58,6 +58,7 @@ describe('CLI', () => {
     { name: 'an empty file', input: '', expected: '' },
     { name: 'a missing final newline', input: '中文abc', expected: '中文 abc' },
     { name: 'a UTF-8 BOM and trailing newlines', input: '\uFEFF中文abc\n\n', expected: '\uFEFF中文 abc\n\n' },
+    { name: 'CRLF line endings', input: '中文abc\r\n第二行ABC\r\n', expected: '中文 abc\r\n第二行 ABC\r\n' },
   ])('preserve $name when reading a file from stdin', ({ input, expected }) => {
     expect(execFileSync('node', [cliPath, '-f', '-'], { encoding: 'utf8', input })).toBe(expected);
   });
