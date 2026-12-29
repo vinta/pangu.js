@@ -36,7 +36,7 @@
   - `spacePage()` 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
     - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
     - `<tt>` 也一樣，`CJK<tt>A</tt>CJK` 會變成 `CJK <tt>A</tt> CJK`
-  - `spaceText()` 也會對單引號的 HTML 屬性值加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`；`spacePage()` 本來就不會動到屬性 ([#347](https://github.com/vinta/pangu.js/pull/347))
+  - `spaceText()` 也會對單引號的 HTML 屬性值加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`；`spacePage()` 本來就不會動到屬性 ([#347](https://github.com/vinta/pangu.js/pull/347) by [@Omair-Asdaq](https://github.com/Omair-Asdaq))
 - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
 - `pangu/browser` 的 `DomWalker.collectTextNodes()` 和 `DomWalker.findAdjacentTextNode()` 改名為 `collectContentNodes()` 和 `findAdjacentContentNode()`，回傳值除了 text node 也包含 `<code>` 這類元素
 
@@ -331,7 +331,7 @@
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
 - 修正 `,` 的問題
-- 新增 `pangu` 指令
+- 新增 `pangu` 指令 ([#120](https://github.com/vinta/pangu.js/pull/120) by [@gasolin](https://github.com/gasolin))
 
 ## v4.0.5 / 2019-01-30
 
@@ -402,8 +402,8 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
-- `NodePangu` 新增 `spacingFile()`，支援 callback 與 promise
-- `NodePangu` 新增 `spacingFileSync()`
+- `NodePangu` 新增 `spacingFile()`，支援 callback 與 promise ([#87](https://github.com/vinta/pangu.js/pull/87) by [@jiminycricket](https://github.com/jiminycricket))
+- `NodePangu` 新增 `spacingFileSync()` ([#87](https://github.com/vinta/pangu.js/pull/87) by [@jiminycricket](https://github.com/jiminycricket))
 
 ## v3.0.0 / 2016-01-10
 
@@ -454,7 +454,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 改進效能
+- 改進效能 ([#61](https://github.com/vinta/pangu.js/pull/61) by [@DemoJameson](https://github.com/DemoJameson))
 - 修正 Popup Page 的 CSS 問題
 
 ## v2.3.4 / 2014-03-01
@@ -533,7 +533,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 支援 `file:///` 開頭的網頁
+- 支援 `file:///` 開頭的網頁 ([#31](https://github.com/vinta/pangu.js/pull/31) by [@xslidian](https://github.com/xslidian))
 
 ## v2.0.2 / 2014-01-26
 
@@ -546,14 +546,14 @@
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 拿掉 `console.log()`
-- 修正 Option Page footer 裡的超連結
+- 修正 Option Page footer 裡的超連結 ([#28](https://github.com/vinta/pangu.js/pull/28) by [@xslidian](https://github.com/xslidian))
 
 ## v2.0.0 / 2014-01-24
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 新年新氣象，翻新 Option Page 的 UI 和 Icon
-- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API）
+- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API） ([#20](https://github.com/vinta/pangu.js/pull/20) by [@ChanCheng](https://github.com/ChanCheng))
 - 修正在 Gmail 中加空格的問題
 - 改善效率問題
 
@@ -561,7 +561,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 修正在 Google Docs 中游標錯位的問題
+- 修正在 Google Docs 中游標錯位的問題 ([#17](https://github.com/vinta/pangu.js/pull/17) by [@ChanCheng](https://github.com/ChanCheng))
 - 網址黑、白名單支援 `//` 前綴
 
 ## v1.7 / 2012-04-08
