@@ -12,7 +12,14 @@
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
 - `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
-- CLI 的 `-f -` 會保留開頭的 BOM，也不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379) by [@cangercat](https://github.com/cangercat))
+- CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
+  - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
+  - 某個檔案讀寫失敗時會出現錯誤訊息並回傳 1，其他檔案還是會繼續處理
+- CLI 除了 `-w` 以外都只接受一個文字或檔案路徑，多給的參數會出現錯誤訊息並回傳 1，本來會直接忽略
+- CLI 讀到不是 UTF-8 的檔案或 stdin 時會出現錯誤訊息並回傳 1，本來會把無法解碼的 bytes 換成 `U+FFFD`
+  - `spaceFile()` 和 `spaceFileSync()` 也一樣，會丟出 `TypeError`
+- CLI 從 stdin 讀取文字時會保留開頭的 BOM，本來會被移除
+- CLI 的 `-f -` 不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379) by [@cangercat](https://github.com/cangercat))
 
 ## v11.0.0 / 2026-12-05
 

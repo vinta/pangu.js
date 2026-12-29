@@ -37,6 +37,28 @@ describe('NodePangu', () => {
       expect(data).toBe(expected);
     });
 
+    it('reject a file that is not UTF-8', async () => {
+      const tempFile = join(fixtureDir, 'temp_big5.txt');
+      // CJK CJK A A A in Big5
+      writeFileSync(tempFile, Buffer.from('a4a4a4e5616263', 'hex'));
+      try {
+        expect(() => pangu.spaceFileSync(tempFile)).toThrow(TypeError);
+        await expect(pangu.spaceFile(tempFile)).rejects.toThrow(TypeError);
+      } finally {
+        unlinkSync(tempFile);
+      }
+    });
+
+    it('preserve a leading BOM', () => {
+      const tempFile = join(fixtureDir, 'temp_bom.txt');
+      writeFileSync(tempFile, '\uFEFF中文abc');
+      try {
+        expect(pangu.spaceFileSync(tempFile)).toBe('\uFEFF中文 abc');
+      } finally {
+        unlinkSync(tempFile);
+      }
+    });
+
     // readFileSync never translates line endings, so CR and CRLF pass through the spacing rules untouched
     describe('line endings', () => {
       const tempFile = join(fixtureDir, 'temp_line_endings.txt');
