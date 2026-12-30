@@ -14,7 +14,9 @@ describe('Symbol |', () => {
     expect(pangu.spaceText('Abc123|陳上進|貓咪')).toBe('Abc123 | 陳上進 | 貓咪');
     expect(pangu.spaceText('作詞|林夕')).toBe('作詞 | 林夕');
     expect(pangu.spaceText('文|張三 圖|李四')).toBe('文 | 張三 圖 | 李四');
-    expect(pangu.spaceText('支援的 Apple TV 型號|Disney+ 幫助中心|TW')).toBe('支援的 Apple TV 型號 | Disney+ 幫助中心 | TW');
+    // prettier-ignore
+    expect(pangu.spaceText('支援的 Apple TV 型號|Disney+ 幫助中心|TW'))
+                     .toBe('支援的 Apple TV 型號 | Disney+ 幫助中心 | TW');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 | 後面')).toBe('前面 | 後面');

@@ -32,10 +32,14 @@ describe('Pangu', () => {
 
     it('decide plus, hyphen, and pipe spacing independently on each line', () => {
       // https://www.v2ex.com/t/60849
-      expect(pangu.spaceText('1, 双语版，简体中文+英文版\n2, 双系统, Mac+Windows')).toBe('1, 双语版，简体中文 + 英文版\n2, 双系统, Mac+Windows');
+      // prettier-ignore
+      expect(pangu.spaceText('1, 双语版，简体中文+英文版\n2, 双系统, Mac+Windows'))
+                       .toBe('1, 双语版，简体中文 + 英文版\n2, 双系统, Mac+Windows');
 
       // https://www.v2ex.com/t/131725
-      expect(pangu.spaceText('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱-王筝')).toBe('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱 - 王筝');
+      // prettier-ignore
+      expect(pangu.spaceText('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱-王筝'))
+                       .toBe('格式：\n[歌名]-[歌手]\n\n我先来吧\n\n没有人比我更爱 - 王筝');
 
       // https://www.v2ex.com/t/843486
       // prettier-ignore
