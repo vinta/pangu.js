@@ -9,13 +9,15 @@ The decision:
 1. **A colon after CJK gets a trailing space before `(`, `[`, or `“`.** `綜合有五點意見值得參考:(1)在全球化的趨勢下` reads `綜合有五點意見值得參考: (1) 在全球化的趨勢下`, and `例如:[5]` reads `例如: [5]`. The emoticon rules read `:(` first, so a frown never reaches the colon rule.
 2. **Before `"`, require another `"` later in the same string.** `請更正:"淞滬會戰"於1932年8月13日爆發` reads `請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發`. A quotation can span a line break. On a page, text spacing sees one text node at a time.
 3. **Before `{` or a full-width bracket, the colon stays tight.** `漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」` is unchanged.
+4. **Before `'`, require CJK, a letter, or a digit right after the quote.** `内容写她爸时:'他未出生便已经消失'` reads `内容写她爸时: '他未出生便已经消失'`. A quote that closes a string, as in `'跳转到:',`, stays tight. A single-quoted CJK label that ends in a colon also keeps its quotes tight, like other single-quoted CJK.
 
 Alternatives rejected:
 
 - **Every bracket and quote must close on its line.** The URL pattern takes the following `]` on 17 of the 63 `CJK:[` lines, so the closing bracket check left examples like `繁體:[https://w.wiki/5AgR]` tight. For `(` the check repeats what the emoticon rules already decided, and removing it changed no line.
 - **A space before any `"`.** In `"<strong>姓名:</strong>"`, boundary spacing added a space inside the quotation. `FIX_QUOTE_ANY_QUOTE` cannot remove it because the opening quote is in another text node.
 - **A space before `{`.** We found one occurrence. In a synthetic Python format string, changing `{用户:{宽度}}` to `{用户: {宽度}}` raises `ValueError` when formatting a string.
-- **A space before `'` too.** It spaced 2 quotations and put a space inside string literals such as `print('学号:', student['stuid'])`.
+- **A space before any `'`.** It spaced 2 quotations and put a space inside string literals such as `print('学号:', student['stuid'])`.
+- **Keep a bracket tight before `'`, so `print('学号:', student['stuid'])` stays as written.** It also removed the space in `HR-X ('91)` and `U+0027 (')`, and `print("学号:")` was still spaced. Code lines are left to [pangu.js#362](https://github.com/vinta/pangu.js/issues/362).
 - **Widen the lookahead of `CJK_PUNCTUATION` instead.** It would also space `!`, `;`, `,`, and `?` before a bracket (`CJK,(CJK)`), which we did not measure.
 
 ## Consequences
@@ -23,6 +25,6 @@ Alternatives rejected:
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - An opening square bracket gets the space even without a closing bracket (`CJK:[CJK`).
 - When a link splits the quotation in `請更正:"<a>淞滬會戰</a>"。`, the colon stays tight.
-- A colon before `'` is left to [pangu.js#370](https://github.com/vinta/pangu.js/issues/370).
+- A quote that closes a label directly before CJK, a letter, or a digit reads as an opening quote, so `'CJK:'CJK` gets a space inside the quotes. We found no real line with this shape.
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
