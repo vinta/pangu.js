@@ -76,8 +76,9 @@ export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
 export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
-// A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. The emoticon rules already handled frowns. See ADR 0038
-export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*")`, 'g');
+// A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. A single quote after a colon usually
+// closes a string, so it opens only when CJK, a letter, or a digit follows it. The emoticon rules already handled frowns. See ADR 0038
+export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*"|'[${CJK}${AN}])`, 'g');
 
 // Tilde has its own rule so ~= stays intact. Space only when CJK, a letter, or a digit follows
 export const CJK_TILDE = new RegExp(`([${CJK}])(~+)(?=[${CJK}${AN}])`, 'g');
@@ -113,8 +114,8 @@ export const CJK_QUOTE_AN = new RegExp(`([${CJK}])(")([${AN}])`, 'g');
 export const CJK_SINGLE_QUOTE_BUT_POSSESSIVE = new RegExp(`([${CJK}])('[^s])`, 'g');
 export const SINGLE_QUOTE_CJK = new RegExp(`(')([${CJK}])`, 'g');
 export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)`, 'g');
-// Single quotes whose content is only CJK characters
-export const SINGLE_QUOTE_PURE_CJK = new RegExp(`(')([${CJK}]+)(')`, 'g');
+// Single quotes whose content is only CJK characters, optionally ending in a label colon
+export const SINGLE_QUOTE_PURE_CJK = new RegExp(`(')([${CJK}]+:?)(')`, 'g');
 
 // Legacy name: the run between the two hashes is CJK only, the ANS in the name has never matched
 export const HASH_ANS_CJK_HASH = new RegExp(`([${CJK}])(#)([${CJK}]+)(#)([${CJK}])`, 'g');
