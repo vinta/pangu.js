@@ -50,6 +50,16 @@ describe("Symbol ' '", () => {
     expect(pangu.spaceText("意為'終結，結論'。")).toBe("意為 '終結，結論'。");
   });
 
+  it("handle ' ' symbols as quotes after a string prefix", () => {
+    // prettier-ignore
+    expect(pangu.spaceText("types = (('councilors', u'縣市議員'), ('mayors', u'縣市長'), )"))
+                     .toBe("types = (('councilors', u'縣市議員'), ('mayors', u'縣市長'), )");
+
+    // prettier-ignore
+    expect(pangu.spaceText("VALUES (N'1', N'数学与计算机科学学学院', N'张三')"))
+                     .toBe("VALUES (N'1', N'数学与计算机科学学学院', N'张三')");
+  });
+
   it("handle ' symbols as apostrophe", () => {
     expect(pangu.spaceText("陳上進 likes 林依諾's status.")).toBe("陳上進 likes 林依諾's status.");
 
