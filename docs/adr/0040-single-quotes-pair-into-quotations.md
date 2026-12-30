@@ -25,6 +25,6 @@ Alternatives rejected:
 - A stray quote shifts the pairs on the rest of its line. In `Bahá'í` the quote follows `á`, which is not in the letter class, so a CJK-only quotation later on that line gets spaces inside.
 - A quotation that wraps onto the next line still gets spaces inside its quotes.
 - Any other string prefix (`r'CJK'`) gets spaces inside its quotes.
-- On a page, a quotation that a link or another element splits is not paired. This is left to [pangu.js#383](https://github.com/vinta/pangu.js/issues/383).
+- On a page, a quotation that a link or another element splits is not paired, so a space can go inside its opening quote (`CJK:'<a>CJK</a>'` reads `CJK: ' <a>CJK</a>'`). We do not handle it, see [ADR 0038](0038-colon-before-a-bracket-or-a-quote-gets-a-trailing-space.md).
 - `SINGLE_QUOTE_PURE_CJK` leaves the shared entry's exports, and `SINGLE_QUOTE_CONTENT` joins them.
 - Glossary: the punctuation entry gains single-quoted segments.

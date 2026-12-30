@@ -24,8 +24,8 @@ Alternatives rejected:
 
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - An opening square bracket gets the space even without a closing bracket (`CJK:[CJK`).
-- On a page, when a link splits the quotation in `請更正:"<a>淞滬會戰</a>"。`, the colon stays tight. `spaceText()` sees both quotes and adds the space. The page case is left to [pangu.js#383](https://github.com/vinta/pangu.js/issues/383).
-- A quote that closes a label directly before CJK, a letter, or a digit reads as an opening quote, so `'CJK:'CJK` reads `'CJK: ' CJK`, with a space before the closing quote. We found no real line with this shape. On a page, `'CJK:'<b>CJK</b>` is misread too, which is left to [pangu.js#383](https://github.com/vinta/pangu.js/issues/383).
+- On a page, when a link splits the quotation in `請更正:"<a>淞滬會戰</a>"。`, the colon stays tight. `spaceText()` sees both quotes and adds the space. We do not handle the page case: a colon before a quotation that another element splits or holds showed up once in 114493 text nodes with CJK, from 586 zh.wikipedia, V2EX, and PTT pages. [pangu.js#393](https://github.com/vinta/pangu.js/pull/393) has a working fix of about 34 lines, and [pangu.js#383](https://github.com/vinta/pangu.js/issues/383) has the decision.
+- A quote that closes a label directly before CJK, a letter, or a digit reads as an opening quote, so `'CJK:'CJK` reads `'CJK: ' CJK`, with a space before the closing quote. We found no real line with this shape. On a page, `'CJK:'<b>CJK</b>` is misread too.
 - The spacing around a single-quoted quotation is in [ADR 0040](0040-single-quotes-pair-into-quotations.md).
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
