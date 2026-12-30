@@ -1,16 +1,27 @@
 # Changelog
 
-## v11.1.0 / xxxx-xx-xx
+## vX.Y.Z / yyyy-mm-dd
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
-- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361))
+- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361) by [@fernandomenuk](https://github.com/fernandomenuk))
   - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
-- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355))
+- `CJK:'CJK'` 會變成 `CJK: 'CJK'` ([#370](https://github.com/vinta/pangu.js/issues/370)、[#372](https://github.com/vinta/pangu.js/pull/372) by [@anhnt256](https://github.com/anhnt256))
+  - `'CJK:'` 會維持原樣，本來會變成 `' CJK:'`
+- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355)、[#359](https://github.com/vinta/pangu.js/pull/359) by [@Yurii201811](https://github.com/Yurii201811))
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
+- `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
+- CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
+  - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
+  - 某個檔案讀寫失敗時會出現錯誤訊息並回傳 1，其他檔案還是會繼續處理
+- CLI 除了 `-w` 以外都只接受一個文字或檔案路徑，多給的參數會出現錯誤訊息並回傳 1，本來會直接忽略
+- CLI 讀到不是 UTF-8 的檔案或 stdin 時會出現錯誤訊息並回傳 1，本來會把無法解碼的 bytes 換成 `U+FFFD`
+  - `spaceFile()` 和 `spaceFileSync()` 也一樣，會丟出 `TypeError`
+- CLI 從 stdin 讀取文字時會保留開頭的 BOM，本來會被移除
+- CLI 的 `-f -` 不會在結尾多加一個換行了，輸出會和 `-f` 讀取同一個檔案時一樣 ([#379](https://github.com/vinta/pangu.js/pull/379) by [@cangercat](https://github.com/cangercat))
 
 ## v11.0.0 / 2026-12-05
 
@@ -27,7 +38,7 @@
   - `spacePage()` 特別處理了 `<kbd>` 和 `<samp>`，現在 `CJK<kbd>A</kbd>CJK` 會變成 `CJK <kbd>A</kbd> CJK` ([#214](https://github.com/vinta/pangu.js/issues/214))
     - `<kbd>` 和 `<samp>` 裡面的文字不會加空格了
     - `<tt>` 也一樣，`CJK<tt>A</tt>CJK` 會變成 `CJK <tt>A</tt> CJK`
-  - `spaceText()` 也會對單引號的 HTML 屬性值加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`；`spacePage()` 本來就不會動到屬性 ([#347](https://github.com/vinta/pangu.js/pull/347))
+  - `spaceText()` 也會對單引號的 HTML 屬性值加空格了，`<input value='CJKN'>` 會變成 `<input value='CJK N'>`；`spacePage()` 本來就不會動到屬性 ([#347](https://github.com/vinta/pangu.js/pull/347) by [@Omair-Asdaq](https://github.com/Omair-Asdaq))
 - 移除 `pangu/shared` 的 `FIX_CJK_COLON_ANS` 和 `UPPER_AN`
 - `pangu/browser` 的 `DomWalker.collectTextNodes()` 和 `DomWalker.findAdjacentTextNode()` 改名為 `collectContentNodes()` 和 `findAdjacentContentNode()`，回傳值除了 text node 也包含 `<code>` 這類元素
 
@@ -322,7 +333,7 @@
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
 - 修正 `,` 的問題
-- 新增 `pangu` 指令
+- 新增 `pangu` 指令 ([#120](https://github.com/vinta/pangu.js/pull/120) by [@gasolin](https://github.com/gasolin))
 
 ## v4.0.5 / 2019-01-30
 
@@ -393,8 +404,8 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
-- `NodePangu` 新增 `spacingFile()`，支援 callback 與 promise
-- `NodePangu` 新增 `spacingFileSync()`
+- `NodePangu` 新增 `spacingFile()`，支援 callback 與 promise ([#87](https://github.com/vinta/pangu.js/pull/87) by [@jiminycricket](https://github.com/jiminycricket))
+- `NodePangu` 新增 `spacingFileSync()` ([#87](https://github.com/vinta/pangu.js/pull/87) by [@jiminycricket](https://github.com/jiminycricket))
 
 ## v3.0.0 / 2016-01-10
 
@@ -445,7 +456,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 改進效能
+- 改進效能 ([#61](https://github.com/vinta/pangu.js/pull/61) by [@DemoJameson](https://github.com/DemoJameson))
 - 修正 Popup Page 的 CSS 問題
 
 ## v2.3.4 / 2014-03-01
@@ -524,7 +535,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 支援 `file:///` 開頭的網頁
+- 支援 `file:///` 開頭的網頁 ([#31](https://github.com/vinta/pangu.js/pull/31) by [@xslidian](https://github.com/xslidian))
 
 ## v2.0.2 / 2014-01-26
 
@@ -537,14 +548,14 @@
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 拿掉 `console.log()`
-- 修正 Option Page footer 裡的超連結
+- 修正 Option Page footer 裡的超連結 ([#28](https://github.com/vinta/pangu.js/pull/28) by [@xslidian](https://github.com/xslidian))
 
 ## v2.0.0 / 2014-01-24
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
 - 新年新氣象，翻新 Option Page 的 UI 和 Icon
-- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API）
+- 網址黑白名單可以使用 Chrome 的同步功能（Chrome Storage API）([#20](https://github.com/vinta/pangu.js/pull/20) by [@ChanCheng](https://github.com/ChanCheng))
 - 修正在 Gmail 中加空格的問題
 - 改善效率問題
 
@@ -552,7 +563,7 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 修正在 Google Docs 中游標錯位的問題
+- 修正在 Google Docs 中游標錯位的問題 ([#17](https://github.com/vinta/pangu.js/pull/17) by [@ChanCheng](https://github.com/ChanCheng))
 - 網址黑、白名單支援 `//` 前綴
 
 ## v1.7 / 2012-04-08
@@ -565,13 +576,13 @@
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 感謝 [@jiefoxi](https://github.com/jiefoxi)，現在英文超連結和中文之間也會加上空格了
+- 現在英文超連結和中文之間也會加上空格了 ([#3](https://github.com/vinta/pangu.js/pull/3) by [@jiefoxi](https://github.com/jiefoxi))
 
 ## v1.5 / 2012-04-04
 
 ### [為什麼你們就是不能加個空格呢？](https://chromewebstore.google.com/detail/paphcfdffjnbcgkokihcdjliihicmbpd)
 
-- 新增 Firefox 版本
+- 新增 Firefox 版本 ([#2](https://github.com/vinta/pangu.js/issues/2) by [@jiefoxi](https://github.com/jiefoxi))
 - 目前支援「中文（繁體、簡體）」、「日文（漢字、平假名、片假名）」加空格
 - 修正網址黑白名單沒有作用的問題
 

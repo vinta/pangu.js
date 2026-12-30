@@ -138,6 +138,10 @@ $ pangu -t "你在每個commit裡修改的程式碼越多，你在code review時
 $ pangu -f path/to/file.txt
 新來的 Designer 趁特價的時候幫自己買了一本 GoF Design Patterns
 
+# rewrite files in place without a backup, DO NOT use it on Markdown files
+$ pangu -w *.txt
+$ find path/to/notes -name '*.txt' -exec pangu -w {} +
+
 $ pangu -c "盤古新聞網：工程師會議中默不作聲，PM恐成最大贏家"; echo $?
 Corrected: 盤古新聞網：工程師會議中默不作聲，PM 恐成最大贏家
 1
