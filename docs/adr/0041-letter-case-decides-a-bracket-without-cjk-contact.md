@@ -2,7 +2,16 @@
 
 `AN_LEFT_BRACKET` put a space between a letter or digit and the opening bracket after it whenever the text held CJK anywhere. That is right for an abbreviation with its full name, `APT(Advanced Passenger Train)`. It splits a function call in Chinese prose: `JavaScript提供eval()函数` read `JavaScript 提供 eval () 函数`. It also split `O (n)` and the code lines in [pangu.js#362](https://github.com/vinta/pangu.js/issues/362): `print ('学号:', student ['stuid'])`.
 
-We compared 3182 calls and definitions in two code repositories with 55 brackets in Chinese prose. A lowercase letter starts the name in 72.5% of the code, and `new` comes before the name in 20.2%. In prose, a name with an explanation mostly starts with a capital on both sides of the bracket.
+We compared 3182 calls and definitions in two code repositories with 55 parentheses in Chinese prose. Dotted names and content that starts with CJK are left out. Many of the 55 are calls that the prose mentions. A name with an explanation mostly starts with a capital on both sides of the bracket.
+
+| Pattern                                  | Share of the code | Of the 55 in prose | In the rule |
+| ---------------------------------------- | ----------------- | ------------------ | ----------- |
+| The name starts with a lowercase letter  | 72.5%             | 33                 | yes         |
+| Nothing inside                           | 37.9%             | 20                 | yes         |
+| The content starts with a quote          | 5.8%              | 1                  | yes         |
+| `new` before the name                    | 20.2%             | 0                  | no          |
+| A comma inside                           | 18.2%             | 4                  | no          |
+| `;` `.` `{` `)` or `,` after the bracket | 72.2%             | 5                  | no          |
 
 The decision, for a `(`, `[`, or `{` right after a letter or digit:
 
@@ -20,6 +29,8 @@ Alternatives rejected:
 - **Space only when CJK is right inside the bracket.** It follows **no CJK contact, no change** without an exception, but `CrowdStrike(CRWD.US)` and `APT(Advanced Passenger Train)` come out tight on the left and spaced on the right.
 - **Keep only an empty bracket or a bracket before a quote tight.** `foo(x)` was still split: the code part changed on 52 of the 304 lines.
 - **Look only at the name.** `O(n)` and `new Values(word)` were still split.
+- **Read `new` before the name as code too.** The rule already keeps all but 114 of the 3182 tight, and `new` would fix 29 more, such as `new Semaphore(1)`. It needs another condition in the regex.
+- **Read a `;`, `.`, or `,` after the bracket as code.** It would fix 90 of the 114, mostly Java definitions, but prose puts the same punctuation after an explanation.
 - **Leave a line as written when it looks like code whose only CJK is inside quotes.** It covers every line in #362, but not a call in Chinese prose or code next to a CJK comment, where the code part still changed on 99 of the 304 lines.
 
 ## Consequences
