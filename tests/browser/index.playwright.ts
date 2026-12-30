@@ -1132,7 +1132,6 @@ test.describe('BrowserPangu', () => {
       const html =
         '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
       await page.setContent(`<p>${html}</p>`);
-      await page.setContent(`<p>${html}</p>`);
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
       });
