@@ -1785,6 +1785,15 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('body').innerHTML()).toBe(firstPass);
     });
 
+    // FIXME: The link hides the closing double quote, and the opening one does not end its text node, so the colon stays tight. See ADR 0038
+    test.fail('should space a colon before a quotation when a link comes later in it', async ({ page }) => {
+      await page.setContent('<p id="quotation">汉语直译:"这里是<a>罗德岛</a>，就在这里跳吧！"</p>');
+
+      await page.evaluate(() => pangu.spacePage());
+
+      expect(await page.locator('#quotation').innerHTML()).toBe('汉语直译: "这里是<a>罗德岛</a>，就在这里跳吧！"');
+    });
+
     // FIXME: The link hides the closing parenthesis from the text node, so the colon and parenthesis read as a frown. See ADR 0036
     test.fail('should read a colon before a parenthetical that a link splits as a label colon', async ({ page }) => {
       await page.setContent('<p id="parenthetical">摘要表示:(<a>正確台文寫法</a>)，這個表述是否正確</p>');
