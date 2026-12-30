@@ -379,7 +379,27 @@ export class Pangu {
     });
 
     newText = newText.replace(CJK_SINGLE_QUOTE_BUT_POSSESSIVE, '$1 $2');
-    newText = newText.replace(SINGLE_QUOTE_CJK, '$1 $2');
+    // The opening quote of a paired quotation stays tight against CJK whatever the quotation holds. Skip only that opening quote so the content keeps its own spacing
+    const openingSingleQuotes = new Set<number>();
+    let openingSingleQuote = -1;
+    for (const match of newText.matchAll(/'/g)) {
+      const index = match.index;
+      // An apostrophe between two letters or digits is not a quotation delimiter
+      if (/[A-Za-z0-9]/.test(newText[index - 1] ?? '') && /[A-Za-z0-9]/.test(newText[index + 1] ?? '')) {
+        continue;
+      }
+      if (openingSingleQuote === -1) {
+        openingSingleQuote = index;
+      } else {
+        if (index > openingSingleQuote + 1) {
+          openingSingleQuotes.add(openingSingleQuote);
+        }
+        openingSingleQuote = -1;
+      }
+    }
+    newText = newText.replace(SINGLE_QUOTE_CJK, (match: string, quote: string, cjk: string, offset: number) => {
+      return openingSingleQuotes.has(offset) ? match : quote + ' ' + cjk;
+    });
 
     newText = singleQuoteCJKManager.restore(newText);
 

@@ -25,6 +25,21 @@ describe("Symbol ' '", () => {
     expect(pangu.spaceText("Remove '铁蕾' from 1 Folder?")).toBe("Remove '铁蕾' from 1 Folder?");
   });
 
+  it("keep an opening ' tight when the quotation holds punctuation, letters, or digits", () => {
+    // prettier-ignore
+    expect(pangu.spaceText("诏:'婕妤王氏隆诞，亲属可依下项推恩……'"))
+                     .toBe("诏: '婕妤王氏隆诞，亲属可依下项推恩……'");
+
+    // Synthetic boundary case: letters and digits inside the quotation still get their own spacing
+    expect(pangu.spaceText("'中文123，漢字'")).toBe("'中文 123，漢字'");
+
+    // Synthetic boundary case: an apostrophe before the quotation does not change its pairing
+    expect(pangu.spaceText("Don't say 中文, '铁蕾，鐵'")).toBe("Don't say 中文, '铁蕾，鐵'");
+
+    // Synthetic boundary case: a closing quote followed by CJK keeps the space outside the quotation
+    expect(pangu.spaceText("'A'中文 'B'")).toBe("'A' 中文 'B'");
+  });
+
   it("handle ' symbols as apostrophe", () => {
     expect(pangu.spaceText("陳上進 likes 林依諾's status.")).toBe("陳上進 likes 林依諾's status.");
   });
