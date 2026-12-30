@@ -1725,12 +1725,13 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#mark').innerHTML()).toBe('搜尋 <mark>React</mark> 的結果');
     });
 
-    test('should keep a colon tight before a double quote when a link splits the quotation', async ({ page }) => {
+    // FIXME: The link hides the closing double quote from the text node, so the colon stays tight. See https://github.com/vinta/pangu.js/issues/383
+    test.fail('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
       await page.setContent('<p id="quotation">請更正:"<a>淞滬會戰</a>"於1932年8月13日爆發</p>');
 
       await page.evaluate(() => pangu.spacePage());
 
-      expect(await page.locator('#quotation').innerHTML()).toBe('請更正:"<a>淞滬會戰</a>" 於 1932 年 8 月 13 日爆發');
+      expect(await page.locator('#quotation').innerHTML()).toBe('請更正: "<a>淞滬會戰</a>" 於 1932 年 8 月 13 日爆發');
     });
 
     // FIXME: A single quote before a link gets a space after it, because the boundary guard for a quote next to CJK does not cover single quotes
