@@ -24,12 +24,26 @@ Alternatives rejected:
 
 - This reverses the first consequence of ADR 0036. The colon test's expected failure passes and loses its FIXME.
 - An opening square bracket gets the space even without a closing bracket (`CJK:[CJK`).
-- On a page, when a link splits the quotation in `請更正:"<a>淞滬會戰</a>"。`, the colon stays tight. `spaceText()` sees both quotes and adds the space. The page case is left to [pangu.js#383](https://github.com/vinta/pangu.js/issues/383).
-- A quote that closes a label directly before CJK, a letter, or a digit reads as an opening quote, so `'CJK:'CJK` reads `'CJK: ' CJK`, with a space before the closing quote. We found no real line with this shape. On a page, `'CJK:'<b>CJK</b>` is misread too, which is left to [pangu.js#383](https://github.com/vinta/pangu.js/issues/383).
+- On a page, a quotation can be split by a link or sit inside another element, where text spacing cannot see both quotes. See the update below.
+- A quote that closes a label directly before CJK, a letter, or a digit reads as an opening quote, so `'CJK:'CJK` reads `'CJK: ' CJK`, with a space before the closing quote. We found no real line with this shape. On a page, `'CJK:'<b>CJK</b>` is misread the same way.
 - The spacing around a single-quoted quotation is in [ADR 0040](0040-single-quotes-pair-into-quotations.md).
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
 
-## Update
+## Update: a quotation that another element splits or holds
 
-[pangu.js#383](https://github.com/vinta/pangu.js/issues/383): on a page, boundary spacing pairs straight quotes across the content nodes of a block. When the quote next to a colon opens a paired quotation, the colon gets a trailing space and the inside of the quotation stays tight. When that quote closes a quotation, the colon stays tight.
+[pangu.js#383](https://github.com/vinta/pangu.js/issues/383): boundary spacing adds the space in two cases, only when nothing separates the two text nodes.
+
+1. **A text node ends with the colon and a straight quote.** Content touches the quote, so it reads as an opening quote. `我覺得以維基百科:"<a>自由的百科全書</a>"` reads `我覺得以維基百科: "<a>自由的百科全書</a>"`.
+2. **A text node ends with the colon, and the next one starts with a quotation.** The conditions are the same as inside one string. `改編為:<i>"el equipo del gobierno, la vergüenza del país"</i>` reads `改編為: <i>"el equipo del gobierno, la vergüenza del país"</i>`. In `"<strong>姓名:</strong>"` the next text node is a lone quote, so the colon stays tight.
+
+We found one place in 114493 text nodes with CJK, from 586 zh.wikipedia, V2EX, and PTT pages. We then searched zh.wikipedia for these shapes and compared the output on 37 pages. 36 places changed, and none got worse: 30 of the first case and 6 of the second. Some are copies of one paragraph on several pages, so there are 31 different passages. All of them are double quotes.
+
+Alternative rejected:
+
+- **Pair the straight quotes across the text nodes of a block.** It changed the same 36 places. It reads the whole block again for every colon, so 4000 synthetic quotations in one block took 6.3 s instead of 58 ms. In a synthetic list, a stray `"` in one item kept the colon tight in the next.
+
+Known misses:
+
+- `'CJK:'<b>CJK</b>` and an unclosed `CJK:"<a>CJK</a>` get the space. We found neither on a real page.
+- The colon stays tight when the link comes later in the quotation, as in `汉语直译:"这里是<a>罗德岛</a>，就在这里跳吧！"`.

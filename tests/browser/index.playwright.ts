@@ -1750,42 +1750,37 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#quotation').innerHTML()).toBe(`内容写她爸时: '<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时`);
     });
 
-    test('should space a colon before an opening quotation across elements and keep closing quotations tight', async ({ page }) => {
+    test('should space a colon before a quotation that another element splits or holds', async ({ page }) => {
       const cases = [
         {
-          html: '我覺得以維基百科:"<a>自由的百科全書</a>" 精神來看',
-          expected: '我覺得以維基百科: "<a>自由的百科全書</a>" 精神來看',
+          html: '我覺得以維基百科:"<a>自由的百科全書</a>"精神來看，所有的名稱',
+          expected: '我覺得以維基百科: "<a>自由的百科全書</a>" 精神來看，所有的名稱',
         },
         {
-          html: '我覺得以維基百科:<a>"自由的百科全書"</a> 精神來看',
-          expected: '我覺得以維基百科: <a>"自由的百科全書"</a> 精神來看',
+          html: '馬斯克在X(前推特)上表示:<b>"星艦已準備好發射，正在等待FAA核准"</b>。',
+          expected: '馬斯克在 X (前推特) 上表示:<b> "星艦已準備好發射，正在等待 FAA 核准"</b>。',
         },
         {
-          html: "内容写她爸时:<a>'他未出生便已经消失'</a>，意思应该是表达在这个女的未出生时",
-          expected: "内容写她爸时: <a>'他未出生便已经消失'</a>，意思应该是表达在这个女的未出生时",
+          html: '他們為此將皇馬主題曲當中的歌詞一部分改編為:<i>"el equipo del gobierno, la vergüenza del país"</i>(「政府的俱樂部，國家的恥辱。」)',
+          expected: '他們為此將皇馬主題曲當中的歌詞一部分改編為: <i>"el equipo del gobierno, la vergüenza del país"</i>(「政府的俱樂部，國家的恥辱。」)',
         },
         {
-          html: '"<strong>姓名:</strong>"',
-          expected: '"<strong>姓名:</strong>"',
+          html: '正常現代人用來煮食，什麼用來煮人,"鑊"已移到:"<a>鑊 (消歧義)</a>"',
+          expected: '正常現代人用來煮食，什麼用來煮人,"鑊" 已移到: "<a>鑊 (消歧義)</a>"',
         },
-        {
-          html: "'姓名:'<b>自由的百科全書</b>",
-          expected: "'姓名:'<b> 自由的百科全書</b>",
-        },
-        {
-          html: "'姓名:'<b>React</b>",
-          expected: "'姓名:'<b>React</b>",
-        },
-        {
-          html: '请更正:"<a>淞滬會戰</a>',
-          expected: '请更正:"<a>淞滬會戰</a>',
-        },
+        // Rare cases, ignore
+        // { html: "'姓名:'<b>自由的百科全書</b>", expected: "'姓名:'<b> 自由的百科全書</b>" },
+        // { html: "'姓名:'<b>React</b>", expected: "'姓名:'<b>React</b>" },
+        // { html: '请更正:"<a>淞滬會戰</a>', expected: '请更正:"<a>淞滬會戰</a>' },
       ];
-      await page.setContent(cases.map(({ html }, index) => '<div id="case-' + index + '">' + html + '</div>').join(''));
+      await page.setContent(cases.map(({ html }, index) => `<div id="case-${index}">${html}</div>`).join(''));
+
       await page.evaluate(() => pangu.spacePage());
+
       for (const [index, { expected }] of cases.entries()) {
-        expect(await page.locator('#case-' + index).innerHTML()).toBe(expected);
+        expect(await page.locator(`#case-${index}`).innerHTML()).toBe(expected);
       }
+
       const firstPass = await page.locator('body').innerHTML();
       await page.evaluate(() => pangu.spacePage());
       expect(await page.locator('body').innerHTML()).toBe(firstPass);

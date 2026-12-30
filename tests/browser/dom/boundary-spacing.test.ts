@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BoundarySpacingContext, BoundarySpacingDecision, TextNodeSpacingContext, TextNodeSpacingDecision } from '../../../src/browser/dom/boundary-spacing';
-import { decideBoundarySpacing, decideTextNodeSpacing, respaceCurrentTail } from '../../../src/browser/dom/boundary-spacing';
+import { decideBoundarySpacing, decideTextNodeSpacing, respaceCurrentTail, spaceColonBeforeQuoteAtEnd, startsWithQuotation } from '../../../src/browser/dom/boundary-spacing';
 
 // A boundary that the spacing engine wants a space at, with every veto turned off
 const boundarySpacingContext: BoundarySpacingContext = {
   currentTail: '中',
   nextFirst: 'a',
+  nextStartsWithQuotation: false,
   currentEndsWithSpace: false,
   nextStartsWithSpace: false,
   whitespaceBetween: false,
@@ -100,6 +101,9 @@ describe('decideBoundarySpacing()', () => {
     // decision flips with the tail context
     { name: 'colon with alphanumeric context then CJK', context: { currentTail: 'g:', nextFirst: '低' }, decision: 'prepend-next' },
     { name: 'colon without context then CJK', context: { currentTail: ':', nextFirst: '低' }, decision: 'none' },
+    { name: 'a colon before a quotation', context: { currentTail: '表示:', nextFirst: '"', nextStartsWithQuotation: true }, decision: 'prepend-next' },
+    { name: 'a colon before a closing quote', context: { currentTail: '姓名:', nextFirst: '"' }, decision: 'none' },
+    { name: 'a spaced opening single quote then CJK', context: { currentTail: ": '", nextFirst: '他' }, decision: 'none' },
     // The probe spaces inside the tail here (中 g), never at the junction
     { name: 'a space that belongs inside the tail', context: { currentTail: '中g', nextFirst: 'x' }, decision: 'none' },
 
@@ -238,5 +242,29 @@ describe('layout-dependent facts are consulted lazily', () => {
   it('leaves preceding-node and grid/flex unconsulted on the append-current path', () => {
     const context = boundaryContext({ ...appendCurrentBoundary, precedingNodeHidden: neverConsulted('precedingNodeHidden'), inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer') });
     expect(decideBoundarySpacing(context)).toBe('append-current');
+  });
+});
+
+describe('startsWithQuotation()', () => {
+  it('reads a double quote as opening only when another one follows', () => {
+    expect(startsWithQuotation('"星艦已準備好發射，正在等待FAA核准"')).toBe(true);
+    expect(startsWithQuotation('"')).toBe(false);
+  });
+
+  it('reads a single quote as opening only before CJK, a letter, or a digit', () => {
+    expect(startsWithQuotation("'他未出生便已经消失'")).toBe(true);
+    expect(startsWithQuotation("',")).toBe(false);
+  });
+});
+
+describe('spaceColonBeforeQuoteAtEnd()', () => {
+  it('spaces a colon after CJK from the quote that ends the text', () => {
+    expect(spaceColonBeforeQuoteAtEnd('我覺得以維基百科:"')).toBe('我覺得以維基百科: "');
+    expect(spaceColonBeforeQuoteAtEnd("内容写她爸时:'")).toBe("内容写她爸时: '");
+  });
+
+  it('leaves a spaced colon and a quote earlier in the text alone', () => {
+    expect(spaceColonBeforeQuoteAtEnd('我覺得以維基百科: "')).toBe('我覺得以維基百科: "');
+    expect(spaceColonBeforeQuoteAtEnd('請更正:"淞滬會戰')).toBe('請更正:"淞滬會戰');
   });
 });

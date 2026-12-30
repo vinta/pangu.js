@@ -1,10 +1,14 @@
-import { ANY_CJK, pangu } from '../../shared/index.js';
-import type { ColonQuote } from './colon-quote.js';
+import { AN, ANY_CJK, CJK, pangu } from '../../shared/index.js';
 
 const QUOTE = /["\u201c\u201d]/;
 
+// A quote that ends a text node opens a quotation when content touches it, and the closing quote is in a later text node. See ADR 0038
+const COLON_QUOTE_AT_END = new RegExp(`([${CJK}]:)(["'])$`);
+const COLON_AT_END = new RegExp(`[${CJK}]:$`);
+const QUOTATION_AT_START = new RegExp(`^(?:"[^"]*"|'[${CJK}${AN}])`);
+
 // Where the space goes at the boundary between two adjacent content nodes
-export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element' | 'space-before-current-quote';
+export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
 
 // What a single text node needs before its boundaries are considered
 export type TextNodeSpacingDecision = 'none' | 'prepend-space' | 'apply-text-spacing';
@@ -13,6 +17,7 @@ export interface BoundarySpacingContext {
   // The last three characters, or a whole ASCII word ending in + or -, so a sliced word cannot look like a listed suffix
   currentTail: string;
   nextFirst: string;
+  nextStartsWithQuotation: boolean;
   currentEndsWithSpace: boolean;
   nextStartsWithSpace: boolean;
   whitespaceBetween: boolean;
@@ -34,7 +39,6 @@ export interface BoundarySpacingContext {
   inGridOrFlexContainer: () => boolean;
   // A code element on one side has its own margin on the side facing the text node on the other side
   codeElementMarginBetween: () => boolean;
-  colonQuote?: ColonQuote | null;
 }
 
 export interface TextNodeSpacingContext {
@@ -42,16 +46,7 @@ export interface TextNodeSpacingContext {
   previousElementLastChar: string | null;
 }
 
-export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingContext): BoundarySpacingDecision {
-  const decision = decideBoundarySpacingAction(boundarySpacingContext);
-  const colonQuote = boundarySpacingContext.colonQuote;
-  if (decision !== 'none' && colonQuote?.reading === 'opening' && colonQuote.insideCurrent) {
-    return 'space-before-current-quote';
-  }
-  return decision;
-}
-
-function decideBoundarySpacingAction(boundarySpacingContext: BoundarySpacingContext): BoundarySpacingDecision {
+export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingContext) {
   if (boundarySpacingContext.currentEndsWithSpace || boundarySpacingContext.nextStartsWithSpace || boundarySpacingContext.whitespaceBetween || boundarySpacingContext.spaceLikeBetween) {
     return 'none';
   }
@@ -60,16 +55,8 @@ function decideBoundarySpacingAction(boundarySpacingContext: BoundarySpacingCont
     return 'none';
   }
 
-  const colonQuote = boundarySpacingContext.colonQuote;
-  let needsSpace: boolean;
-  if (colonQuote?.reading === 'opening') {
-    needsSpace = !colonQuote.spaced;
-  } else if (colonQuote?.reading === 'closing' && !colonQuote.insideCurrent) {
-    needsSpace = false;
-  } else {
-    needsSpace = needsBoundarySpace(boundarySpacingContext.currentTail, boundarySpacingContext.nextFirst);
-  }
-  if (!needsSpace) {
+  const colonBeforeQuotation = COLON_AT_END.test(boundarySpacingContext.currentTail) && boundarySpacingContext.nextStartsWithQuotation;
+  if (!colonBeforeQuotation && !needsBoundarySpace(boundarySpacingContext.currentTail, boundarySpacingContext.nextFirst)) {
     return 'none';
   }
 
@@ -140,7 +127,7 @@ function spaceJunction(currentTail: string, nextFirst: string) {
 function needsBoundarySpace(currentTail: string, nextFirst: string) {
   // Only a space right at the junction counts: a space that spaceText puts
   // anywhere else belongs inside the tail, not at the boundary
-  return spaceJunction(currentTail, nextFirst).endsWith(` ${nextFirst}`) && !isQuoteNextToCjk(currentTail.slice(-1), nextFirst);
+  return spaceJunction(currentTail, nextFirst).endsWith(` ${nextFirst}`) && !isQuoteNextToCjk(currentTail, nextFirst);
 }
 
 // The junction reading can put a second space inside the tail itself: CJK| + CJK reads CJK | CJK, because pipe reading needs both sides of the pipe in view. Returns the tail with its interior
@@ -154,8 +141,17 @@ export function respaceCurrentTail(currentTail: string, nextFirst: string) {
   return spacedTail === currentTail ? null : spacedTail;
 }
 
-function isQuoteNextToCjk(currentLast: string, nextFirst: string) {
-  return (QUOTE.test(currentLast) && ANY_CJK.test(nextFirst)) || (ANY_CJK.test(currentLast) && /["\u201d]/.test(nextFirst));
+function isQuoteNextToCjk(currentTail: string, nextFirst: string) {
+  const currentLast = currentTail.slice(-1);
+  return (currentTail.endsWith(": '") && ANY_CJK.test(nextFirst)) || (QUOTE.test(currentLast) && ANY_CJK.test(nextFirst)) || (ANY_CJK.test(currentLast) && /["\u201d]/.test(nextFirst));
+}
+
+export function startsWithQuotation(text: string) {
+  return QUOTATION_AT_START.test(text);
+}
+
+export function spaceColonBeforeQuoteAtEnd(text: string) {
+  return text.replace(COLON_QUOTE_AT_END, '$1 $2');
 }
 
 function isStandaloneQuote(text: string) {
