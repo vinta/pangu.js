@@ -75,5 +75,9 @@ describe("Symbol ' '", () => {
                      .toBe("其坐落於北緯 38°51' 和 41°18' 與東經 8°8' 和 9°50' 之間");
 
     expect(pangu.spaceText("以3'端至5'端的方向")).toBe("以 3' 端至 5' 端的方向");
+
+    // prettier-ignore
+    expect(pangu.spaceText("你不能因為A與a同名，而A'與a也同名而去讓A'攀A的關係"))
+                     .toBe("你不能因為 A 與 a 同名，而 A' 與 a 也同名而去讓 A' 攀 A 的關係");
   });
 });
