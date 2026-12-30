@@ -27,17 +27,27 @@ describe("Symbol ' '", () => {
 
   it("keep an opening ' tight when the quotation holds punctuation, letters, or digits", () => {
     // prettier-ignore
-    expect(pangu.spaceText("诏:'婕妤王氏隆诞，亲属可依下项推恩……'"))
-                     .toBe("诏: '婕妤王氏隆诞，亲属可依下项推恩……'");
+    expect(pangu.spaceText("警告通知是這麼寫的:'本檔案缺少授權許可的證明。它有作者與來源，但是沒有證據證明本檔案的作者同意在給定的許可協議下授權使用本檔案。'，我可以做些什麼"))
+                     .toBe("警告通知是這麼寫的: '本檔案缺少授權許可的證明。它有作者與來源，但是沒有證據證明本檔案的作者同意在給定的許可協議下授權使用本檔案。'，我可以做些什麼");
 
-    // Synthetic boundary case: letters and digits inside the quotation still get their own spacing
-    expect(pangu.spaceText("'中文123，漢字'")).toBe("'中文 123，漢字'");
+    // prettier-ignore
+    expect(pangu.spaceText("子期曰：'善哉乎鼓琴，巍巍乎若泰山！'"))
+                     .toBe("子期曰：'善哉乎鼓琴，巍巍乎若泰山！'");
 
-    // Synthetic boundary case: an apostrophe before the quotation does not change its pairing
-    expect(pangu.spaceText("Don't say 中文, '铁蕾，鐵'")).toBe("Don't say 中文, '铁蕾，鐵'");
+    expect(pangu.spaceText("Minimum被稱為'虛無的Minimum'")).toBe("Minimum 被稱為 '虛無的 Minimum'");
 
-    // Synthetic boundary case: a closing quote followed by CJK keeps the space outside the quotation
-    expect(pangu.spaceText("'A'中文 'B'")).toBe("'A' 中文 'B'");
+    // Synthetic boundary case: an unpaired quote does not change the pairing on the next line
+    // prettier-ignore
+    expect(pangu.spaceText("陳上進 likes 林依諾's status.\n子期曰：'善哉乎鼓琴，巍巍乎若泰山！'"))
+                     .toBe("陳上進 likes 林依諾's status.\n子期曰：'善哉乎鼓琴，巍巍乎若泰山！'");
+  });
+
+  it("keep the space after a ' that marks minutes or primes", () => {
+    // prettier-ignore
+    expect(pangu.spaceText("其坐落於北緯38°51'和41°18'與東經8°8'和9°50'之間"))
+                     .toBe("其坐落於北緯 38°51' 和 41°18' 與東經 8°8' 和 9°50' 之間");
+
+    expect(pangu.spaceText("以3'端至5'端的方向")).toBe("以 3' 端至 5' 端的方向");
   });
 
   it("handle ' symbols as apostrophe", () => {

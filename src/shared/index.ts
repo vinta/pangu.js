@@ -382,10 +382,15 @@ export class Pangu {
     // The opening quote of a paired quotation stays tight against CJK whatever the quotation holds. Skip only that opening quote so the content keeps its own spacing
     const openingSingleQuotes = new Set<number>();
     let openingSingleQuote = -1;
-    for (const match of newText.matchAll(/'/g)) {
+    for (const match of newText.matchAll(/['\n]/g)) {
+      // Pair per line, so a stray quote cannot shift the pairs on the lines after it
+      if (match[0] === '\n') {
+        openingSingleQuote = -1;
+        continue;
+      }
       const index = match.index;
-      // An apostrophe between two letters or digits is not a quotation delimiter
-      if (/[A-Za-z0-9]/.test(newText[index - 1] ?? '') && /[A-Za-z0-9]/.test(newText[index + 1] ?? '')) {
+      // After a letter or digit, a quote never opens a quotation: 35\u00b023' is arcminutes, 5' is a prime, don't has an apostrophe
+      if (openingSingleQuote === -1 && /[A-Za-z0-9]/.test(newText[index - 1] ?? '')) {
         continue;
       }
       if (openingSingleQuote === -1) {
