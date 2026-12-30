@@ -18,6 +18,8 @@
   - `CJK'CJK'CJK` 會變成 `CJK 'CJK' CJK`，本來不會加空格
   - `'A'CJK'A'` 會變成 `'A' CJK 'A'`，本來不會加空格
   - 引號內以 `s` 開頭時也會加空格了，`CJK'sA'` 會變成 `CJK 'sA'`，本來會被當成所有格 `'s`
+- `A(A)` 會維持原樣，本來在有 CJK 的文字裡會變成 `A (A)`（`A[A]`、`A{A}`、`A('CJK')` 也一樣）([#362](https://github.com/vinta/pangu.js/issues/362))
+  - 括號內以 CJK 開頭時還是會加空格，`A(CJK)` 會變成 `A (CJK)`
 - `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
 - CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
   - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用

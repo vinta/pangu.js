@@ -28,6 +28,26 @@ describe('Symbol ( )', () => {
                      .toBe('Chang Stream (变更记录流) 是指 collection (数据库集合) 的变更事件流');
   });
 
+  it('keep a bracket tight after a letter or digit without CJK right inside it', () => {
+    // https://github.com/vinta/pangu.js/issues/362
+    expect(pangu.spaceText("print('学号:', student['stuid'])")).toBe("print('学号:', student['stuid'])");
+    expect(pangu.spaceText("choice = input('是否编辑联系人信息?(yes|no)')")).toBe("choice = input('是否编辑联系人信息?(yes|no)')");
+
+    // https://zh.wikipedia.org/wiki/JavaScript
+    expect(pangu.spaceText('JavaScript提供eval()函数，可以在运行时直接执行JavaScript语句。')).toBe('JavaScript 提供 eval() 函数，可以在运行时直接执行 JavaScript 语句。');
+
+    // https://zh.wikipedia.org/wiki/高速鐵路
+    expect(pangu.spaceText('英國於1970年代起進行APT(Advanced Passenger Train)計劃')).toBe('英國於 1970 年代起進行 APT(Advanced Passenger Train) 計劃');
+
+    // https://github.com/jackfrued/Python-100-Days
+    expect(pangu.spaceText('由于后端提供的接口之间可以通过HTTP(S)进行调用')).toBe('由于后端提供的接口之间可以通过 HTTP(S) 进行调用');
+
+    // https://github.com/xuwujing/java-study
+    // prettier-ignore
+    expect(pangu.spaceText('declarer.declare(new Fields("sentence"));//告诉组件发出数据流包含sentence字段'))
+                     .toBe('declarer.declare(new Fields("sentence"));//告诉组件发出数据流包含 sentence 字段');
+  });
+
   it('trim only ordinary spaces inside parentheses', () => {
     // https://www.v2ex.com/t/98258
     expect(pangu.spaceText('有个共享资源需要加锁，不知道我用threading.Lock()是否合适。')).toBe('有个共享资源需要加锁，不知道我用 threading.Lock() 是否合适。');
