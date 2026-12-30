@@ -92,7 +92,7 @@ A Unicode superscript character, or a mark that renders raised (`™`, `℠`, `�
 A `+` or `-` attached to a listed name, such as `Disney+`, `公視+`, or `AB-`. It stays tight where the author wrote it tight. Name suffixes belong to rule spacing in every consumer. See ADR 0024.
 
 **No CJK contact, no change**:
-The invariant behind every symbol rule. ANS text that has no contact with CJK is never modified. A symbol must be in direct contact with CJK to read as an operator. So CJK elsewhere in the line or text never allows spacing between ANS characters. Brackets are the exception. An opening bracket after a letter or digit gets a space without CJK contact when the name before it does not start with a lowercase letter and its content starts with a capital or a digit (`APT (Advanced Passenger Train)`, but `round(1.5)` and `O(n)` stay tight). A closing bracket gets a space before a letter or digit. See ADR 0041.
+The invariant behind every symbol rule. ANS text that has no contact with CJK is never modified. A symbol must be in direct contact with CJK to read as an operator. So CJK elsewhere in the line or text never allows spacing between ANS characters.
 
 **Pattern preservation**:
 Some tokens keep their internal shape, even where an operator reading would otherwise apply: compound words (`state-of-the-art`, `GPT-5`, `claude-4-opus`), programming terms (`C++`, `A+`, `i++`, `D-`, `C#`, `F#`), arrow tokens (`=>`, `->`), glob patterns (`*.log`, `*[0-9].log`, `templates/*.html`), and file paths (`/usr/bin`, `src/main.py`, `C:\Users\`).
