@@ -14,7 +14,7 @@
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
 - `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
-- `'CJK，CJK'` 會維持原樣，本來會變成 `' CJK，CJK'` ([#384](https://github.com/vinta/pangu.js/issues/384)、[#385](https://github.com/vinta/pangu.js/pull/385) by [@JuanMCanchala](https://github.com/JuanMCanchala))
+- `CJK'CJK，CJK'CJK` 會變成 `CJK 'CJK，CJK' CJK`，本來會變成 `CJK ' CJK，CJK ' CJK` ([#384](https://github.com/vinta/pangu.js/issues/384)、[#385](https://github.com/vinta/pangu.js/pull/385) by [@JuanMCanchala](https://github.com/JuanMCanchala))
 - `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
 - CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
   - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用

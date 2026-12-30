@@ -116,6 +116,9 @@ export const SINGLE_QUOTE_CJK = new RegExp(`(')([${CJK}])`, 'g');
 export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)`, 'g');
 // Single quotes whose content is only CJK characters, optionally ending in a label colon
 export const SINGLE_QUOTE_PURE_CJK = new RegExp(`(')([${CJK}]+:?)(')`, 'g');
+// Single quotes that open and close on one line. After a letter or digit, a quote never opens a quotation: 35\u00b023' is arcminutes, 5' is a prime, don't has an apostrophe
+// Neither does a possessive (CJK's)
+export const SINGLE_QUOTE_CONTENT = new RegExp(`(?<![${AN}])(?<![${CJK}](?='s))'([^'\\n]+)'`, 'g');
 
 // Legacy name: the run between the two hashes is CJK only, the ANS in the name has never matched
 export const HASH_ANS_CJK_HASH = new RegExp(`([${CJK}])(#)([${CJK}]+)(#)([${CJK}])`, 'g');
@@ -378,34 +381,17 @@ export class Pangu {
       return singleQuoteCJKManager.store(match);
     });
 
-    newText = newText.replace(CJK_SINGLE_QUOTE_BUT_POSSESSIVE, '$1 $2');
-    // The opening quote of a paired quotation stays tight against CJK whatever the quotation holds. Skip only that opening quote so the content keeps its own spacing
-    const openingSingleQuotes = new Set<number>();
-    let openingSingleQuote = -1;
-    for (const match of newText.matchAll(/['\n]/g)) {
-      // Pair per line, so a stray quote cannot shift the pairs on the lines after it
-      if (match[0] === '\n') {
-        openingSingleQuote = -1;
-        continue;
-      }
-      const index = match.index;
-      // After a letter or digit, a quote never opens a quotation: 35\u00b023' is arcminutes, 5' is a prime, don't has an apostrophe
-      if (openingSingleQuote === -1 && /[A-Za-z0-9]/.test(newText[index - 1] ?? '')) {
-        continue;
-      }
-      if (openingSingleQuote === -1) {
-        openingSingleQuote = index;
-      } else {
-        if (index > openingSingleQuote + 1) {
-          openingSingleQuotes.add(openingSingleQuote);
-        }
-        openingSingleQuote = -1;
-      }
-    }
-    newText = newText.replace(SINGLE_QUOTE_CJK, (match: string, quote: string, cjk: string, offset: number) => {
-      return openingSingleQuotes.has(offset) ? match : quote + ' ' + cjk;
+    // Any other quotation keeps its quotes tight on the inside only, so hide just its content
+    const singleQuoteContentManager = new PlaceholderReplacer('SINGLE_QUOTE_CONTENT_', '\uE00C', '\uE00D');
+
+    newText = newText.replace(SINGLE_QUOTE_CONTENT, (_match, content: string) => {
+      return `'${singleQuoteContentManager.store(content)}'`;
     });
 
+    newText = newText.replace(CJK_SINGLE_QUOTE_BUT_POSSESSIVE, '$1 $2');
+    newText = newText.replace(SINGLE_QUOTE_CJK, '$1 $2');
+
+    newText = singleQuoteContentManager.restore(newText);
     newText = singleQuoteCJKManager.restore(newText);
 
     // HASH_ANS_CJK_HASH pattern needs at least 5 characters
