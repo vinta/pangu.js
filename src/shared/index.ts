@@ -113,9 +113,11 @@ export const CJK_QUOTE_AN = new RegExp(`([${CJK}])(")([${AN}])`, 'g');
 
 export const CJK_SINGLE_QUOTE_BUT_POSSESSIVE = new RegExp(`([${CJK}])('[^s])`, 'g');
 export const SINGLE_QUOTE_CJK = new RegExp(`(')([${CJK}])`, 'g');
-export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)`, 'g');
-// Single quotes whose content is only CJK characters, optionally ending in a label colon
-export const SINGLE_QUOTE_PURE_CJK = new RegExp(`(')([${CJK}]+:?)(')`, 'g');
+// A possessive has no letter or digit after its s, so 'string' is a quotation
+export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)(?![${AN}])`, 'g');
+// Single quotes that open and close on one line. After a letter or digit, a quote never opens a quotation: 35\u00b023' is arcminutes, 5' is a prime, don't has an apostrophe
+// Neither does a possessive (CJK's). The exception is the prefix of a Python or SQL string literal that holds only CJK (u'CJK', N'CJK')
+export const SINGLE_QUOTE_CONTENT = new RegExp(`(?:(?<![${AN}])(?<![${CJK}](?='s(?![${AN}])))|(?<=(?<![${AN}'])[uUN])(?='[${CJK}]+:?'))'([^'\\n]+)'`, 'g');
 
 // Legacy name: the run between the two hashes is CJK only, the ANS in the name has never matched
 export const HASH_ANS_CJK_HASH = new RegExp(`([${CJK}])(#)([${CJK}]+)(#)([${CJK}])`, 'g');
@@ -371,17 +373,17 @@ export class Pangu {
 
     newText = newText.replace(FIX_POSSESSIVE_SINGLE_QUOTE, "$1's");
 
-    // Quoted pure-CJK content keeps its quotes tight, so hide it before the single-quote rules run
-    const singleQuoteCJKManager = new PlaceholderReplacer('SINGLE_QUOTE_CJK_PLACEHOLDER_', '\uE006', '\uE007');
+    // A quotation keeps its quotes tight on the inside, so hide its content before the single-quote rules run
+    const singleQuoteContentManager = new PlaceholderReplacer('SINGLE_QUOTE_CONTENT_', '\uE006', '\uE007');
 
-    newText = newText.replace(SINGLE_QUOTE_PURE_CJK, (match) => {
-      return singleQuoteCJKManager.store(match);
+    newText = newText.replace(SINGLE_QUOTE_CONTENT, (_match, content: string) => {
+      return `'${singleQuoteContentManager.store(content)}'`;
     });
 
     newText = newText.replace(CJK_SINGLE_QUOTE_BUT_POSSESSIVE, '$1 $2');
     newText = newText.replace(SINGLE_QUOTE_CJK, '$1 $2');
 
-    newText = singleQuoteCJKManager.restore(newText);
+    newText = singleQuoteContentManager.restore(newText);
 
     // HASH_ANS_CJK_HASH pattern needs at least 5 characters
     if (newText.length >= 5) {

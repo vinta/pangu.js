@@ -8,6 +8,6 @@ describe('Symbol @', () => {
     expect(pangu.spaceText('前面@vinta後面')).toBe('前面 @vinta 後面');
     expect(pangu.spaceText('前面@vinta_chen後面')).toBe('前面 @vinta_chen 後面');
     expect(pangu.spaceText('前面@VintaChen後面')).toBe('前面 @VintaChen 後面');
-    expect(pangu.spaceText('前面@陳上進 後面')).toBe('前面 @陳上進 後面');
+    expect(pangu.spaceText('前面@陳怡君 後面')).toBe('前面 @陳怡君 後面');
   });
 });

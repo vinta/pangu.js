@@ -9,7 +9,7 @@ describe('Symbol :', () => {
     expect(pangu.spaceText('前面:I have no idea後面')).toBe('前面: I have no idea 後面');
     expect(pangu.spaceText('電話:123456789')).toBe('電話: 123456789');
     expect(pangu.spaceText('壞處:DYK質量可能無人檢查')).toBe('壞處: DYK 質量可能無人檢查');
-    expect(pangu.spaceText('補充:Pektiong老師表示大遠百附近')).toBe('補充: Pektiong 老師表示大遠百附近');
+    expect(pangu.spaceText('補充:Kevin老師表示大遠百附近')).toBe('補充: Kevin 老師表示大遠百附近');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 : 後面')).toBe('前面 : 後面');

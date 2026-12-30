@@ -6,8 +6,8 @@ const pangu = new Pangu();
 describe('Symbol -', () => {
   it('handle - symbol as operator', () => {
     expect(pangu.spaceText('前面-後面')).toBe('前面 - 後面');
-    expect(pangu.spaceText('Vinta-陳上進')).toBe('Vinta - 陳上進');
-    expect(pangu.spaceText('陳上進-Vinta')).toBe('陳上進 - Vinta');
+    expect(pangu.spaceText('Vinta-陳怡君')).toBe('Vinta - 陳怡君');
+    expect(pangu.spaceText('陳怡君-Vinta')).toBe('陳怡君 - Vinta');
 
     // prettier-ignore
     expect(pangu.spaceText('博客來-Rewire-神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康')).toBe('博客來 - Rewire - 神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康');
@@ -32,8 +32,8 @@ describe('Symbol -', () => {
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 - 後面')).toBe('前面 - 後面');
     expect(pangu.spaceText('Vinta - Abc123')).toBe('Vinta - Abc123');
-    expect(pangu.spaceText('Vinta - 陳上進')).toBe('Vinta - 陳上進');
-    expect(pangu.spaceText('陳上進 - Vinta')).toBe('陳上進 - Vinta');
+    expect(pangu.spaceText('Vinta - 陳怡君')).toBe('Vinta - 陳怡君');
+    expect(pangu.spaceText('陳怡君 - Vinta')).toBe('陳怡君 - Vinta');
     expect(pangu.spaceText('得到一個 A - B 的結果')).toBe('得到一個 A - B 的結果');
   });
 
