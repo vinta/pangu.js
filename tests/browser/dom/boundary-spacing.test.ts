@@ -38,7 +38,6 @@ const insertElementBoundary: Partial<BoundarySpacingContext> = { nextBoundaryIsS
 const textNode: TextNodeSpacingContext = {
   text: '中文abc',
   previousElementLastChar: null,
-  precedingNodeHidden: () => false,
 };
 
 interface BoundaryCase {
@@ -169,16 +168,6 @@ describe('respaceCurrentTail()', () => {
 });
 
 describe('decideTextNodeSpacing()', () => {
-  const trimCases: TextNodeCase[] = [
-    { name: 'trims a leading space that comes after a hidden element', context: { text: ' 中文abc', precedingNodeHidden: () => true }, decisions: ['trim-leading-space', 'apply-text-spacing'] },
-    { name: 'keeps a leading space that comes after a visible element', context: { text: ' 中文abc', precedingNodeHidden: () => false }, decisions: ['apply-text-spacing'] },
-    { name: 'has nothing to trim after a hidden element', context: { text: '中文abc', precedingNodeHidden: () => true }, decisions: ['apply-text-spacing'] },
-  ];
-
-  it.each(trimCases)('$name', ({ context, decisions }) => {
-    expect(decideTextNodeSpacing(textNodeContext(context))).toEqual(decisions);
-  });
-
   const standaloneQuoteCases: TextNodeCase[] = [
     { name: 'a straight quote after CJK', context: { text: '"', previousElementLastChar: '中' }, decisions: ['prepend-space'] },
     { name: 'a left curly quote after CJK', context: { text: '“', previousElementLastChar: '中' }, decisions: ['prepend-space'] },
@@ -208,12 +197,8 @@ describe('decideTextNodeSpacing()', () => {
     expect(decideTextNodeSpacing(textNodeContext(context))).toEqual(decisions);
   });
 
-  it('trims a leading space before deciding that the rest is a standalone quote', () => {
-    expect(decideTextNodeSpacing(textNodeContext({ text: ' "', previousElementLastChar: '中', precedingNodeHidden: () => true }))).toEqual(['trim-leading-space', 'prepend-space']);
-  });
-
-  it('treats an untrimmed leading space as part of the text node', () => {
-    expect(decideTextNodeSpacing(textNodeContext({ text: ' "', previousElementLastChar: '中', precedingNodeHidden: () => false }))).toEqual(['apply-text-spacing']);
+  it('treats a leading space as part of the text node', () => {
+    expect(decideTextNodeSpacing(textNodeContext({ text: ' "', previousElementLastChar: '中' }))).toEqual(['apply-text-spacing']);
   });
 });
 
@@ -253,9 +238,5 @@ describe('layout-dependent facts are consulted lazily', () => {
   it('leaves preceding-node and grid/flex unconsulted on the append-current path', () => {
     const context = boundaryContext({ ...appendCurrentBoundary, precedingNodeHidden: neverConsulted('precedingNodeHidden'), inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer') });
     expect(decideBoundarySpacing(context)).toBe('append-current');
-  });
-
-  it('leaves the hidden boundary unconsulted for a text node with no leading space', () => {
-    expect(decideTextNodeSpacing(textNodeContext({ precedingNodeHidden: neverConsulted('precedingNodeHidden') }))).toEqual(['apply-text-spacing']);
   });
 });

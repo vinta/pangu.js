@@ -245,15 +245,10 @@ export class BrowserPangu extends Pangu {
     const textNodeSpacingDecisions = decideTextNodeSpacing({
       text: textNode.data,
       previousElementLastChar: this.findPreviousElementLastChar(textNode),
-      precedingNodeHidden: () => this.visibilityDetector.shouldSkipSpacingBeforeNode(textNode) && !this.hasVisibleTextBefore(textNode),
     });
 
     for (const textNodeSpacingDecision of textNodeSpacingDecisions) {
       switch (textNodeSpacingDecision) {
-        case 'trim-leading-space':
-          textNode.data = textNode.data.substring(1);
-          this.lastWrittenData.set(textNode, textNode.data);
-          break;
         case 'prepend-space':
           textNode.data = ` ${textNode.data}`;
           this.lastWrittenData.set(textNode, textNode.data);
@@ -313,14 +308,6 @@ export class BrowserPangu extends Pangu {
         panguSpace.parentNode.removeChild(panguSpace);
       }
     }
-  }
-
-  private hasVisibleTextBefore(textNode: Text) {
-    let previousContentNode = DomWalker.findAdjacentContentNode(textNode, 'previous');
-    while (previousContentNode && this.visibilityDetector.shouldSkipSpacingAfterNode(previousContentNode)) {
-      previousContentNode = DomWalker.findAdjacentContentNode(previousContentNode, 'previous');
-    }
-    return previousContentNode !== null && !this.scanBetweenContentNodes(previousContentNode, textNode).blockEdgeBetween;
   }
 
   private findPreviousElementLastChar(textNode: Node) {
