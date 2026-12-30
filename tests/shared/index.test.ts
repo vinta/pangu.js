@@ -47,6 +47,54 @@ describe('Pangu', () => {
                        .toBe('2. 实际输出 CSV 文件表头：时间 | A | B | C | D | E……\n3. 基本功能是绘制出 A|B|C 等随时间的变化曲线（ csv 文件太多的时候用 EXCEL 绘制太麻烦）');
     });
 
+    // Synthetic input. The limit sits far from both sides: linear matching takes well under 100 ms on each line, slower matching takes over a second
+    describe('take linear time on a long run', () => {
+      const millisecondsToSpace = (text: string) => {
+        const startedAt = performance.now();
+        pangu.spaceText(text);
+        return performance.now() - startedAt;
+      };
+
+      it('punctuation and closing parentheses after a URL', () => {
+        expect(millisecondsToSpace('中https://a' + ')'.repeat(100_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中https://a' + '.'.repeat(100_000) + 'a')).toBeLessThan(500);
+        expect(millisecondsToSpace('中https://a' + '.)'.repeat(50_000))).toBeLessThan(500);
+      });
+
+      it('punctuation', () => {
+        expect(millisecondsToSpace('中' + ';'.repeat(100_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中' + '.'.repeat(100_000))).toBeLessThan(500);
+      });
+
+      it('unclosed tags', () => {
+        expect(millisecondsToSpace('中<a' + ' '.repeat(100_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中' + '<a '.repeat(100_000))).toBeLessThan(500);
+      });
+
+      it('letters and compound words', () => {
+        expect(millisecondsToSpace('中' + 'a'.repeat(100_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中 ' + 'a'.repeat(50_000) + '-' + 'a'.repeat(50_000) + '_')).toBeLessThan(500);
+        expect(millisecondsToSpace('中+' + 'a-b+'.repeat(25_000))).toBeLessThan(500);
+      });
+
+      it('file paths', () => {
+        expect(millisecondsToSpace('中 ' + '/home'.repeat(20_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中 ' + 'src/'.repeat(25_000))).toBeLessThan(500);
+      });
+
+      it('spaces after a quote or a bracket', () => {
+        // 3,000 spaces catch cubic matching, which already takes seconds there, and 30,000 catch quadratic matching
+        expect(millisecondsToSpace('中"' + ' '.repeat(3_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中”' + ' '.repeat(3_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中"' + ' '.repeat(30_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中”' + ' '.repeat(30_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中"a' + ' '.repeat(100_000) + 'a"')).toBeLessThan(500);
+        expect(millisecondsToSpace('中”a' + ' '.repeat(100_000) + 'a”')).toBeLessThan(500);
+        expect(millisecondsToSpace('中a(' + ' '.repeat(100_000))).toBeLessThan(500);
+        expect(millisecondsToSpace('中(a' + ' '.repeat(100_000) + 'a)')).toBeLessThan(500);
+      });
+    });
+
     it('space text is idempotent', () => {
       // Formatter contract: a second pass never changes the output, so format-then-check always passes
       for (const text of ['"字+"', '"字|"', '你好"字+"世界', '多行"字+"\n下行"字|"', '聽說Hadoop工程師睡不著的時候都會MapReduce羊']) {

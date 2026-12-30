@@ -6,6 +6,8 @@
 // S varies per rule, see the symbol sets below
 //
 // For more about Unicode blocks, see https://symbl.cc/en/unicode-table/
+//
+// Every rule must take linear time on a long line. A run that can fail starts matching only at its first character, hence lookbehinds like (?<!\.)
 
 // Unicode blocks. A name that ends in a carve-out marks a range that is deliberately smaller than its whole block, so widening it back to the block boundary is a wrong edit, not a tidy-up
 export const CJK_RADICALS_SUPPLEMENT = '\u2e80-\u2eff';
@@ -75,7 +77,7 @@ export const ANY_CJK = new RegExp(`[${CJK}]`);
 export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}])`, 'g');
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
-export const PUNCTUATION_CJK = new RegExp(`([!;,\\?]+)(?=[${CJK}])`, 'g');
+export const PUNCTUATION_CJK = new RegExp(`(?<![!;,\\?])([!;,\\?]+)(?=[${CJK}])`, 'g');
 // A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. A single quote after a colon usually
 // closes a string, so it opens only when CJK, a letter, or a digit follows it. The emoticon rules already handled frowns. See ADR 0038
 export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*"|'[${CJK}${AN}])`, 'g');
@@ -96,14 +98,15 @@ export const CJK_EMOTICON = new RegExp(`([${CJK}])(${EMOTICON})`, 'g');
 export const EMOTICON_CJK = new RegExp(`(${EMOTICON})([${CJK}])`, 'g');
 
 // Characters: . …
-export const DOTS_CJK = new RegExp(`([\\.]{2,}|\u2026)([${CJK}])`, 'g');
+export const DOTS_CJK = new RegExp(`((?<!\\.)[\\.]{2,}|\u2026)([${CJK}])`, 'g');
 
 // The quote class deliberately excludes ' because single quotes have their own rules
 export const CJK_QUOTE = new RegExp(`([${CJK}])([${QUOTES}])`, 'g');
 export const QUOTE_CJK = new RegExp(`([${QUOTES}])([${CJK}])`, 'g');
 // The content class is [\s\S] rather than . so a quoted segment that spans a line break still pairs with its own closing quote. HTML source wrapping puts newlines mid-sentence, and with . that
 // closing quote is unreachable, so the scan resyncs on the next quote, pairs closing-to-opening and strips the spaces outside the quotes instead of inside
-export const FIX_QUOTE_ANY_QUOTE = new RegExp(`([${QUOTES}]+)[ ]*([\\s\\S]+?)[ ]*([${QUOTES}]+)`, 'g');
+// The lookahead skips an opening quote that nothing closes
+export const FIX_QUOTE_ANY_QUOTE = new RegExp(`([${QUOTES}]+)(?=[^${QUOTES}]*?[${QUOTES}])[ ]*([\\s\\S]+?)(?:(?<! )[ ]+)?([${QUOTES}]+)`, 'g');
 // Curly quotes only: CJK_QUOTE, QUOTE_CJK, and FIX_QUOTE_ANY_QUOTE already handle straight quotes
 // Quote: ”
 export const QUOTE_AN = new RegExp(`([\u201d])([${AN}])`, 'g');
@@ -197,24 +200,30 @@ export const ANS_CJK_LEFT_BRACKET_ANY_RIGHT_BRACKET = new RegExp(`([${AN}${CJK}]
 // Quotes: “ ”
 export const LEFT_BRACKET_ANY_RIGHT_BRACKET_ANS_CJK = new RegExp(`([\u201c])([${AN}${CJK}\\-_ ]+)([\u201d])[ ]*([${AN}${CJK}])`, 'g');
 // Some input habits type both quotes of a pair as closing curly quotes (\u201d): the shape CJK\u201dCJK\u201d appears where CJK\u201cCJK\u201d was meant
-// A \u201d only opens a \u201d...\u201d pair when no unclosed \u201c precedes it on the line (the lookbehind), otherwise it closes that \u201c
+// A \u201d only opens a \u201d...\u201d pair when no unclosed \u201c precedes it on the line (the first lookbehind), otherwise it closes that \u201c
+// That lookbehind goes after the opener: before it, Safari scans back to the line start from every letter, digit, and CJK character, while V8 checks for the opener first
 // Runs after RIGHT_BRACKET_CJK, so the [ ]* after the opener strips the space that rule just added inside the pair
 // Not portable as a plain regex: the lookbehind is variable-length, which Python `re` and Go `regexp` reject. A port to those engines has to track the unclosed \u201c in code instead
 // Quotes: “ ”
-export const ANS_CJK_RIGHT_QUOTE_ANY_RIGHT_QUOTE = new RegExp(`([${AN}${CJK}])[ ]*(?<![\u201c][^\u201c\u201d\n]*)([\u201d])[ ]*([${AN}${CJK}\\-_ ]+?)[ ]*([\u201d])`, 'g');
+export const ANS_CJK_RIGHT_QUOTE_ANY_RIGHT_QUOTE = new RegExp(
+  `([${AN}${CJK}])[ ]*([\u201d])(?<![\u201c][^\u201c\u201d\n]*\u201d)(?=[${AN}${CJK}\\-_ ]+?\u201d)[ ]*([${AN}${CJK}\\-_ ]+?)(?:(?<! )[ ]+)?([\u201d])`,
+  'g',
+);
 
 // A bracket that is empty or holds one letter, one digit, or a Roman numeral stays tight (`foo()`, `O(n)`, `Fe(III)`). See ADR 0041
 // A dotted name keeps its call parenthesis tight (`Math.floor(x)`, `array.map(fn)`), a bare name does not (`foo (bar)`)
 // Not portable as a plain regex: the lookbehind is variable-length, which Python `re` and Go `regexp` reject. A port to those engines has to detect the preceding dot in code instead
-export const AN_LEFT_BRACKET = new RegExp(`([${AN}])(?<!\\.[${AN}]*)([${LEFT_BRACKETS_BASIC}])(?![ ]*(?:[${AN}]|[IVX]+)?[ ]*[${RIGHT_BRACKETS_BASIC}])`, 'g');
+export const AN_LEFT_BRACKET = new RegExp(`([${AN}])(?<!\\.[${AN}]*)([${LEFT_BRACKETS_BASIC}])(?![ ]*(?:(?:[${AN}]|[IVX]+)[ ]*)?[${RIGHT_BRACKETS_BASIC}])`, 'g');
 export const RIGHT_BRACKET_AN = new RegExp(`([${RIGHT_BRACKETS_BASIC}])([${AN}])`, 'g');
 
 export const CJK_UNIX_ABSOLUTE_FILE_PATH = new RegExp(`([${CJK}])(${UNIX_ABSOLUTE_FILE_PATH.source})`, 'g');
 export const CJK_UNIX_RELATIVE_FILE_PATH = new RegExp(`([${CJK}])(${UNIX_RELATIVE_FILE_PATH.source})`, 'g');
 export const CJK_WINDOWS_PATH = new RegExp(`([${CJK}])(${WINDOWS_FILE_PATH.source})`, 'g');
 
-export const UNIX_ABSOLUTE_FILE_PATH_SLASH_CJK = new RegExp(`(${UNIX_ABSOLUTE_FILE_PATH.source}/)([${CJK}])`, 'g');
-export const UNIX_RELATIVE_FILE_PATH_SLASH_CJK = new RegExp(`(${UNIX_RELATIVE_FILE_PATH.source}/)([${CJK}])`, 'g');
+// These two find a slash before CJK first and only then look back for the path. Matching from the path start would rescan the rest of a long path from every directory name in it
+// Not portable as a plain regex: the lookbehind is variable-length, which Python `re` and Go `regexp` reject
+export const UNIX_ABSOLUTE_FILE_PATH_SLASH_CJK = new RegExp(`(/)([${CJK}])(?<=${UNIX_ABSOLUTE_FILE_PATH.source}/[${CJK}])`, 'g');
+export const UNIX_RELATIVE_FILE_PATH_SLASH_CJK = new RegExp(`(/)([${CJK}])(?<=${UNIX_RELATIVE_FILE_PATH.source}/[${CJK}])`, 'g');
 
 export const CJK_ANS = new RegExp(`([${CJK}])(?![${SUPERSCRIPT_SUFFIXES}])([${ANS_CJK_AFTER}])(?<!${NAME_SUFFIX})`, 'g');
 export const ANS_CJK = new RegExp(`([${ANS_BEFORE_CJK}])([${CJK}])`, 'g');
@@ -242,7 +251,7 @@ export const HTML_TAG_MENTION_CJK = new RegExp(`(?<=\uE005)([${CJK}])`, 'g');
 // prose written tight after a URL stays tight. The body ends at the Private Use Area too, so a URL never swallows a placeholder. See ADR 0026
 export const HTTP_URL = /(?<![A-Za-z0-9])https?:\/\/[^\s<>"`\u3000-\u303f\uff00-\uffef\u2018\u2019\u201c\u201d\u2026\ue000-\uf8ff]+/g;
 // Trailing half-width punctuation and an unbalanced closing parenthesis belong to the prose, not the URL
-export const HTTP_URL_TRAILING_PUNCTUATION = /[.,;:!?'"]+$/;
+const HTTP_URL_TRAILING_PUNCTUATION = /[.,;:!?'"]/;
 export const CJK_HTTP_URL = new RegExp(`([${CJK}])(?=\uE00A)`, 'g');
 
 // Strip only literal spaces just inside each bracket pair. Keep author-supplied non-breaking spaces (ADR 0009)
@@ -334,7 +343,9 @@ export class Pangu {
       }
 
       // Hide every real tag behind a placeholder, so its attribute values stay as written. See ADR 0039
-      newText = newText.replace(HTML_TAG_PATTERN, (match) => {
+      // No tag ends after the last >, so stop there instead of scanning to the end of the text from every unclosed <a
+      const tagSearchEnd = newText.lastIndexOf('>') + 1;
+      const taggedText = newText.slice(0, tagSearchEnd).replace(HTML_TAG_PATTERN, (match) => {
         const bareTag = match.match(BARE_HTML_TAG);
         if (bareTag) {
           const tagName = bareTag[1]!.toLowerCase();
@@ -344,6 +355,7 @@ export class Pangu {
         }
         return htmlTagManager.store(match);
       });
+      newText = taggedText + newText.slice(tagSearchEnd);
     }
 
     // Middle dots go before the spacing rules, which would space a tight \u00b7 as ANS
@@ -398,7 +410,7 @@ export class Pangu {
 
     // Hyphen-joined alphanumeric runs that read as one name, for example state-of-the-art, GPT-4o, claude-4-opus. Qualifies when a part carries a lowercase letter, or when the hyphen joins an
     // all-letters part to an all-digits part (GPT-5), or a letters-plus-digits part to anything (GPT4o-mini). An all-uppercase pair like ABC-DEF does not qualify
-    const COMPOUND_WORD_PATTERN = /\b(?:[A-Za-z0-9]*[a-z][A-Za-z0-9]*-[A-Za-z0-9]+|[A-Za-z0-9]+-[A-Za-z0-9]*[a-z][A-Za-z0-9]*|[A-Za-z]+-[0-9]+|[A-Za-z]+[0-9]+-[A-Za-z0-9]+)(?:-[A-Za-z0-9]+)*\b/g;
+    const COMPOUND_WORD_PATTERN = /\b(?:[A-Z0-9]*[a-z][A-Za-z0-9]*-[A-Za-z0-9]+|[A-Za-z0-9]+-[A-Z0-9]*[a-z][A-Za-z0-9]*|[A-Za-z]+-[0-9]+|[A-Za-z]+[0-9]+-[A-Za-z0-9]+)(?:-[A-Za-z0-9]+)*\b/g;
 
     newText = newText.replace(COMPOUND_WORD_PATTERN, (match) => {
       return compoundWordManager.store(match);
@@ -420,8 +432,9 @@ export class Pangu {
         if (PLUS_CJK_CONTACT.test(line)) {
           line = line.replace(PLUS_SEPARATOR, (_match, offset: number) => {
             // Read through compound placeholders to recognize names such as non-Disney+ and foo-Apple TV+
-            // ponytail: mixed compounds and pluses rescan prefixes; use a single name lookup pass if long lines make this slow
-            if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(0, offset + 1)))) {
+            // No name contains a plus, so look back only as far as the previous one
+            const previousPlusEnd = line.lastIndexOf('+', offset - 1) + 1;
+            if (!NAME_SUFFIX_AT_END.test(compoundWordManager.restore(line.slice(previousPlusEnd, offset + 1)))) {
               return ' + ';
             }
             return CLOSING_AFTER_SUFFIX.test(line[offset + 1] ?? '') ? '+' : '+ ';
@@ -476,7 +489,7 @@ export class Pangu {
     newText = newText.replace(COPYRIGHT_DIGIT, '$1 $2');
 
     for (const { pattern, open, close } of BRACKET_PATTERNS) {
-      newText = newText.replace(pattern, (_match, inner: string) => `${open}${inner.replace(/^ +| +$/g, '')}${close}`);
+      newText = newText.replace(pattern, (_match, inner: string) => `${open}${inner.replace(/^ +|(?<! ) +$/g, '')}${close}`);
     }
 
     // Runs while tags are still hidden, so CJK before a URL inside an attribute value stays as written
@@ -498,16 +511,18 @@ export class Pangu {
   }
 
   private trimHttpUrl(url: string) {
-    // Count once: a content script sees attacker text, and recounting per pass is quadratic on a long run of closing parentheses
+    // Count once and slice once: a content script sees attacker text, and rescanning the URL per trimmed character is quadratic on a long run
     let unbalancedClosingParentheses = (url.match(/\)/g) ?? []).length - (url.match(/\(/g) ?? []).length;
-    for (;;) {
-      url = url.replace(HTTP_URL_TRAILING_PUNCTUATION, '');
-      if (!url.endsWith(')') || unbalancedClosingParentheses <= 0) {
-        return url;
+    let end = url.length;
+    for (; end > 0; end--) {
+      const character = url[end - 1]!;
+      if (character === ')' && unbalancedClosingParentheses > 0) {
+        unbalancedClosingParentheses--;
+      } else if (!HTTP_URL_TRAILING_PUNCTUATION.test(character)) {
+        break;
       }
-      unbalancedClosingParentheses--;
-      url = url.slice(0, -1);
     }
+    return url.slice(0, end);
   }
 }
 

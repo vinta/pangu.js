@@ -33,4 +33,16 @@ test.describe('Browser UMD imports', () => {
 
     expect(result.spaced).toBe('Hello 世界');
   });
+
+  // Browser regex engines differ, so the timing tests in tests/shared/ cannot catch a rule that is slow only in Safari. Synthetic input
+  test('take linear time on a long line', async ({ page }) => {
+    const milliseconds = await page.evaluate(() => {
+      const startedAt = performance.now();
+      pangu.spaceText('中'.repeat(100_000));
+      pangu.spaceText('中' + 'a'.repeat(100_000));
+      return performance.now() - startedAt;
+    });
+
+    expect(milliseconds).toBeLessThan(3000);
+  });
 });
