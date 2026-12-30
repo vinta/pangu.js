@@ -242,34 +242,29 @@ export class BrowserPangu extends Pangu {
   private applyTextNodeSpacing(textNode: Text, unsettledTextNodes: UnsettledTextNode[]) {
     // A node the rules space again no longer holds a late fix
     this.lateFixedTextNodes.delete(textNode);
-    const textNodeSpacingDecisions = decideTextNodeSpacing({
+    const textNodeSpacingDecision = decideTextNodeSpacing({
       text: textNode.data,
       previousElementLastChar: this.findPreviousElementLastChar(textNode),
-      precedingNodeHidden: () => this.visibilityDetector.shouldSkipSpacingBeforeNode(textNode),
     });
 
-    for (const textNodeSpacingDecision of textNodeSpacingDecisions) {
-      switch (textNodeSpacingDecision) {
-        case 'trim-leading-space':
-          textNode.data = textNode.data.substring(1);
-          this.lastWrittenData.set(textNode, textNode.data);
-          break;
-        case 'prepend-space':
-          textNode.data = ` ${textNode.data}`;
-          this.lastWrittenData.set(textNode, textNode.data);
-          break;
-        case 'apply-text-spacing': {
-          if (this.onTextNodesSettled) {
-            unsettledTextNodes.push({ node: textNode, unspaced: textNode.data });
-          }
-          const newText = this.spaceText(textNode.data);
-          if (textNode.data !== newText) {
-            textNode.data = newText;
-            this.lastWrittenData.set(textNode, textNode.data);
-          }
-          break;
+    switch (textNodeSpacingDecision) {
+      case 'prepend-space':
+        textNode.data = ` ${textNode.data}`;
+        this.lastWrittenData.set(textNode, textNode.data);
+        break;
+      case 'apply-text-spacing': {
+        if (this.onTextNodesSettled) {
+          unsettledTextNodes.push({ node: textNode, unspaced: textNode.data });
         }
+        const newText = this.spaceText(textNode.data);
+        if (textNode.data !== newText) {
+          textNode.data = newText;
+          this.lastWrittenData.set(textNode, textNode.data);
+        }
+        break;
       }
+      case 'none':
+        break;
     }
   }
 
