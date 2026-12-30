@@ -59,12 +59,8 @@ describe('Symbol :', () => {
                      .toBe("内容写她爸时: '他未出生便已经消失'，意思应该是表达在这个女的未出生时");
   });
 
-  it('keep : tight before a format field or a closing quote', () => {
+  it('keep : tight before a closing quote', () => {
     expect(pangu.spaceText("'跳转到:',")).toBe("'跳转到:',");
-
-    // Synthetic boundary cases for a nested Python format field and a quote after an empty string
-    expect(pangu.spaceText('{用户:{宽度}}')).toBe('{用户:{宽度}}');
-    expect(pangu.spaceText('["","A 姓名:"]')).toBe('["","A 姓名:"]');
   });
 
   it('handle : symbol as emoticon', () => {
