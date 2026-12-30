@@ -71,12 +71,12 @@ describe("Symbol ' '", () => {
   });
 
   it("handle ' symbols as apostrophe", () => {
-    expect(pangu.spaceText("陳怡君 likes 林家豪's status.")).toBe("陳怡君 likes 林家豪's status.");
+    expect(pangu.spaceText("陳上進 likes 林家豪's status.")).toBe("陳上進 likes 林家豪's status.");
 
     // Synthetic boundary case: a possessive does not open a quotation
     // prettier-ignore
-    expect(pangu.spaceText("陳怡君 likes 林家豪's status. 子期曰：'善哉乎鼓琴，巍巍乎若泰山！'"))
-                     .toBe("陳怡君 likes 林家豪's status. 子期曰：'善哉乎鼓琴，巍巍乎若泰山！'");
+    expect(pangu.spaceText("陳上進 likes 林家豪's status. 子期曰：'善哉乎鼓琴，巍巍乎若泰山！'"))
+                     .toBe("陳上進 likes 林家豪's status. 子期曰：'善哉乎鼓琴，巍巍乎若泰山！'");
   });
 
   it("handle ' symbols as arcminutes or primes", () => {

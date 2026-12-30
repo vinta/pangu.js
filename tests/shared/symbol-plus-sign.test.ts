@@ -6,8 +6,8 @@ const pangu = new Pangu();
 describe('Symbol +', () => {
   it('handle + symbol as operator', () => {
     expect(pangu.spaceText('前面+後面')).toBe('前面 + 後面');
-    expect(pangu.spaceText('陳怡君+Vinta')).toBe('陳怡君 + Vinta');
-    expect(pangu.spaceText('Vinta+陳怡君')).toBe('Vinta + 陳怡君');
+    expect(pangu.spaceText('陳上進+Vinta')).toBe('陳上進 + Vinta');
+    expect(pangu.spaceText('Vinta+陳上進')).toBe('Vinta + 陳上進');
     expect(pangu.spaceText('你+我=我們')).toBe('你 + 我 = 我們');
     expect(pangu.spaceText('Switch+健身環套組')).toBe('Switch + 健身環套組');
     expect(pangu.spaceText('MacBook Air M2+滑鼠組合')).toBe('MacBook Air M2 + 滑鼠組合');
@@ -15,8 +15,8 @@ describe('Symbol +', () => {
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 + 後面')).toBe('前面 + 後面');
     expect(pangu.spaceText('Vinta + Abc123')).toBe('Vinta + Abc123');
-    expect(pangu.spaceText('Vinta + 陳怡君')).toBe('Vinta + 陳怡君');
-    expect(pangu.spaceText('陳怡君 + Vinta')).toBe('陳怡君 + Vinta');
+    expect(pangu.spaceText('Vinta + 陳上進')).toBe('Vinta + 陳上進');
+    expect(pangu.spaceText('陳上進 + Vinta')).toBe('陳上進 + Vinta');
     expect(pangu.spaceText('得到一個 A + B 的結果')).toBe('得到一個 A + B 的結果');
   });
 
@@ -25,7 +25,7 @@ describe('Symbol +', () => {
     expect(pangu.spaceText('Switch OLED+健身環+保護貼')).toBe('Switch OLED + 健身環 + 保護貼');
 
     // Plus reading runs before the operator rules, so a CJK+A contact flips the line's later joiners too; a line with no contact keeps them
-    expect(pangu.spaceText('陳怡君+Vinta+Abc123')).toBe('陳怡君 + Vinta + Abc123');
+    expect(pangu.spaceText('陳上進+Vinta+Abc123')).toBe('陳上進 + Vinta + Abc123');
     expect(pangu.spaceText('HiNet光世代+MOD+Wi-Fi全屋通')).toBe('HiNet 光世代 + MOD + Wi-Fi 全屋通');
     expect(pangu.spaceText('套餐含MOD+Netflix+Disney')).toBe('套餐含 MOD+Netflix+Disney');
 
