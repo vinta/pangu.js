@@ -28,7 +28,7 @@
 ## Spacing Rules
 
 - First check that the problem exists, before you review a fix, prototype, or write tests. An issue or a PR is a claim, even when the user filed it. Report these, recommend going on or closing it, and stop until the user decides:
-  - Who hit it on real text, with a link. "Nobody" is an answer.
+  - Who hit it on real text, with a link. Search open and closed issues and PRs in `vinta/pangu.js`, `vinta/pangu.py`, and `vinta/pangu` (pangu.go) first: a closed one can hold the count, the decision, and a working fix. "Nobody" is an answer.
   - Whether the input is supported. Web pages and plain text are; Markdown and source code are not.
   - How many times it happens in text that spacing reaches, over about 50 zh.wikipedia pages and 100 forum posts, next to how many times the same shape sits in an ignored element. Quote every hit when there are few.
   - When nobody hit it and the hits are few, recommend closing it, unless one short condition looks enough to fix them and make nothing worse. The bracket rule for #362 went through three versions, an ADR, and a PR before this count. One condition then fixed 17 places in 45,683 text nodes.
