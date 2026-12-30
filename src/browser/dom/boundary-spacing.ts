@@ -1,9 +1,10 @@
 import { ANY_CJK, pangu } from '../../shared/index.js';
+import type { ColonQuote } from './colon-quote.js';
 
 const QUOTE = /["\u201c\u201d]/;
 
 // Where the space goes at the boundary between two adjacent content nodes
-export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
+export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element' | 'space-before-current-quote';
 
 // What a single text node needs before its boundaries are considered
 export type TextNodeSpacingDecision = 'none' | 'prepend-space' | 'apply-text-spacing';
@@ -33,6 +34,7 @@ export interface BoundarySpacingContext {
   inGridOrFlexContainer: () => boolean;
   // A code element on one side has its own margin on the side facing the text node on the other side
   codeElementMarginBetween: () => boolean;
+  colonQuote?: ColonQuote | null;
 }
 
 export interface TextNodeSpacingContext {
@@ -40,7 +42,16 @@ export interface TextNodeSpacingContext {
   previousElementLastChar: string | null;
 }
 
-export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingContext) {
+export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingContext): BoundarySpacingDecision {
+  const decision = decideBoundarySpacingAction(boundarySpacingContext);
+  const colonQuote = boundarySpacingContext.colonQuote;
+  if (decision !== 'none' && colonQuote?.reading === 'opening' && colonQuote.insideCurrent) {
+    return 'space-before-current-quote';
+  }
+  return decision;
+}
+
+function decideBoundarySpacingAction(boundarySpacingContext: BoundarySpacingContext): BoundarySpacingDecision {
   if (boundarySpacingContext.currentEndsWithSpace || boundarySpacingContext.nextStartsWithSpace || boundarySpacingContext.whitespaceBetween || boundarySpacingContext.spaceLikeBetween) {
     return 'none';
   }
@@ -49,7 +60,16 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
     return 'none';
   }
 
-  if (!needsBoundarySpace(boundarySpacingContext.currentTail, boundarySpacingContext.nextFirst)) {
+  const colonQuote = boundarySpacingContext.colonQuote;
+  let needsSpace: boolean;
+  if (colonQuote?.reading === 'opening') {
+    needsSpace = !colonQuote.spaced;
+  } else if (colonQuote?.reading === 'closing' && !colonQuote.insideCurrent) {
+    needsSpace = false;
+  } else {
+    needsSpace = needsBoundarySpace(boundarySpacingContext.currentTail, boundarySpacingContext.nextFirst);
+  }
+  if (!needsSpace) {
     return 'none';
   }
 

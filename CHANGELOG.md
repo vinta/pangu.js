@@ -4,8 +4,11 @@
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
+- `spacePage()` 會在 `CJK:` 和跨元素的引號之間加空格，`CJK:"<a>CJK</a>"` 會變成 `CJK: "<a>CJK</a>"`，單引號 `CJK:'<a>CJK</a>'` 會變成 `CJK: '<a>CJK</a>'`，引號內不會加空格 ([#383](https://github.com/vinta/pangu.js/issues/383))
+  - 結尾的引號仍緊貼冒號，`'CJK:'<b>CJK</b>` 會變成 `'CJK:'<b> CJK</b>`，本來會變成 `'CJK: '<b> CJK</b>`
+
 - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361) by [@fernandomenuk](https://github.com/fernandomenuk))
-  - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
+  - `CJK:"CJK"` 會變成 `CJK: "CJK"`
   - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
 - `CJK:'CJK'` 會變成 `CJK: 'CJK'` ([#370](https://github.com/vinta/pangu.js/issues/370)、[#372](https://github.com/vinta/pangu.js/pull/372) by [@anhnt256](https://github.com/anhnt256))
   - `'CJK:'` 會維持原樣，本來會變成 `' CJK:'`

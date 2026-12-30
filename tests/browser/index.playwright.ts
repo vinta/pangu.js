@@ -1132,6 +1132,7 @@ test.describe('BrowserPangu', () => {
       const html =
         '<ruby>赫<rp>(</rp><rt>hè</rt><rp>)</rp></ruby><ruby>蹏<rp>(</rp><rt>tí</rt><rp>)</rp></ruby>是专为中文网页内容设计的排版样式增强。';
       await page.setContent(`<p>${html}</p>`);
+      await page.setContent(`<p>${html}</p>`);
       await page.evaluate(() => {
         pangu.spaceNode(document.body);
       });
@@ -1733,8 +1734,7 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#label').innerHTML()).toBe('"<strong>姓名:</strong>"');
     });
 
-    // FIXME: The link hides the closing double quote from the text node, so the colon stays tight. See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
+    test('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
       await page.setContent('<p id="quotation">請更正:"<a>淞滬會戰</a>"於1932年8月13日爆發</p>');
 
       await page.evaluate(() => pangu.spacePage());
@@ -1742,14 +1742,53 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#quotation').innerHTML()).toBe('請更正: "<a>淞滬會戰</a>" 於 1932 年 8 月 13 日爆發');
     });
 
-    // FIXME: A single quote before a link gets a space after it, because the boundary guard for a quote next to CJK does not cover single quotes. Covering them alone would leave the colon tight.
-    // See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should not add a space inside a single-quoted link', async ({ page }) => {
+    test('should not add a space inside a single-quoted link', async ({ page }) => {
       await page.setContent(`<p id="quotation">内容写她爸时:'<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时</p>`);
 
       await page.evaluate(() => pangu.spacePage());
 
       expect(await page.locator('#quotation').innerHTML()).toBe(`内容写她爸时: '<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时`);
+    });
+
+    test('should space a colon before an opening quotation across elements and keep closing quotations tight', async ({ page }) => {
+      const cases = [
+        {
+          html: '我覺得以維基百科:"<a>自由的百科全書</a>" 精神來看',
+          expected: '我覺得以維基百科: "<a>自由的百科全書</a>" 精神來看',
+        },
+        {
+          html: '我覺得以維基百科:<a>"自由的百科全書"</a> 精神來看',
+          expected: '我覺得以維基百科: <a>"自由的百科全書"</a> 精神來看',
+        },
+        {
+          html: "内容写她爸时:<a>'他未出生便已经消失'</a>，意思应该是表达在这个女的未出生时",
+          expected: "内容写她爸时: <a>'他未出生便已经消失'</a>，意思应该是表达在这个女的未出生时",
+        },
+        {
+          html: '"<strong>姓名:</strong>"',
+          expected: '"<strong>姓名:</strong>"',
+        },
+        {
+          html: "'姓名:'<b>自由的百科全書</b>",
+          expected: "'姓名:'<b> 自由的百科全書</b>",
+        },
+        {
+          html: "'姓名:'<b>React</b>",
+          expected: "'姓名:'<b>React</b>",
+        },
+        {
+          html: '请更正:"<a>淞滬會戰</a>',
+          expected: '请更正:"<a>淞滬會戰</a>',
+        },
+      ];
+      await page.setContent(cases.map(({ html }, index) => '<div id="case-' + index + '">' + html + '</div>').join(''));
+      await page.evaluate(() => pangu.spacePage());
+      for (const [index, { expected }] of cases.entries()) {
+        expect(await page.locator('#case-' + index).innerHTML()).toBe(expected);
+      }
+      const firstPass = await page.locator('body').innerHTML();
+      await page.evaluate(() => pangu.spacePage());
+      expect(await page.locator('body').innerHTML()).toBe(firstPass);
     });
 
     // FIXME: The link hides the closing parenthesis from the text node, so the colon and parenthesis read as a frown. See ADR 0036

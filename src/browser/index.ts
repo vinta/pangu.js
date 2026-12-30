@@ -1,5 +1,6 @@
 import { NAME_SUFFIX_AT_END, Pangu } from '../shared/index.js';
 import { decideBoundarySpacing, decideTextNodeSpacing, respaceCurrentTail } from './dom/boundary-spacing.js';
+import { readColonQuote } from './dom/colon-quote.js';
 import { DomWalker } from './dom/dom-walker.js';
 import { VisibilityDetector } from './dom/visibility-detector.js';
 import { TaskQueue, TaskScheduler, type TaskSchedulerConfig } from './scheduling/task-scheduler.js';
@@ -167,7 +168,9 @@ export class BrowserPangu extends Pangu {
           currentContentNode instanceof Text ? (currentContentNode.data.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{3,}[+-]$/)?.[0] ?? currentContentNode.data.slice(-3)) : BrowserPangu.codeElementJunctionText;
         const nextFirst = nextContentNode instanceof Text ? nextContentNode.data.slice(0, 1) : BrowserPangu.codeElementJunctionText;
 
+        const colonQuote = readColonQuote(currentContentNode, nextContentNode);
         const boundarySpacingDecision = decideBoundarySpacing({
+          colonQuote,
           currentTail,
           nextFirst,
           currentEndsWithSpace: BrowserPangu.trailingWhitespace.test(currentContentNode.textContent),
@@ -188,7 +191,7 @@ export class BrowserPangu extends Pangu {
 
         // A junction space can come with a second space that belongs inside the current text node's tail (CJK/ + CJK reads CJK / CJK): write the respaced tail back before placing the junction space
         // Full-node spacing already preserved listed suffixes; a truncated tail can split them again
-        if (boundarySpacingDecision !== 'none' && currentContentNode instanceof Text && !this.holdsLateFix(currentContentNode) && !NAME_SUFFIX_AT_END.test(currentContentNode.data)) {
+        if (!colonQuote && boundarySpacingDecision !== 'none' && currentContentNode instanceof Text && !this.holdsLateFix(currentContentNode) && !NAME_SUFFIX_AT_END.test(currentContentNode.data)) {
           const respacedTail = respaceCurrentTail(currentTail, nextFirst);
           if (respacedTail !== null) {
             currentContentNode.data = currentContentNode.data.slice(0, currentContentNode.data.length - currentTail.length) + respacedTail;
@@ -211,6 +214,13 @@ export class BrowserPangu extends Pangu {
             break;
           case 'insert-element':
             this.insertPanguElement(nextBoundaryNode);
+            break;
+          case 'space-before-current-quote':
+            if (currentContentNode instanceof Text) {
+              const data = currentContentNode.data;
+              currentContentNode.data = data.slice(0, -1) + ' ' + data.slice(-1);
+              this.lastWrittenData.set(currentContentNode, currentContentNode.data);
+            }
             break;
           case 'none':
             break;

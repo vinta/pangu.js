@@ -29,3 +29,7 @@ Alternatives rejected:
 - The spacing around a single-quoted quotation is in [ADR 0040](0040-single-quotes-pair-into-quotations.md).
 - `CJK_COLON_OPENER` joins the shared entry's exports.
 - Glossary: the punctuation entry gains the colon, and the emoticon entry's parenthetical is spaced.
+
+## Update
+
+[pangu.js#383](https://github.com/vinta/pangu.js/issues/383): on a page, boundary spacing pairs straight quotes across the content nodes of a block. When the quote next to a colon opens a paired quotation, the colon gets a trailing space and the inside of the quotation stays tight. When that quote closes a quotation, the colon stays tight.
