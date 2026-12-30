@@ -6,14 +6,14 @@ const pangu = new Pangu();
 describe('Symbol &', () => {
   it('handle & symbol as operator', () => {
     expect(pangu.spaceText('前面&後面')).toBe('前面 & 後面');
-    expect(pangu.spaceText('Vinta&陳上進')).toBe('Vinta & 陳上進');
-    expect(pangu.spaceText('陳上進&Vinta')).toBe('陳上進 & Vinta');
+    expect(pangu.spaceText('Vinta&陳怡君')).toBe('Vinta & 陳怡君');
+    expect(pangu.spaceText('陳怡君&Vinta')).toBe('陳怡君 & Vinta');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 & 後面')).toBe('前面 & 後面');
     expect(pangu.spaceText('Vinta & Abc123')).toBe('Vinta & Abc123');
-    expect(pangu.spaceText('Vinta & 陳上進')).toBe('Vinta & 陳上進');
-    expect(pangu.spaceText('陳上進 & Vinta')).toBe('陳上進 & Vinta');
+    expect(pangu.spaceText('Vinta & 陳怡君')).toBe('Vinta & 陳怡君');
+    expect(pangu.spaceText('陳怡君 & Vinta')).toBe('陳怡君 & Vinta');
     expect(pangu.spaceText('得到一個 A & B 的結果')).toBe('得到一個 A & B 的結果');
   });
 

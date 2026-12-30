@@ -16,8 +16,8 @@ describe('Symbol /', () => {
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 / 後面')).toBe('前面 / 後面');
     expect(pangu.spaceText('Vinta / Abc123')).toBe('Vinta / Abc123');
-    expect(pangu.spaceText('Abc123 / 陳上進')).toBe('Abc123 / 陳上進');
-    expect(pangu.spaceText('陳上進 / Abc123')).toBe('陳上進 / Abc123');
+    expect(pangu.spaceText('Abc123 / 陳怡君')).toBe('Abc123 / 陳怡君');
+    expect(pangu.spaceText('陳怡君 / Abc123')).toBe('陳怡君 / Abc123');
     expect(pangu.spaceText('得到一個 A / B 的結果')).toBe('得到一個 A / B 的結果');
     expect(pangu.spaceText('好人 / bad guy')).toBe('好人 / bad guy');
     expect(pangu.spaceText('吃apple / banana')).toBe('吃 apple / banana');
@@ -36,29 +36,29 @@ describe('Symbol /', () => {
   });
 
   it('handle / symbol as list', () => {
-    expect(pangu.spaceText('陳上進/貓咪/Abc123')).toBe('陳上進/貓咪/Abc123');
-    expect(pangu.spaceText('陳上進/Abc123/貓咪')).toBe('陳上進/Abc123/貓咪');
+    expect(pangu.spaceText('陳怡君/貓咪/Abc123')).toBe('陳怡君/貓咪/Abc123');
+    expect(pangu.spaceText('陳怡君/Abc123/貓咪')).toBe('陳怡君/Abc123/貓咪');
     expect(pangu.spaceText('Abc123/Vinta/貓咪')).toBe('Abc123/Vinta/貓咪');
-    expect(pangu.spaceText('Abc123/陳上進/貓咪')).toBe('Abc123/陳上進/貓咪');
+    expect(pangu.spaceText('Abc123/陳怡君/貓咪')).toBe('Abc123/陳怡君/貓咪');
     expect(pangu.spaceText('日期是2024/01/22的早上')).toBe('日期是 2024/01/22 的早上');
 
     // prettier-ignore
-    expect(pangu.spaceText("8964/3★集會所接待員/克隆·麻煩大師/手卷師傅（已退休）/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS編號在banner裡/discord:史單力#3230"))
-                     .toBe("8964/3★集會所接待員/克隆・麻煩大師/手卷師傅（已退休）/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS 編號在 banner 裡/discord: 史單力 #3230");
+    expect(pangu.spaceText("8964/3★集會所接待員/克隆·麻煩大師/手卷師傅（已退休）/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS編號在banner裡/discord:林小明#1234"))
+                     .toBe("8964/3★集會所接待員/克隆・麻煩大師/手卷師傅（已退休）/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS 編號在 banner 裡/discord: 林小明 #1234");
 
     // prettier-ignore
-    expect(pangu.spaceText("8964/3★集會所接待員/克隆·麻煩大師/手卷師傅(已退休)/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS編號在banner裡/discord:史單力#3230"))
-                     .toBe("8964/3★集會所接待員/克隆・麻煩大師/手卷師傅 (已退休)/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS 編號在 banner 裡/discord: 史單力 #3230");
+    expect(pangu.spaceText("8964/3★集會所接待員/克隆·麻煩大師/手卷師傅(已退休)/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS編號在banner裡/discord:林小明#1234"))
+                     .toBe("8964/3★集會所接待員/克隆・麻煩大師/手卷師傅 (已退休)/主程式毀滅者/dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/NS 編號在 banner 裡/discord: 林小明 #1234");
 
     // prettier-ignore
     expect(pangu.spaceText("after 80'/气象工作者/不苟同/关注abc天气变化/向往123自由/热爱科学、互联网、编程Node.js Web C++ Julia Python"))
                      .toBe("after 80'/气象工作者/不苟同/关注 abc 天气变化/向往 123 自由/热爱科学、互联网、编程 Node.js Web C++ Julia Python");
 
     // DO NOT change if already spacing
-    expect(pangu.spaceText('陳上進 / 貓咪 / Abc123')).toBe('陳上進 / 貓咪 / Abc123');
-    expect(pangu.spaceText('陳上進 / Abc123 / 貓咪')).toBe('陳上進 / Abc123 / 貓咪');
+    expect(pangu.spaceText('陳怡君 / 貓咪 / Abc123')).toBe('陳怡君 / 貓咪 / Abc123');
+    expect(pangu.spaceText('陳怡君 / Abc123 / 貓咪')).toBe('陳怡君 / Abc123 / 貓咪');
     expect(pangu.spaceText('Abc123 / Vinta / 貓咪')).toBe('Abc123 / Vinta / 貓咪');
-    expect(pangu.spaceText('Abc123 / 陳上進 / 貓咪')).toBe('Abc123 / 陳上進 / 貓咪');
+    expect(pangu.spaceText('Abc123 / 陳怡君 / 貓咪')).toBe('Abc123 / 陳怡君 / 貓咪');
 
     // prettier-ignore
     expect(pangu.spaceText('2016-12-26(奇幻电影节) / 2017-01-20(美国) / 詹姆斯麦卡沃伊'))

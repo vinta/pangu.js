@@ -8,10 +8,10 @@ describe('Symbol |', () => {
     expect(pangu.spaceText('前面|後面')).toBe('前面 | 後面');
     expect(pangu.spaceText('Vinta|貓咪')).toBe('Vinta | 貓咪');
     expect(pangu.spaceText('貓咪|Vinta')).toBe('貓咪 | Vinta');
-    expect(pangu.spaceText('陳上進|貓咪|Abc123')).toBe('陳上進 | 貓咪 | Abc123');
-    expect(pangu.spaceText('陳上進|Abc123|貓咪')).toBe('陳上進 | Abc123 | 貓咪');
+    expect(pangu.spaceText('陳怡君|貓咪|Abc123')).toBe('陳怡君 | 貓咪 | Abc123');
+    expect(pangu.spaceText('陳怡君|Abc123|貓咪')).toBe('陳怡君 | Abc123 | 貓咪');
     expect(pangu.spaceText('Abc123|Vinta|貓咪')).toBe('Abc123 | Vinta | 貓咪');
-    expect(pangu.spaceText('Abc123|陳上進|貓咪')).toBe('Abc123 | 陳上進 | 貓咪');
+    expect(pangu.spaceText('Abc123|陳怡君|貓咪')).toBe('Abc123 | 陳怡君 | 貓咪');
     expect(pangu.spaceText('作詞|林夕')).toBe('作詞 | 林夕');
     expect(pangu.spaceText('文|張三 圖|李四')).toBe('文 | 張三 圖 | 李四');
     expect(pangu.spaceText('支援的 Apple TV 型號|Disney+ 幫助中心|TW')).toBe('支援的 Apple TV 型號 | Disney+ 幫助中心 | TW');
@@ -20,10 +20,10 @@ describe('Symbol |', () => {
     expect(pangu.spaceText('前面 | 後面')).toBe('前面 | 後面');
     expect(pangu.spaceText('Vinta | Abc123')).toBe('Vinta | Abc123');
     expect(pangu.spaceText('Vinta | Abc123 | Kitten')).toBe('Vinta | Abc123 | Kitten');
-    expect(pangu.spaceText('陳上進 | 貓咪 | Abc123')).toBe('陳上進 | 貓咪 | Abc123');
-    expect(pangu.spaceText('陳上進 | Abc123 | 貓咪')).toBe('陳上進 | Abc123 | 貓咪');
+    expect(pangu.spaceText('陳怡君 | 貓咪 | Abc123')).toBe('陳怡君 | 貓咪 | Abc123');
+    expect(pangu.spaceText('陳怡君 | Abc123 | 貓咪')).toBe('陳怡君 | Abc123 | 貓咪');
     expect(pangu.spaceText('Abc123 | Vinta | 貓咪')).toBe('Abc123 | Vinta | 貓咪');
-    expect(pangu.spaceText('Abc123 | 陳上進 | 貓咪')).toBe('Abc123 | 陳上進 | 貓咪');
+    expect(pangu.spaceText('Abc123 | 陳怡君 | 貓咪')).toBe('Abc123 | 陳怡君 | 貓咪');
   });
 
   it('handle | symbol as joiner token', () => {

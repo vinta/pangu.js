@@ -9,7 +9,7 @@ The decision:
 1. **Two single quotes on one line make a quotation, whatever it holds.** The quotes stay tight on the inside and get a space on the outside where they touch CJK, like double quotes. `都是'髒雪球'的例子` reads `都是 '髒雪球' 的例子`, and `意為'終結，結論'。` reads `意為 '終結，結論'。`.
 2. **A quote right after a letter or digit never opens a quotation.** `北緯38°51'和41°18'` reads `北緯 38°51' 和 41°18'`, and `以3'端至5'端的方向` reads `以 3' 端至 5' 端的方向`.
 3. **The exception is the prefix of a string literal that holds only CJK**: `u`, `U`, or `N`. `u'縣市長'` in Python and `N'张三'` in SQL stay as written.
-4. **A possessive never opens a quotation, and it has no letter or digit after its `s`.** `林依諾's` is a possessive, and `請問這是'some personal's claim'` opens a quotation.
+4. **A possessive never opens a quotation, and it has no letter or digit after its `s`.** `林家豪's` is a possessive, and `請問這是'some personal's claim'` opens a quotation.
 
 We measured it on 275 zh.wikipedia pages that have a single quote next to CJK. Dropping the CJK-only protection added 433 spaces outside quotations and removed none. It also stopped reading the CJK between two quotations as a quotation, as in `條目'Antichrist'的章節'History'的部份`.
 
