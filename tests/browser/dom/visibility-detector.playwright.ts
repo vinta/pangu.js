@@ -94,8 +94,8 @@ test.describe('Visibility Detector', () => {
     expect(result.startsWithSpace).toBe(false); // No unwanted space
   });
 
-  test('trim a leading space after a hidden element or text node, stopping at a comment', async ({ page }) => {
-    await page.setContent('<p><span hidden>A</span><b><em> 甲</em></b></p><p><span hidden>B</span><!-- gap --><b><em> 乙</em></b></p><p hidden>C<em> 丙</em></p>');
+  test('add no space after a hidden element or text node, stopping at a comment', async ({ page }) => {
+    await page.setContent('<p><span hidden>A</span><b><em>甲</em></b></p><p><span hidden>B</span><!-- gap --><b><em>乙</em></b></p><p hidden>C<em>丙</em></p>');
 
     const texts = await page.evaluate(() => {
       pangu.spacePage();
@@ -103,6 +103,32 @@ test.describe('Visibility Detector', () => {
     });
 
     expect(texts).toEqual(['甲', ' 乙', '丙']);
+  });
+
+  test('keep a leading space after a hidden element', async ({ page }) => {
+    await page.setContent(
+      '<p>Read<span hidden>(opens in a new tab)</span> more</p><p>價格 100<span hidden>元</span><span hidden>起</span><b> per month</b></p><p>Hello<script>1</script> 世界</p><p><span class="no-pangu-spacing">Read</span><span hidden>(opens in a new tab)</span> more</p><div><div>標題</div><span hidden>D</span><b> 內容</b></div>',
+    );
+
+    const texts = await page.evaluate(() => {
+      pangu.spacePage();
+      return [...Array.from(document.querySelectorAll('p'), (element) => element.innerText), document.querySelector('div > b')!.textContent];
+    });
+
+    expect(texts).toEqual(['Read more', '價格 100 per month', 'Hello 世界', 'Read more', ' 內容']);
+  });
+
+  test('keep the space after hidden Wikipedia template markup', async ({ page }) => {
+    await page.setContent(
+      '<p>the name <i>Ryūkyū</i><link rel="mw:PageProp/Category" href="./Category:Articles_containing_Japanese-language_text"> is the Japanese form of</p><p>As of 2024,<sup style="display: none"><a>[update]</a></sup> there are a total of</p>',
+    );
+
+    const texts = await page.evaluate(() => {
+      pangu.spacePage();
+      return Array.from(document.querySelectorAll('p'), (element) => element.innerText);
+    });
+
+    expect(texts).toEqual(['the name Ryūkyū is the Japanese form of', 'As of 2024, there are a total of']);
   });
 
   test('skip spacing before a link when either side has a hidden ancestor', async ({ page }) => {

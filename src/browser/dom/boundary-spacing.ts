@@ -6,7 +6,7 @@ const QUOTE = /["\u201c\u201d]/;
 export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
 
 // What a single text node needs before its boundaries are considered
-export type TextNodeSpacingDecision = 'trim-leading-space' | 'prepend-space' | 'apply-text-spacing';
+export type TextNodeSpacingDecision = 'none' | 'prepend-space' | 'apply-text-spacing';
 
 export interface BoundarySpacingContext {
   // The last three characters, or a whole ASCII word ending in + or -, so a sliced word cannot look like a listed suffix
@@ -38,9 +38,6 @@ export interface BoundarySpacingContext {
 export interface TextNodeSpacingContext {
   text: string;
   previousElementLastChar: string | null;
-  // Reads computed styles, so it is supplied lazily and only consulted when
-  // the text node starts with a space
-  precedingNodeHidden: () => boolean;
 }
 
 export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingContext) {
@@ -91,25 +88,11 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
   return 'insert-element';
 }
 
-export function decideTextNodeSpacing(textNodeSpacingContext: TextNodeSpacingContext) {
-  const textNodeSpacingDecisions: TextNodeSpacingDecision[] = [];
-
-  // The standalone quote rule reads the text left by the trim rule
-  let { text } = textNodeSpacingContext;
-  if (text.startsWith(' ') && textNodeSpacingContext.precedingNodeHidden()) {
-    textNodeSpacingDecisions.push('trim-leading-space');
-    text = text.substring(1);
+export function decideTextNodeSpacing(textNodeSpacingContext: TextNodeSpacingContext): TextNodeSpacingDecision {
+  if (!isStandaloneQuote(textNodeSpacingContext.text)) {
+    return 'apply-text-spacing';
   }
-
-  if (isStandaloneQuote(text)) {
-    if (textNodeSpacingContext.previousElementLastChar !== null && ANY_CJK.test(textNodeSpacingContext.previousElementLastChar)) {
-      textNodeSpacingDecisions.push('prepend-space');
-    }
-  } else {
-    textNodeSpacingDecisions.push('apply-text-spacing');
-  }
-
-  return textNodeSpacingDecisions;
+  return textNodeSpacingContext.previousElementLastChar !== null && ANY_CJK.test(textNodeSpacingContext.previousElementLastChar) ? 'prepend-space' : 'none';
 }
 
 // spaceJunction is pure and a page repeats the same few junction windows at
