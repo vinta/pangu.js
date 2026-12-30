@@ -113,10 +113,11 @@ export const CJK_QUOTE_AN = new RegExp(`([${CJK}])(")([${AN}])`, 'g');
 
 export const CJK_SINGLE_QUOTE_BUT_POSSESSIVE = new RegExp(`([${CJK}])('[^s])`, 'g');
 export const SINGLE_QUOTE_CJK = new RegExp(`(')([${CJK}])`, 'g');
-export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)`, 'g');
+// A possessive has no letter or digit after its s, so 'string' is a quotation
+export const FIX_POSSESSIVE_SINGLE_QUOTE = new RegExp(`([${AN}${CJK}])( )('s)(?![${AN}])`, 'g');
 // Single quotes that open and close on one line. After a letter or digit, a quote never opens a quotation: 35\u00b023' is arcminutes, 5' is a prime, don't has an apostrophe
 // Neither does a possessive (CJK's). The exception is the prefix of a Python or SQL string literal that holds only CJK (u'CJK', N'CJK')
-export const SINGLE_QUOTE_CONTENT = new RegExp(`(?:(?<![${AN}])(?<![${CJK}](?='s))|(?<=(?<![${AN}'])[uUN])(?='[${CJK}]+:?'))'([^'\\n]+)'`, 'g');
+export const SINGLE_QUOTE_CONTENT = new RegExp(`(?:(?<![${AN}])(?<![${CJK}](?='s(?![${AN}])))|(?<=(?<![${AN}'])[uUN])(?='[${CJK}]+:?'))'([^'\\n]+)'`, 'g');
 
 // Legacy name: the run between the two hashes is CJK only, the ANS in the name has never matched
 export const HASH_ANS_CJK_HASH = new RegExp(`([${CJK}])(#)([${CJK}]+)(#)([${CJK}])`, 'g');

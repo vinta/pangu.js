@@ -50,6 +50,16 @@ describe("Symbol ' '", () => {
     expect(pangu.spaceText("意為'終結，結論'。")).toBe("意為 '終結，結論'。");
   });
 
+  it("handle ' ' symbols as quotes when the quotation starts with s", () => {
+    // prettier-ignore
+    expect(pangu.spaceText("請問這是'some personal's claim'，或是'a Mainstream view'？"))
+                     .toBe("請問這是 'some personal's claim'，或是 'a Mainstream view'？");
+
+    // prettier-ignore
+    expect(pangu.spaceText("that is not a '韓國'起源論, its like a 'some personal's claim'."))
+                     .toBe("that is not a '韓國' 起源論, its like a 'some personal's claim'.");
+  });
+
   it("handle ' ' symbols as quotes after a string prefix", () => {
     // prettier-ignore
     expect(pangu.spaceText("types = (('councilors', u'縣市議員'), ('mayors', u'縣市長'), )"))
