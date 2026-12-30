@@ -25,6 +25,16 @@ describe("Symbol ' '", () => {
     expect(pangu.spaceText("Remove '铁蕾' from 1 Folder?")).toBe("Remove '铁蕾' from 1 Folder?");
   });
 
+  it("add a space outside ' when the quotation holds only CJK", () => {
+    expect(pangu.spaceText("都是'髒雪球'的例子")).toBe("都是 '髒雪球' 的例子");
+  });
+
+  it('not read the CJK between two quotations as a quotation', () => {
+    // prettier-ignore
+    expect(pangu.spaceText("英文維基百科條目'Antichrist'的章節'History'的部份"))
+                     .toBe("英文維基百科條目 'Antichrist' 的章節 'History' 的部份");
+  });
+
   it("keep ' tight on the inside when the quotation holds punctuation, letters, or digits", () => {
     // prettier-ignore
     expect(pangu.spaceText("警告通知是這麼寫的:'本檔案缺少授權許可的證明。它有作者與來源，但是沒有證據證明本檔案的作者同意在給定的許可協議下授權使用本檔案。'，我可以做些什麼"))
