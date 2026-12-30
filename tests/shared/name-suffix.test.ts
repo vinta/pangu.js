@@ -10,7 +10,11 @@ describe('Name suffixes', () => {
     expect(pangu.spaceText('Discovery+和discovery+都上架了')).toBe('Discovery+ 和 discovery+ 都上架了');
     expect(pangu.spaceText('Disney+上架了新片')).toBe('Disney+ 上架了新片');
     expect(pangu.spaceText('Disney+上架了C++課程')).toBe('Disney+ 上架了 C++ 課程');
-    expect(pangu.spaceText('mo店+免運無限次 天天超取290起-momo購物網')).toBe('mo 店+ 免運無限次 天天超取 290 起 - momo 購物網');
+
+    // prettier-ignore
+    expect(pangu.spaceText('mo店+免運無限次 天天超取290起-momo購物網'))
+                     .toBe('mo 店+ 免運無限次 天天超取 290 起 - momo 購物網');
+
     expect(pangu.spaceText('mo 店+ 免運無限次')).toBe('mo 店+ 免運無限次');
     expect(pangu.spaceText('PS+會員')).toBe('PS+ 會員');
     expect(pangu.spaceText('公視+上架了新片')).toBe('公視+ 上架了新片');
@@ -18,7 +22,10 @@ describe('Name suffixes', () => {
     expect(pangu.spaceText('公視+(免費平台)')).toBe('公視+ (免費平台)');
     expect(pangu.spaceText('今天來看公視+')).toBe('今天來看公視+');
     expect(pangu.spaceText('MOD影劇館+上架了新片')).toBe('MOD 影劇館+ 上架了新片');
-    expect(pangu.spaceText('Netflix、Disney+、Apple TV+、MOD影劇館+、公視+等串流平台')).toBe('Netflix、Disney+、Apple TV+、MOD 影劇館+、公視+ 等串流平台');
+
+    // prettier-ignore
+    expect(pangu.spaceText('Netflix、Disney+、Apple TV+、MOD影劇館+、公視+等串流平台'))
+                     .toBe('Netflix、Disney+、Apple TV+、MOD 影劇館+、公視+ 等串流平台');
   });
 
   it('handle product tiers with suffixes', () => {

@@ -11,7 +11,10 @@ describe('Symbol /', () => {
     expect(pangu.spaceText('速度是60公里/小時')).toBe('速度是 60 公里/小時');
     expect(pangu.spaceText('價格是$100/每小時')).toBe('價格是 $100/每小時');
     expect(pangu.spaceText('我/你\n他/她')).toBe('我/你\n他/她');
-    expect(pangu.spaceText('歡迎光臨/再見\n參考 https://example.com/docs')).toBe('歡迎光臨/再見\n參考 https://example.com/docs');
+
+    // prettier-ignore
+    expect(pangu.spaceText('歡迎光臨/再見\n參考 https://example.com/docs'))
+                     .toBe('歡迎光臨/再見\n參考 https://example.com/docs');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 / 後面')).toBe('前面 / 後面');
@@ -154,7 +157,10 @@ describe('Symbol /', () => {
 
     // Multiple file paths in one sentence
     expect(pangu.spaceText('從src/utils.js複製到dist/utils.js')).toBe('從 src/utils.js 複製到 dist/utils.js');
-    expect(pangu.spaceText('比較test/fixtures/input.txt和test/fixtures/output.txt')).toBe('比較 test/fixtures/input.txt 和 test/fixtures/output.txt');
+
+    // prettier-ignore
+    expect(pangu.spaceText('比較test/fixtures/input.txt和test/fixtures/output.txt'))
+                     .toBe('比較 test/fixtures/input.txt 和 test/fixtures/output.txt');
   });
 
   it('handle / symbol as glob pattern', () => {

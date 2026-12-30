@@ -10,10 +10,21 @@ describe('Symbol -', () => {
     expect(pangu.spaceText('陳上進-Vinta')).toBe('陳上進 - Vinta');
 
     // prettier-ignore
-    expect(pangu.spaceText('博客來-Rewire-神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康')).toBe('博客來 - Rewire - 神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康');
-    expect(pangu.spaceText('博客來-經濟學原理 10/e Mankiw (授權經銷版)')).toBe('博客來 - 經濟學原理 10/e Mankiw (授權經銷版)');
-    expect(pangu.spaceText('財政部電子發票整合服務平台[自然人憑證]-歸戶設定通知')).toBe('財政部電子發票整合服務平台 [自然人憑證] - 歸戶設定通知');
-    expect(pangu.spaceText('博客來-4%法則：讓錢活得比你久的提領金律(電子書)')).toBe('博客來 - 4% 法則：讓錢活得比你久的提領金律 (電子書)');
+    expect(pangu.spaceText('博客來-Rewire-神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康'))
+                     .toBe('博客來 - Rewire - 神經可塑性：用神經科學突破行為模式迴圈，終結焦慮、恐慌和憂鬱，實現最佳的心理健康');
+
+    // prettier-ignore
+    expect(pangu.spaceText('博客來-經濟學原理 10/e Mankiw (授權經銷版)'))
+                     .toBe('博客來 - 經濟學原理 10/e Mankiw (授權經銷版)');
+
+    // prettier-ignore
+    expect(pangu.spaceText('財政部電子發票整合服務平台[自然人憑證]-歸戶設定通知'))
+                     .toBe('財政部電子發票整合服務平台 [自然人憑證] - 歸戶設定通知');
+
+    // prettier-ignore
+    expect(pangu.spaceText('博客來-4%法則：讓錢活得比你久的提領金律(電子書)'))
+                     .toBe('博客來 - 4% 法則：讓錢活得比你久的提領金律 (電子書)');
+
     expect(pangu.spaceText('长者的智慧和复杂的维斯特洛- 文章')).toBe('长者的智慧和复杂的维斯特洛 - 文章');
     expect(pangu.spaceText('1976年-2018年')).toBe('1976 年 - 2018 年');
 
@@ -23,11 +34,23 @@ describe('Symbol -', () => {
     expect(pangu.spaceText('年增率-(季調)')).toBe('年增率 - (季調)');
 
     // Hyphen reading: a hyphen in direct contact with CJK flips the hyphens between brackets on its line
-    expect(pangu.spaceText('全球-實質國內生產毛額[GDP]-(年增率, IMF 預估)')).toBe('全球 - 實質國內生產毛額 [GDP] - (年增率, IMF 預估)');
-    expect(pangu.spaceText('全球-名目國內生產毛額[GDP]-(NSA,美元,IMF 預估)')).toBe('全球 - 名目國內生產毛額 [GDP] - (NSA, 美元, IMF 預估)');
+    // prettier-ignore
+    expect(pangu.spaceText('全球-實質國內生產毛額[GDP]-(年增率, IMF 預估)'))
+                     .toBe('全球 - 實質國內生產毛額 [GDP] - (年增率, IMF 預估)');
+
+    // prettier-ignore
+    expect(pangu.spaceText('全球-名目國內生產毛額[GDP]-(NSA,美元,IMF 預估)'))
+                     .toBe('全球 - 名目國內生產毛額 [GDP] - (NSA, 美元, IMF 預估)');
+
     expect(pangu.spaceText('台灣-消費者物價指數[CPI]-(年增率)')).toBe('台灣 - 消費者物價指數 [CPI] - (年增率)');
-    expect(pangu.spaceText('美國-核心消費者物價指數[Core CPI]-(SA,年增率)')).toBe('美國 - 核心消費者物價指數 [Core CPI] - (SA, 年增率)');
-    expect(pangu.spaceText('美國-個人消費支出物價指數[PCE]-(年增率)-第10百分位數')).toBe('美國 - 個人消費支出物價指數 [PCE] - (年增率) - 第 10 百分位數');
+
+    // prettier-ignore
+    expect(pangu.spaceText('美國-核心消費者物價指數[Core CPI]-(SA,年增率)'))
+                     .toBe('美國 - 核心消費者物價指數 [Core CPI] - (SA, 年增率)');
+
+    // prettier-ignore
+    expect(pangu.spaceText('美國-個人消費支出物價指數[PCE]-(年增率)-第10百分位數'))
+                     .toBe('美國 - 個人消費支出物價指數 [PCE] - (年增率) - 第 10 百分位數');
 
     // DO NOT change if already spacing
     expect(pangu.spaceText('前面 - 後面')).toBe('前面 - 後面');
