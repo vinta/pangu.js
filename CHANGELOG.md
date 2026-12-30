@@ -1,6 +1,6 @@
 # Changelog
 
-## vX.Y.Z / xxxx-xx-xx
+## vX.Y.Z / yyyy-mm-dd
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
