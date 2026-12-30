@@ -44,6 +44,8 @@
 - Before changing a spacing rule in `src/`, write the expected outputs as tests, known misses included, and wait for the user to review them.
 - When a simpler spacing rule is blocked only by rare test cases (typo-shaped input, degenerate shapes, nothing a real user reported), challenge the user to drop those cases instead of complicating the rule to preserve them. Show the candidate rule and exactly which expectations it breaks, then recommend dropping. Comment dropped cases out in place with `// Rare cases, ignore`, and record reversals of documented contracts as an ADR (precedent: ADR 0007). This licenses dropping rare-case contracts, not pruning tests in general.
 - Example inputs use real-world text only. Never invent a name, term, or sentence to show an unlisted or boundary case; made-up input proves nothing about real text. A synthetic token is allowed only for a regex-boundary unit test, and says so.
+  - Prefer text originally written in Traditional Chinese (zh-TW). When you find none, use real Simplified Chinese text exactly as written. When you find neither, drop the case unless it is a regex-boundary unit test. Existing Simplified tests stay.
+  - Never convert one script to the other: converted text is not what anyone wrote. zh.wikipedia converts in its `zh-tw` view, so read its HTML with `?variant=zh`, which keeps each author's characters.
 - A per-line reading (pipe, plus, hyphen) must test its contact before an earlier rule spaces that contact away. Plus reading missed every `CJK+A` line until it moved ahead of the operator rules, while the glossary promised the flip all along. When a glossary promise fails on a shape, check rule order before the regex.
 
 ## Style
