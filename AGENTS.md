@@ -49,6 +49,7 @@
 ## Tests
 
 - In `tests/shared/`, write each `spaceText` case as its own literal `expect(...).toBe(...)` statement, never a loop or `it.each`, so a failure names its input. When the input is a sentence, put `expect(...)` and `.toBe(...)` on two aligned lines under `// prettier-ignore`, so the two strings are easy to compare.
+- Put one known miss in each `it.fails`. It passes as soon as any expectation fails, so a second one that starts working goes unnoticed.
 - Keep every `// FIXME` line and `FIXME:` prefix in tests, even beside `it.fails` or `test.fail`: the user greps FIXME to find pending work.
 - `fixtures/` has no `.prettierignore` on purpose. A byte-sensitive fixture carries a leading `<!-- prettier-ignore -->` pragma that `loadFixture()` strips before browser tests byte-compare `innerHTML` against the `.expected.html` files. The pragma guards only the next node, so many fixtures fail `prettier --check`. Never format fixtures in bulk (a repo-wide `prettier --write` breaks browser tests), and leave unreferenced fixtures alone.
 
