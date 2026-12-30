@@ -1785,7 +1785,7 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('body').innerHTML()).toBe(firstPass);
     });
 
-    // FIXME: The link hides the closing double quote, and the opening one does not end its text node, so the colon stays tight. See ADR 0038
+    // FIXME: The link hides the closing double quote, and the opening one does not end its text node, so the colon stays tight and the space goes inside the quote. See ADR 0038
     test.fail('should space a colon before a quotation when a link comes later in it', async ({ page }) => {
       await page.setContent('<p id="quotation">汉语直译:"这里是<a>罗德岛</a>，就在这里跳吧！"</p>');
 

@@ -46,4 +46,4 @@ Alternative rejected:
 Known misses:
 
 - `'CJK:'<b>CJK</b>` and an unclosed `CJK:"<a>CJK</a>` get the space. We found neither on a real page.
-- The colon stays tight when the link comes later in the quotation, as in `汉语直译:"这里是<a>罗德岛</a>，就在这里跳吧！"`.
+- When the link comes later in the quotation, the colon stays tight and a space goes inside the opening quote: `汉语直译:"这里是<a>罗德岛</a>，就在这里跳吧！"` reads `汉语直译:" 这里是<a>罗德岛</a>，就在这里跳吧！"`.
