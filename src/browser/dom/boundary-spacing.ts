@@ -6,7 +6,7 @@ const QUOTE = /["\u201c\u201d]/;
 export type BoundarySpacingDecision = 'none' | 'prepend-next' | 'append-current' | 'insert-element';
 
 // What a single text node needs before its boundaries are considered
-export type TextNodeSpacingDecision = 'prepend-space' | 'apply-text-spacing';
+export type TextNodeSpacingDecision = 'none' | 'prepend-space' | 'apply-text-spacing';
 
 export interface BoundarySpacingContext {
   // The last three characters, or a whole ASCII word ending in + or -, so a sliced word cannot look like a listed suffix
@@ -88,18 +88,11 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
   return 'insert-element';
 }
 
-export function decideTextNodeSpacing(textNodeSpacingContext: TextNodeSpacingContext) {
-  const textNodeSpacingDecisions: TextNodeSpacingDecision[] = [];
-
-  if (isStandaloneQuote(textNodeSpacingContext.text)) {
-    if (textNodeSpacingContext.previousElementLastChar !== null && ANY_CJK.test(textNodeSpacingContext.previousElementLastChar)) {
-      textNodeSpacingDecisions.push('prepend-space');
-    }
-  } else {
-    textNodeSpacingDecisions.push('apply-text-spacing');
+export function decideTextNodeSpacing(textNodeSpacingContext: TextNodeSpacingContext): TextNodeSpacingDecision {
+  if (!isStandaloneQuote(textNodeSpacingContext.text)) {
+    return 'apply-text-spacing';
   }
-
-  return textNodeSpacingDecisions;
+  return textNodeSpacingContext.previousElementLastChar !== null && ANY_CJK.test(textNodeSpacingContext.previousElementLastChar) ? 'prepend-space' : 'none';
 }
 
 // spaceJunction is pure and a page repeats the same few junction windows at

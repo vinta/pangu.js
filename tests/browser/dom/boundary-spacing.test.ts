@@ -49,7 +49,7 @@ interface BoundaryCase {
 interface TextNodeCase {
   name: string;
   context: Partial<TextNodeSpacingContext>;
-  decisions: TextNodeSpacingDecision[];
+  decision: TextNodeSpacingDecision;
 }
 
 function boundaryContext(overrides: Partial<BoundarySpacingContext>) {
@@ -169,36 +169,36 @@ describe('respaceCurrentTail()', () => {
 
 describe('decideTextNodeSpacing()', () => {
   const standaloneQuoteCases: TextNodeCase[] = [
-    { name: 'a straight quote after CJK', context: { text: '"', previousElementLastChar: '中' }, decisions: ['prepend-space'] },
-    { name: 'a left curly quote after CJK', context: { text: '“', previousElementLastChar: '中' }, decisions: ['prepend-space'] },
-    { name: 'a right curly quote after CJK', context: { text: '”', previousElementLastChar: '中' }, decisions: ['prepend-space'] },
-    { name: 'a straight quote after kana', context: { text: '"', previousElementLastChar: 'の' }, decisions: ['prepend-space'] },
+    { name: 'a straight quote after CJK', context: { text: '"', previousElementLastChar: '中' }, decision: 'prepend-space' },
+    { name: 'a left curly quote after CJK', context: { text: '“', previousElementLastChar: '中' }, decision: 'prepend-space' },
+    { name: 'a right curly quote after CJK', context: { text: '”', previousElementLastChar: '中' }, decision: 'prepend-space' },
+    { name: 'a straight quote after kana', context: { text: '"', previousElementLastChar: 'の' }, decision: 'prepend-space' },
   ];
 
-  it.each(standaloneQuoteCases)('prepends a space to $name', ({ context, decisions }) => {
-    expect(decideTextNodeSpacing(textNodeContext(context))).toEqual(decisions);
+  it.each(standaloneQuoteCases)('prepends a space to $name', ({ context, decision }) => {
+    expect(decideTextNodeSpacing(textNodeContext(context))).toBe(decision);
   });
 
   const quoteSkipCases: TextNodeCase[] = [
-    { name: 'the previous element ends with half-width', context: { text: '"', previousElementLastChar: 'a' }, decisions: [] },
-    { name: 'there is no previous element', context: { text: '"', previousElementLastChar: null }, decisions: [] },
+    { name: 'the previous element ends with half-width', context: { text: '"', previousElementLastChar: 'a' }, decision: 'none' },
+    { name: 'there is no previous element', context: { text: '"', previousElementLastChar: null }, decision: 'none' },
   ];
 
-  it.each(quoteSkipCases)('leaves a standalone quote alone when $name', ({ context, decisions }) => {
-    expect(decideTextNodeSpacing(textNodeContext(context))).toEqual(decisions);
+  it.each(quoteSkipCases)('leaves a standalone quote alone when $name', ({ context, decision }) => {
+    expect(decideTextNodeSpacing(textNodeContext(context))).toBe(decision);
   });
 
   const textSpacingCases: TextNodeCase[] = [
-    { name: 'more than one character', context: { text: '""', previousElementLastChar: '中' }, decisions: ['apply-text-spacing'] },
-    { name: 'a single character that is not a quote', context: { text: 'a', previousElementLastChar: '中' }, decisions: ['apply-text-spacing'] },
+    { name: 'more than one character', context: { text: '""', previousElementLastChar: '中' }, decision: 'apply-text-spacing' },
+    { name: 'a single character that is not a quote', context: { text: 'a', previousElementLastChar: '中' }, decision: 'apply-text-spacing' },
   ];
 
-  it.each(textSpacingCases)('applies text spacing to a text node of $name', ({ context, decisions }) => {
-    expect(decideTextNodeSpacing(textNodeContext(context))).toEqual(decisions);
+  it.each(textSpacingCases)('applies text spacing to a text node of $name', ({ context, decision }) => {
+    expect(decideTextNodeSpacing(textNodeContext(context))).toBe(decision);
   });
 
   it('treats a leading space as part of the text node', () => {
-    expect(decideTextNodeSpacing(textNodeContext({ text: ' "', previousElementLastChar: '中' }))).toEqual(['apply-text-spacing']);
+    expect(decideTextNodeSpacing(textNodeContext({ text: ' "', previousElementLastChar: '中' }))).toBe('apply-text-spacing');
   });
 });
 
