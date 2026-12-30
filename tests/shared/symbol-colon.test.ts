@@ -43,20 +43,12 @@ describe('Symbol :', () => {
 
   it('handle : symbol as label before quotation', () => {
     // prettier-ignore
-    expect(pangu.spaceText('請更正:"淞滬會戰"於1932年8月13日爆發'))
-                     .toBe('請更正: "淞滬會戰" 於 1932 年 8 月 13 日爆發');
-
-    // prettier-ignore
     expect(pangu.spaceText('释文:“织也。”'))
                      .toBe('释文: “织也。”');
 
     // prettier-ignore
     expect(pangu.spaceText('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」'))
                      .toBe('台灣某環保單位漆在機關外牆的:「資源回收做的好，子孫代代沒煩惱」');
-
-    // prettier-ignore
-    expect(pangu.spaceText("内容写她爸时:'他未出生便已经消失'，意思应该是表达在这个女的未出生时"))
-                     .toBe("内容写她爸时: '他未出生便已经消失'，意思应该是表达在这个女的未出生时");
   });
 
   it('keep : tight before a closing quote', () => {

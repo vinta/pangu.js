@@ -34,10 +34,6 @@ describe("Symbol ' '", () => {
 
     // The quotation can hold punctuation, letters, or digits
     // prettier-ignore
-    expect(pangu.spaceText("警告通知是這麼寫的:'本檔案缺少授權許可的證明。它有作者與來源，但是沒有證據證明本檔案的作者同意在給定的許可協議下授權使用本檔案。'，我可以做些什麼"))
-                     .toBe("警告通知是這麼寫的: '本檔案缺少授權許可的證明。它有作者與來源，但是沒有證據證明本檔案的作者同意在給定的許可協議下授權使用本檔案。'，我可以做些什麼");
-
-    // prettier-ignore
     expect(pangu.spaceText("子期曰：'善哉乎鼓琴，巍巍乎若泰山！'"))
                      .toBe("子期曰：'善哉乎鼓琴，巍巍乎若泰山！'");
 

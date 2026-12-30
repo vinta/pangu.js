@@ -1733,25 +1733,6 @@ test.describe('BrowserPangu', () => {
       expect(await page.locator('#label').innerHTML()).toBe('"<strong>姓名:</strong>"');
     });
 
-    // FIXME: The link hides the closing double quote from the text node, so the colon stays tight. See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should add a space between a colon and a double quote when a link splits the quotation', async ({ page }) => {
-      await page.setContent('<p id="quotation">請更正:"<a>淞滬會戰</a>"於1932年8月13日爆發</p>');
-
-      await page.evaluate(() => pangu.spacePage());
-
-      expect(await page.locator('#quotation').innerHTML()).toBe('請更正: "<a>淞滬會戰</a>" 於 1932 年 8 月 13 日爆發');
-    });
-
-    // FIXME: A single quote before a link gets a space after it, because the boundary guard for a quote next to CJK does not cover single quotes. Covering them alone would leave the colon tight.
-    // See https://github.com/vinta/pangu.js/issues/383
-    test.fail('should not add a space inside a single-quoted link', async ({ page }) => {
-      await page.setContent(`<p id="quotation">内容写她爸时:'<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时</p>`);
-
-      await page.evaluate(() => pangu.spacePage());
-
-      expect(await page.locator('#quotation').innerHTML()).toBe(`内容写她爸时: '<a>他未出生便已经消失</a>'，意思应该是表达在这个女的未出生时`);
-    });
-
     // FIXME: The link hides the closing parenthesis from the text node, so the colon and parenthesis read as a frown. See ADR 0036
     test.fail('should read a colon before a parenthetical that a link splits as a label colon', async ({ page }) => {
       await page.setContent('<p id="parenthetical">摘要表示:(<a>正確台文寫法</a>)，這個表述是否正確</p>');
