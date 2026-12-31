@@ -212,8 +212,9 @@ export const ANS_CJK_RIGHT_QUOTE_ANY_RIGHT_QUOTE = new RegExp(
 
 // A bracket that is empty or holds one letter, one digit, or a Roman numeral stays tight (`foo()`, `O(n)`, `Fe(III)`). See ADR 0041
 // A dotted name keeps its call parenthesis tight (`Math.floor(x)`, `array.map(fn)`), a bare name does not (`foo (bar)`)
+// The lookbehind goes after the bracket: before it, Safari scans back over the whole run from every letter and digit in it, while V8 checks for the bracket first
 // Not portable as a plain regex: the lookbehind is variable-length, which Python `re` and Go `regexp` reject. A port to those engines has to detect the preceding dot in code instead
-export const AN_LEFT_BRACKET = new RegExp(`([${AN}])(?<!\\.[${AN}]*)([${LEFT_BRACKETS_BASIC}])(?![ ]*(?:(?:[${AN}]|[IVX]+)[ ]*)?[${RIGHT_BRACKETS_BASIC}])`, 'g');
+export const AN_LEFT_BRACKET = new RegExp(`([${AN}])([${LEFT_BRACKETS_BASIC}])(?<!\\.[${AN}]*[${LEFT_BRACKETS_BASIC}])(?![ ]*(?:(?:[${AN}]|[IVX]+)[ ]*)?[${RIGHT_BRACKETS_BASIC}])`, 'g');
 export const RIGHT_BRACKET_AN = new RegExp(`([${RIGHT_BRACKETS_BASIC}])([${AN}])`, 'g');
 
 export const CJK_UNIX_ABSOLUTE_FILE_PATH = new RegExp(`([${CJK}])(${UNIX_ABSOLUTE_FILE_PATH.source})`, 'g');
