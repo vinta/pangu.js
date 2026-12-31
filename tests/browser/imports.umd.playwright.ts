@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+// Safari before 27.3 runs every pattern that holds a lookbehind in its regex interpreter, while Playwright's WebKit compiles it, so the regex JIT is off here to match. macOS hands only the
+// __XPC_ name to the process that runs the page; the plain name is for a platform where that process inherits the environment. Chromium and Firefox ignore both
+test.use({ launchOptions: { env: { ...process.env, JSC_useRegExpJIT: 'false', __XPC_JSC_useRegExpJIT: 'false' } } });
+
 // Browser ESM imports are tested in the Node.js environment since they use the same ES modules
 // UMD is the primary browser target
 test.describe('Browser UMD imports', () => {
