@@ -262,6 +262,9 @@ export const BRACKET_PATTERNS = [
   { pattern: /\{([^{}]*)\}/g, open: '{', close: '}' },
 ] as const;
 
+// Any placeholder that spaceText() makes. Every PlaceholderReplacer it creates needs its name here
+const PLACEHOLDER = /[\ue000-\ue00b](?:BACKTICK_CONTENT|HTTP_URL_PLACEHOLDER|HTML_TAG_PLACEHOLDER|HTML_TAG_MENTION|SINGLE_QUOTE_CONTENT|COMPOUND_WORD_PLACEHOLDER)_[0-9]+[\ue000-\ue00b]/;
+
 // We use characters from Unicode's Private Use Area (U+E000-U+F8FF) as delimiters to make placeholders unlikely to collide with ordinary text
 export class PlaceholderReplacer {
   private static patternCache = new Map<string, RegExp>();
@@ -311,6 +314,11 @@ export class Pangu {
     }
 
     if (text.length <= 1 || !ANY_CJK.test(text)) {
+      return text;
+    }
+
+    // Restoring would replace a placeholder that the text itself holds, and many of them multiply its length. No ordinary text holds one
+    if (PLACEHOLDER.test(text)) {
       return text;
     }
 

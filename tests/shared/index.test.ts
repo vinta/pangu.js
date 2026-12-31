@@ -95,6 +95,22 @@ describe('Pangu', () => {
       });
     });
 
+    it('leave text that holds an internal placeholder as written', () => {
+      // Synthetic input, one line per placeholder. Each line also holds the content that restoring would copy into it
+      expect(pangu.spaceText('用`Hadoop`工程師\ue000BACKTICK_CONTENT_0\ue001')).toBe('用`Hadoop`工程師\ue000BACKTICK_CONTENT_0\ue001');
+      expect(pangu.spaceText('用<b class="a">工程師\ue002HTML_TAG_PLACEHOLDER_0\ue003')).toBe('用<b class="a">工程師\ue002HTML_TAG_PLACEHOLDER_0\ue003');
+      expect(pangu.spaceText('用<div>工程師\ue004HTML_TAG_MENTION_0\ue005')).toBe('用<div>工程師\ue004HTML_TAG_MENTION_0\ue005');
+      expect(pangu.spaceText("用'Hadoop'工程師\ue006SINGLE_QUOTE_CONTENT_0\ue007")).toBe("用'Hadoop'工程師\ue006SINGLE_QUOTE_CONTENT_0\ue007");
+      expect(pangu.spaceText('用GPT-5工程師\ue008COMPOUND_WORD_PLACEHOLDER_0\ue009')).toBe('用GPT-5工程師\ue008COMPOUND_WORD_PLACEHOLDER_0\ue009');
+      expect(pangu.spaceText('用https://a.b 工程師\ue00aHTTP_URL_PLACEHOLDER_0\ue00b')).toBe('用https://a.b 工程師\ue00aHTTP_URL_PLACEHOLDER_0\ue00b');
+    });
+
+    it('space text that holds other private use characters', () => {
+      // Synthetic input, private use characters as an icon font has them
+      expect(pangu.spaceText('\ue000聽說Hadoop工程師')).toBe('\ue000聽說 Hadoop 工程師');
+      expect(pangu.spaceText('\ue000A1\ue001聽說Hadoop工程師')).toBe('\ue000A1\ue001聽說 Hadoop 工程師');
+    });
+
     it('space text is idempotent', () => {
       // Formatter contract: a second pass never changes the output, so format-then-check always passes
       for (const text of ['"字+"', '"字|"', '你好"字+"世界', '多行"字+"\n下行"字|"', '聽說Hadoop工程師睡不著的時候都會MapReduce羊']) {
