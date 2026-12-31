@@ -66,6 +66,10 @@ describe('spaceHtml()', () => {
     expect(pangu.spaceHtml('<div contenteditable="true">中文abc</div><div contenteditable="false">中文abc</div>')).toBe(
       '<div contenteditable="true">中文abc</div><div contenteditable="false">中文 abc</div>',
     );
+    expect(pangu.spaceHtml('<div contenteditable="inherit">JavaScript引擎</div>')).toBe('<div contenteditable="inherit">JavaScript 引擎</div>');
+    expect(pangu.spaceHtml('<div contenteditable>JavaScript引擎</div>')).toBe('<div contenteditable>JavaScript引擎</div>');
+    expect(pangu.spaceHtml('<div contenteditable="PLAINTEXT-ONLY">JavaScript引擎</div>')).toBe('<div contenteditable="PLAINTEXT-ONLY">JavaScript引擎</div>');
+    expect(pangu.spaceHtml('<div g_editable="true">JavaScript引擎</div>')).toBe('<div g_editable="true">JavaScript引擎</div>');
     // The end tags of <rt> and <rp> are optional
     expect(pangu.spaceHtml('<ruby>漢<rp>(<rt>han漢<rp>)</ruby>中文abc')).toBe('<ruby>漢<rp>(<rt>han漢<rp>)</ruby>中文 abc');
     // A title holds text only, so what looks like a tag in it is spaced as a tag mention

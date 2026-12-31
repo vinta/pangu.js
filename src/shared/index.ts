@@ -569,7 +569,10 @@ export class Pangu {
         const quotedValue = attribute[2] ?? attribute[3];
         const value = quotedValue ?? attribute[4] ?? '';
         // The same opt-outs spacePage() honors
-        isOptedOut ||= (attributeName === 'contenteditable' && value.toLowerCase() !== 'false') || (attributeName === 'class' && value.split(/[\t\n\f\r ]+/).includes('no-pangu-spacing'));
+        isOptedOut ||=
+          (attributeName === 'contenteditable' && /^(?:true|plaintext-only)?$/i.test(value)) ||
+          (attributeName === 'g_editable' && value === 'true') ||
+          (attributeName === 'class' && value.split(/[\t\n\f\r ]+/).includes('no-pangu-spacing'));
         // An unquoted value stays as written, since a space would end it
         if (quotedValue !== undefined && HTML_TEXT_ATTRIBUTES.has(attributeName)) {
           textValues.push({ start: position - 1 - quotedValue.length, value: quotedValue });
