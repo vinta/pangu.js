@@ -7,7 +7,7 @@
 //
 // For more about Unicode blocks, see https://symbl.cc/en/unicode-table/
 //
-// Every rule must take linear time on a long line. A run that can fail starts matching only at its first character, hence lookbehinds like (?<!\.)
+// Every rule must take linear time on a long line. A run that can fail starts matching only at its first character, hence lookbehinds like (?<! )
 
 // Unicode blocks. A name that ends in a carve-out marks a range that is deliberately smaller than its whole block, so widening it back to the block boundary is a wrong edit, not a tidy-up
 export const CJK_RADICALS_SUPPLEMENT = '\u2e80-\u2eff';
@@ -77,7 +77,8 @@ export const ANY_CJK = new RegExp(`[${CJK}]`);
 export const CJK_PUNCTUATION = new RegExp(`([${CJK}])([!;,\\?:]+)(?=[${CJK}${AN}])`, 'g');
 // A punctuation run directly before CJK gets a space after it, whatever sits on its left (no left anchor). An already-typed 'CJK ,CJK' shape is a typo, not preserved. See ADR 0007
 // CJK_PUNCTUATION still owns colon and punctuation before letters and digits
-export const PUNCTUATION_CJK = new RegExp(`(?<![!;,\\?])([!;,\\?]+)(?=[${CJK}])`, 'g');
+// Only the last mark of a run decides where the space goes, so the pattern matches that one mark and has nothing to repeat
+export const PUNCTUATION_CJK = new RegExp(`([!;,\\?])(?=[${CJK}])`, 'g');
 // A straight quote may close a quotation that began in another text node. Require another straight quote later in this string. A single quote after a colon usually
 // closes a string, so it opens only when CJK, a letter, or a digit follows it. The emoticon rules already handled frowns. See ADR 0038
 export const CJK_COLON_OPENER = new RegExp(`[${CJK}]:(?=[(\\[\u201c]|"[^"]*"|'[${CJK}${AN}])`, 'g');
@@ -98,7 +99,8 @@ export const CJK_EMOTICON = new RegExp(`([${CJK}])(${EMOTICON})`, 'g');
 export const EMOTICON_CJK = new RegExp(`(${EMOTICON})([${CJK}])`, 'g');
 
 // Characters: . …
-export const DOTS_CJK = new RegExp(`((?<!\\.)[\\.]{2,}|\u2026)([${CJK}])`, 'g');
+// The last two dots of a run are enough to place the space, so the pattern has nothing to repeat
+export const DOTS_CJK = new RegExp(`(\\.\\.|\u2026)([${CJK}])`, 'g');
 
 // The quote class deliberately excludes ' because single quotes have their own rules
 export const CJK_QUOTE = new RegExp(`([${CJK}])([${QUOTES}])`, 'g');
