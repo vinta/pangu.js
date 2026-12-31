@@ -94,7 +94,7 @@ test.describe('Visibility Detector', () => {
     expect(result.startsWithSpace).toBe(false); // No unwanted space
   });
 
-  test('add no space after a hidden element or text node, stopping at a comment', async ({ page }) => {
+  test('add no space after a hidden element, even across a comment, but space text inside one hidden block', async ({ page }) => {
     await page.setContent('<p><span hidden>A</span><b><em>甲</em></b></p><p><span hidden>B</span><!-- gap --><b><em>乙</em></b></p><p hidden>C<em>丙</em></p>');
 
     const texts = await page.evaluate(() => {
@@ -102,7 +102,7 @@ test.describe('Visibility Detector', () => {
       return Array.from(document.querySelectorAll('em'), (element) => element.textContent);
     });
 
-    expect(texts).toEqual(['甲', ' 乙', '丙']);
+    expect(texts).toEqual(['甲', '乙', ' 丙']);
   });
 
   test('keep a leading space after a hidden element', async ({ page }) => {
@@ -140,6 +140,18 @@ test.describe('Visibility Detector', () => {
     });
 
     expect(texts).toEqual(['甲A', '乙B', '丙 C']);
+  });
+
+  test('space text and links inside a collapsed block', async ({ page }) => {
+    // Shape of a collapsed Wikipedia navbox: the block opens later without a mutation that would space it
+    await page.setContent('<div style="display: none"><a>Instagram</a>及<a>Threads</a></div>');
+
+    const text = await page.evaluate(() => {
+      pangu.spacePage();
+      return document.querySelector('div')!.textContent;
+    });
+
+    expect(text).toBe('Instagram 及 Threads');
   });
 
   test('should skip spacing between hidden element and CJK with taskScheduler enabled', async ({ page }) => {

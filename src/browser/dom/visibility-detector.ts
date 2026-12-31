@@ -46,28 +46,16 @@ export class VisibilityDetector {
     return false;
   }
 
-  public shouldSkipSpacingAfterNode(node: Node) {
+  // With otherNode, stop at the ancestor both nodes share: a closed tab hides both sides alike, and its text shows once it opens
+  public shouldSkipSpacingAfterNode(node: Node, otherNode: Node | null = null) {
     let element = node instanceof Element ? node : node.parentElement;
-    while (element) {
+    while (element && !element.contains(otherNode)) {
       if (this.isElementVisuallyHiddenCached(element)) {
         return true;
       }
       element = element.parentElement;
     }
     return false;
-  }
-
-  public shouldSkipSpacingBeforeNode(node: Node) {
-    // Stop at the first previous sibling, even when it is a comment.
-    while (!node.previousSibling && node.parentElement) {
-      node = node.parentElement;
-    }
-
-    const previous = node.previousSibling;
-    if (previous instanceof Element) {
-      return this.isElementVisuallyHiddenCached(previous);
-    }
-    return previous instanceof Text && previous.parentElement !== null && this.isElementVisuallyHiddenCached(previous.parentElement);
   }
 
   private isElementVisuallyHiddenCached(element: Element) {

@@ -179,9 +179,8 @@ export class BrowserPangu extends Pangu {
           currentBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(currentBoundaryNode.nodeName) || currentContentNode.parentElement?.closest('sup')?.contains(nextContentNode) === false,
           nextBoundaryIsIgnored: DomWalker.ignoredTags.test(nextBoundaryNode.nodeName),
           nextBoundaryIsSpaceSensitive: DomWalker.spaceSensitiveTags.test(nextBoundaryNode.nodeName),
-          precedingNodeHidden: () => this.visibilityDetector.shouldSkipSpacingBeforeNode(nextNode),
-          currentNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(currentNode),
-          nextNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(nextNode),
+          currentNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(currentNode, nextNode),
+          nextNodeHidden: () => this.visibilityDetector.shouldSkipSpacingAfterNode(nextNode, currentNode),
           inGridOrFlexContainer: () => !!nextBoundaryNode.parentNode && this.isGridOrFlexContainer(nextBoundaryNode.parentNode),
           codeElementMarginBetween: () => this.hasCodeElementMarginBetween(currentNode, nextNode),
         });

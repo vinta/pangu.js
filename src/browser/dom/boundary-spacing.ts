@@ -27,7 +27,6 @@ export interface BoundarySpacingContext {
   nextBoundaryIsSpaceSensitive: boolean;
   // These facts read computed styles, so they are supplied lazily and only
   // consulted for boundaries that survive the cheap checks
-  precedingNodeHidden: () => boolean;
   currentNodeHidden: () => boolean;
   nextNodeHidden: () => boolean;
   inGridOrFlexContainer: () => boolean;
@@ -61,22 +60,16 @@ export function decideBoundarySpacing(boundarySpacingContext: BoundarySpacingCon
     return 'none';
   }
 
+  if (boundarySpacingContext.currentNodeHidden() || boundarySpacingContext.nextNodeHidden()) {
+    return 'none';
+  }
+
   if (!boundarySpacingContext.nextBoundaryIsSpaceSensitive) {
-    if (boundarySpacingContext.nextBoundaryIsIgnored || boundarySpacingContext.precedingNodeHidden()) {
-      return 'none';
-    }
-    return 'prepend-next';
+    return boundarySpacingContext.nextBoundaryIsIgnored ? 'none' : 'prepend-next';
   }
 
   if (!boundarySpacingContext.currentBoundaryIsSpaceSensitive) {
-    if (boundarySpacingContext.currentNodeHidden() || boundarySpacingContext.nextNodeHidden()) {
-      return 'none';
-    }
     return 'append-current';
-  }
-
-  if (boundarySpacingContext.currentNodeHidden() || boundarySpacingContext.nextNodeHidden()) {
-    return 'none';
   }
 
   // Skip <pangu> element insertion in Grid/Flexbox containers

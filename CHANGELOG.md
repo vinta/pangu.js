@@ -22,6 +22,9 @@
   - 括號內只有一個字母、一個數字或羅馬數字時也一樣，`CJKA(A)CJK` 會變成 `CJK A(A) CJK`
   - 括號內是其他文字時還是會加空格，`CJKA(AA)CJK` 會變成 `CJK A (AA) CJK`
 - `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
+- `spacePage()` 會對收合區塊裡的連結加空格了，`<div hidden>CJK<a>A</a></div>` 會變成 `<div hidden>CJK <a>A</a></div>`，本來不會加空格，展開後也不會
+  - 隱藏元素和後面的文字之間隔著 HTML 註解時不會加空格了，`<span hidden>A</span><!-- --><b>CJK</b>` 會維持原樣
+- 移除 `pangu/browser` 的 `VisibilityDetector.shouldSkipSpacingBeforeNode()`，`shouldSkipSpacingAfterNode()` 新增第二個參數 `otherNode`（可省略）
 - CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
   - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
   - 某個檔案讀寫失敗時會出現錯誤訊息並回傳 1，其他檔案還是會繼續處理

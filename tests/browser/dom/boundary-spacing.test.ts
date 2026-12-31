@@ -15,7 +15,6 @@ const boundarySpacingContext: BoundarySpacingContext = {
   currentBoundaryIsSpaceSensitive: false,
   nextBoundaryIsIgnored: false,
   nextBoundaryIsSpaceSensitive: false,
-  precedingNodeHidden: () => false,
   currentNodeHidden: () => false,
   nextNodeHidden: () => false,
   inGridOrFlexContainer: () => false,
@@ -128,14 +127,12 @@ describe('decideBoundarySpacing()', () => {
   });
 
   const visibilityCases: BoundaryCase[] = [
-    { name: 'a hidden preceding node vetoes prepend-next', context: { precedingNodeHidden: () => true }, decision: 'none' },
+    { name: 'a hidden current node vetoes prepend-next', context: { currentNodeHidden: () => true }, decision: 'none' },
+    { name: 'a hidden next node vetoes prepend-next', context: { nextNodeHidden: () => true }, decision: 'none' },
     { name: 'a hidden current node vetoes append-current', context: { ...appendCurrentBoundary, currentNodeHidden: () => true }, decision: 'none' },
     { name: 'a hidden next node vetoes append-current', context: { ...appendCurrentBoundary, nextNodeHidden: () => true }, decision: 'none' },
     { name: 'a hidden current node vetoes insert-element', context: { ...insertElementBoundary, currentNodeHidden: () => true }, decision: 'none' },
     { name: 'a hidden next node vetoes insert-element', context: { ...insertElementBoundary, nextNodeHidden: () => true }, decision: 'none' },
-    { name: 'a hidden current node leaves prepend-next alone', context: { currentNodeHidden: () => true }, decision: 'prepend-next' },
-    { name: 'a hidden preceding node leaves append-current alone', context: { ...appendCurrentBoundary, precedingNodeHidden: () => true }, decision: 'append-current' },
-    { name: 'a hidden preceding node leaves insert-element alone', context: { ...insertElementBoundary, precedingNodeHidden: () => true }, decision: 'insert-element' },
   ];
 
   it.each(visibilityCases)('$name', ({ context, decision }) => {
@@ -204,7 +201,6 @@ describe('decideTextNodeSpacing()', () => {
 
 describe('layout-dependent facts are consulted lazily', () => {
   const layoutFactsUnavailable: Partial<BoundarySpacingContext> = {
-    precedingNodeHidden: neverConsulted('precedingNodeHidden'),
     currentNodeHidden: neverConsulted('currentNodeHidden'),
     nextNodeHidden: neverConsulted('nextNodeHidden'),
     inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer'),
@@ -226,17 +222,13 @@ describe('layout-dependent facts are consulted lazily', () => {
     expect(decideBoundarySpacing(boundaryContext({ blockEdgeBetween: true, codeElementMarginBetween: neverConsulted('codeElementMarginBetween') }))).toBe('none');
   });
 
-  it('leaves hidden-node and grid/flex unconsulted on the prepend-next path', () => {
-    const context = boundaryContext({
-      currentNodeHidden: neverConsulted('currentNodeHidden'),
-      nextNodeHidden: neverConsulted('nextNodeHidden'),
-      inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer'),
-    });
+  it('leaves grid/flex unconsulted on the prepend-next path', () => {
+    const context = boundaryContext({ inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer') });
     expect(decideBoundarySpacing(context)).toBe('prepend-next');
   });
 
-  it('leaves preceding-node and grid/flex unconsulted on the append-current path', () => {
-    const context = boundaryContext({ ...appendCurrentBoundary, precedingNodeHidden: neverConsulted('precedingNodeHidden'), inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer') });
+  it('leaves grid/flex unconsulted on the append-current path', () => {
+    const context = boundaryContext({ ...appendCurrentBoundary, inGridOrFlexContainer: neverConsulted('inGridOrFlexContainer') });
     expect(decideBoundarySpacing(context)).toBe('append-current');
   });
 });
