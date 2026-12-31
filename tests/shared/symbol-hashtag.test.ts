@@ -19,6 +19,8 @@ describe('Symbol #', () => {
   });
 
   it('handle # symbol as hashtag in a slash list', () => {
-    expect(pangu.spaceText('dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/')).toBe('dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/');
+    // prettier-ignore
+    expect(pangu.spaceText('dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/'))
+                     .toBe('dae-dae-o/#絕地家庭小會議/#今天大掃除了沒有/');
   });
 });
