@@ -76,19 +76,16 @@ function reportSystemError(error: unknown, path: string) {
 // An empty string is what -f "$EMPTY_VAR" expands to, so it counts as a missing path rather than a file to open
 function spaceFilePrinted(path: string | undefined) {
   if (path) {
-    let spacedText: string;
     try {
-      spacedText = pangu.spaceFileSync(path);
+      // File mode only does spacing: no newline appended, the file's own EOF newlines (or lack of one) pass through untouched
+      process.stdout.write(pangu.spaceFileSync(path));
     } catch (error) {
       // A system error (ENOENT, EACCES, EISDIR) or a file that is not UTF-8 is the user's input, not a pangu bug, so it gets one line instead of a stack trace. Node's message names the path only when
       // the failed syscall took one: a directory opens fine and fails at read, which takes a file descriptor, and decoding takes only the bytes
-      if (reportSystemError(error, path)) {
-        return;
+      if (!reportSystemError(error, path)) {
+        throw error;
       }
-      throw error;
     }
-    // File mode only does spacing: no newline appended, the file's own EOF newlines (or lack of one) pass through untouched
-    process.stdout.write(spacedText);
   } else {
     console.error('pangu: error: argument --file: expected a file path');
     console.log(usage);
