@@ -16,7 +16,7 @@
 - `CJKA()CJK` 會變成 `CJK A() CJK`，本來會變成 `CJK A () CJK`（`[]` 和 `{}` 也一樣）
   - 括號內只有一個字母、一個數字或羅馬數字時也一樣，`CJKA(A)CJK` 會變成 `CJK A(A) CJK`
   - 括號內是其他文字時還是會加空格，`CJKA(AA)CJK` 會變成 `CJK A (AA) CJK`
-- `CJK€N` 會變成 `CJK €N`，本來不會加空格（`₩`、`₫`、`₹` 等 Unicode Currency Symbols 也一樣）
+- `CJK€N` 會變成 `CJK €N`，`N€CJK` 會變成 `N€ CJK`，本來都不會加空格（`₩`、`₫`、`₹` 等 Unicode Currency Symbols 也一樣）([#396](https://github.com/vinta/pangu.js/pull/396) by [@Hellotravisss](https://github.com/Hellotravisss))
 - `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355)、[#359](https://github.com/vinta/pangu.js/pull/359) by [@Yurii201811](https://github.com/Yurii201811))
   - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
 - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
