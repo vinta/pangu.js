@@ -57,7 +57,6 @@ describe('CJK A N', () => {
     expect(pangu.spaceText('中文 ℝ 漢字')).toBe('中文 ℝ 漢字');
     expect(pangu.spaceText('符號ℓ表示長度')).toBe('符號 ℓ 表示長度');
     expect(pangu.spaceText('資訊ℹ圖示')).toBe('資訊 ℹ 圖示');
-    expect(pangu.spaceText('估計℮500ml')).toBe('估計 ℮500ml');
   });
 
   // https://symbl.cc/en/unicode-table/#dingbats

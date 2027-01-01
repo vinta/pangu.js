@@ -25,6 +25,9 @@ export const NUMBER_FORMS = '\u2150-\u218f';
 export const LETTERLIKE_SYMBOLS = '\u2100-\u214f';
 export const DINGBATS = '\u2700-\u27bf';
 
+// Every currency sign pangu spaces. \u00a2-\u00a5 is also in LATIN_1_SUPPLEMENT_AFTER_NBSP, repeated here so this set stays complete. \u0e3f is the baht sign, which Unicode keeps in the Thai block
+export const CURRENCY_SYMBOLS = '\\$\u00a2-\u00a5\u0e3f\u20a0-\u20cf';
+
 // Superscript suffixes stay attached on the left. Exclude ⁽ so the following space never lands inside an opening parenthesis
 // \u2120 and \u2122 (SM, TM) belong here too: their NFKD decomposition is tagged <super>. \u00ae (R) has no decomposition but renders raised and attaches to the mark before it
 // Characters: ® ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁱ ⁿ ⁺ ⁻ ⁼ ⁾ ℠ ™
@@ -54,8 +57,8 @@ export const RIGHT_BRACKETS_EXTENDED = '\\)\\]\\}<>\u201d'; // For RIGHT_BRACKET
 // ANS extended sets. The two sets are not identical, see the inline notes
 // Both ranges start at \u00a1, one past NBSP (\u00a0), so an NBSP is in no character class at all. That inertness is load-bearing: an NBSP already separates the runs it sits between,
 // so no rule matches across it and none fires. pangu therefore never rewrites an author's NBSP, it only inserts a space where one is genuinely missing. See ADR 0009
-export const ANS_CJK_AFTER = `${A}${GREEK_AND_COPTIC}0-9@\\$%\\^&\\*\\-\\+\\\\=${LATIN_1_SUPPLEMENT_AFTER_NBSP}${NUMBER_FORMS}${DINGBATS}${LETTERLIKE_SYMBOLS}`; // Has @, no punctuation
-export const ANS_BEFORE_CJK = `${A}${GREEK_AND_COPTIC}0-9\\$%\\^&\\*\\-\\+\\\\=${LATIN_1_SUPPLEMENT_AFTER_NBSP}${NUMBER_FORMS}${DINGBATS}${LETTERLIKE_SYMBOLS}${SUPERSCRIPT_SUFFIXES}`; // No @ symbol
+export const ANS_CJK_AFTER = `${A}${GREEK_AND_COPTIC}0-9@%\\^&\\*\\-\\+\\\\=${LATIN_1_SUPPLEMENT_AFTER_NBSP}${NUMBER_FORMS}${DINGBATS}${LETTERLIKE_SYMBOLS}${CURRENCY_SYMBOLS}`; // Has @, no punctuation
+export const ANS_BEFORE_CJK = `${A}${GREEK_AND_COPTIC}0-9%\\^&\\*\\-\\+\\\\=${LATIN_1_SUPPLEMENT_AFTER_NBSP}${NUMBER_FORMS}${DINGBATS}${LETTERLIKE_SYMBOLS}${CURRENCY_SYMBOLS}${SUPERSCRIPT_SUFFIXES}`; // No @ symbol
 
 // Common directory names in Unix and project paths
 // prettier-ignore
