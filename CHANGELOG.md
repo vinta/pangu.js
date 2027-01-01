@@ -1,30 +1,31 @@
 # Changelog
 
-## v11.1.0 / 2027-01-02
+## v12.0.0 / 2027-01-02
 
 ### [pangu.js](https://www.npmjs.com/package/pangu)
 
-- `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361) by [@fernandomenuk](https://github.com/fernandomenuk))
-  - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
-  - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
-- `CJK:'CJK'` 會變成 `CJK: 'CJK'` ([#370](https://github.com/vinta/pangu.js/issues/370)、[#372](https://github.com/vinta/pangu.js/pull/372) by [@anhnt256](https://github.com/anhnt256))
-  - `'CJK:'` 會維持原樣，本來會變成 `' CJK:'`
-- `CJK'CJK，CJK'CJK` 會變成 `CJK 'CJK，CJK' CJK`，本來會變成 `CJK ' CJK，CJK ' CJK` ([#384](https://github.com/vinta/pangu.js/issues/384)、[#385](https://github.com/vinta/pangu.js/pull/385) by [@JuanMCanchala](https://github.com/JuanMCanchala))
-  - `CJK'CJK'CJK` 會變成 `CJK 'CJK' CJK`，本來不會加空格
-  - `'A'CJK'A'` 會變成 `'A' CJK 'A'`，本來不會加空格
-  - 引號內以 `s` 開頭時也會加空格了，`CJK'sA'` 會變成 `CJK 'sA'`，本來會被當成所有格 `'s`
-- `CJKA()CJK` 會變成 `CJK A() CJK`，本來會變成 `CJK A () CJK`（`[]` 和 `{}` 也一樣）
-  - 括號內只有一個字母、一個數字或羅馬數字時也一樣，`CJKA(A)CJK` 會變成 `CJK A(A) CJK`
-  - 括號內是其他文字時還是會加空格，`CJKA(AA)CJK` 會變成 `CJK A (AA) CJK`
-- `CJK€N` 會變成 `CJK €N`，`N€CJK` 會變成 `N€ CJK`，本來都不會加空格（`₩`、`₹`、`₿` 等 Unicode Currency Symbols 和 `฿` 也一樣）([#396](https://github.com/vinta/pangu.js/pull/396) by [@Hellotravisss](https://github.com/Hellotravisss))
-- `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355)、[#359](https://github.com/vinta/pangu.js/pull/359) by [@Yurii201811](https://github.com/Yurii201811))
-  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
-- `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
-  - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
-- `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
-- `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
-- `spacePage()` 會對收合區塊裡的連結加空格了，`<div hidden>CJK<a>A</a></div>` 會變成 `<div hidden>CJK <a>A</a></div>`，本來不會加空格，展開後也不會
-  - 隱藏元素和後面的文字之間隔著 HTML 註解時不會加空格了，`<span hidden>A</span><!-- --><b>CJK</b>` 會維持原樣
+- 各位觀眾！Paranoid Text Spacing 演算法 v12 應運而生！
+  - `CJK:(CJK)` 會變成 `CJK: (CJK)`（`CJK:[CJK]`、`CJK:“CJK”` 也一樣）([#350](https://github.com/vinta/pangu.js/issues/350)、[#361](https://github.com/vinta/pangu.js/pull/361) by [@fernandomenuk](https://github.com/fernandomenuk))
+    - `CJK:"CJK"` 會變成 `CJK: "CJK"`，`spacePage()` 需要兩個 `"` 在同一個文字節點內
+    - `CJK:{CJK}`、`CJK:「CJK」` 不會加空格
+  - `CJK:'CJK'` 會變成 `CJK: 'CJK'` ([#370](https://github.com/vinta/pangu.js/issues/370)、[#372](https://github.com/vinta/pangu.js/pull/372) by [@anhnt256](https://github.com/anhnt256))
+    - `'CJK:'` 會維持原樣，本來會變成 `' CJK:'`
+  - `CJK'CJK，CJK'CJK` 會變成 `CJK 'CJK，CJK' CJK`，本來會變成 `CJK ' CJK，CJK ' CJK` ([#384](https://github.com/vinta/pangu.js/issues/384)、[#385](https://github.com/vinta/pangu.js/pull/385) by [@JuanMCanchala](https://github.com/JuanMCanchala))
+    - `CJK'CJK'CJK` 會變成 `CJK 'CJK' CJK`，本來不會加空格
+    - `'A'CJK'A'` 會變成 `'A' CJK 'A'`，本來不會加空格
+    - 引號內以 `s` 開頭時也會加空格了，`CJK'sA'` 會變成 `CJK 'sA'`，本來會被當成所有格 `'s`
+  - `CJKA()CJK` 會變成 `CJK A() CJK`，本來會變成 `CJK A () CJK`（`[]` 和 `{}` 也一樣）
+    - 括號內只有一個字母、一個數字或羅馬數字時也一樣，`CJKA(A)CJK` 會變成 `CJK A(A) CJK`
+    - 括號內是其他文字時還是會加空格，`CJKA(AA)CJK` 會變成 `CJK A (AA) CJK`
+  - `CJK€N` 會變成 `CJK €N`，`N€CJK` 會變成 `N€ CJK`，本來都不會加空格（`₩`、`₹`、`₿` 等 Unicode Currency Symbols 和 `฿` 也一樣）([#396](https://github.com/vinta/pangu.js/pull/396) by [@Hellotravisss](https://github.com/Hellotravisss))
+  - `spaceText()` 不會對 HTML 標籤的屬性值加空格了，`<h2 id="CJK-A">`、`<a href="#CJK-A">`、`<input value='CJKN'>` 都會維持原樣 ([#355](https://github.com/vinta/pangu.js/issues/355)、[#359](https://github.com/vinta/pangu.js/pull/359) by [@Yurii201811](https://github.com/Yurii201811))
+    - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串，而 `spacePage()` 只處理文字節點，本來就不會動到屬性
+  - `spaceText()` 也會把名稱帶有 `-` 的 HTML 標籤（例如 `<A-A B="CJK">`）當成標籤了，屬性值不會加空格
+    - 只影響直接用 `spaceText()` 處理含有 HTML 標籤的字串
+  - `spacePage()` 判斷元素之間要不要加空格時會略過 `<rt>` 和 `<rp>` 了 ([#353](https://github.com/vinta/pangu.js/issues/353)、[#360](https://github.com/vinta/pangu.js/pull/360) by [@kartik-singhhh03](https://github.com/kartik-singhhh03))
+  - `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
+  - `spacePage()` 會對收合區塊裡的連結加空格了，`<div hidden>CJK<a>A</a></div>` 會變成 `<div hidden>CJK <a>A</a></div>`，本來不會加空格，展開後也不會
+    - 隱藏元素和後面的文字之間隔著 HTML 註解時不會加空格了，`<span hidden>A</span><!-- --><b>CJK</b>` 會維持原樣
 - 文字裡有一長串連續的標點、空格或字母時，處理時間不會暴增了
 - 文字本來就含有內部使用的佔位字串時會維持原樣，本來會被換成其他內容
 - 移除 `pangu/shared` 的 `HTTP_URL_TRAILING_PUNCTUATION` 和 `SINGLE_QUOTE_PURE_CJK`
