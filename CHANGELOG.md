@@ -25,6 +25,9 @@
 - `spacePage()` 不會刪掉隱藏元素後面原有的空格了，`A<span hidden>A</span> A` 會維持原樣，本來會變成 `A<span hidden>A</span>A` ([#377](https://github.com/vinta/pangu.js/pull/377) by [@inj-src](https://github.com/inj-src))
 - `spacePage()` 會對收合區塊裡的連結加空格了，`<div hidden>CJK<a>A</a></div>` 會變成 `<div hidden>CJK <a>A</a></div>`，本來不會加空格，展開後也不會
   - 隱藏元素和後面的文字之間隔著 HTML 註解時不會加空格了，`<span hidden>A</span><!-- --><b>CJK</b>` 會維持原樣
+- 文字裡有一長串連續的標點、空格或字母時，處理時間不會暴增了
+- 文字本來就含有內部使用的佔位字串時會維持原樣，本來會被換成其他內容
+- 移除 `pangu/shared` 的 `HTTP_URL_TRAILING_PUNCTUATION` 和 `SINGLE_QUOTE_PURE_CJK`
 - 移除 `pangu/browser` 的 `VisibilityDetector.shouldSkipSpacingBeforeNode()`，`shouldSkipSpacingAfterNode()` 新增第二個參數 `otherNode`（可省略）
 - CLI 新增 `-w, --write PATH...`，直接就地改寫一個或多個檔案 ([#373](https://github.com/vinta/pangu.js/issues/373)、[#374](https://github.com/vinta/pangu.js/pull/374) by [@JuanMCanchala](https://github.com/JuanMCanchala))
   - 只有內容會改變的檔案才會寫入，不能和 `-t`、`-f`、`-c` 一起用
