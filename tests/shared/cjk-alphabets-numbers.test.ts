@@ -63,11 +63,11 @@ describe('CJK A N', () => {
   // https://symbl.cc/en/unicode-table/#currency-symbols
   it('handle Currency Symbols', () => {
     // https://zh.wikivoyage.org/wiki/巴黎
-    expect(pangu.spaceText('地铁及区域快铁：每趟€2.55')).toBe('地铁及区域快铁：每趟 €2.55');
-    expect(pangu.spaceText('公车及轻轨：每趟€2.05')).toBe('公车及轻轨：每趟 €2.05');
+    expect(pangu.spaceText('地鐵及區域快鐵：每趟€2.55')).toBe('地鐵及區域快鐵：每趟 €2.55');
+    expect(pangu.spaceText('公車及輕軌：每趟€2.05')).toBe('公車及輕軌：每趟 €2.05');
     // prettier-ignore
-    expect(pangu.spaceText('每十分钟一班车，单程票价是€10。'))
-                    .toBe('每十分钟一班车，单程票价是 €10。');
+    expect(pangu.spaceText('每十分鐘一班車，單程票價是€10。'))
+                    .toBe('每十分鐘一班車，單程票價是 €10。');
 
     // https://zh.wikivoyage.org/wiki/首尔
     expect(pangu.spaceText('成人₩ 700')).toBe('成人 ₩ 700');
