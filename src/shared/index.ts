@@ -24,7 +24,7 @@ export const LATIN_1_SUPPLEMENT_AFTER_NBSP = '\u00a1-\u00ff'; // The Latin-1 Sup
 export const NUMBER_FORMS = '\u2150-\u218f';
 export const LETTERLIKE_SYMBOLS = '\u2100-\u214f';
 export const DINGBATS = '\u2700-\u27bf';
-export const CURRENCY_SYMBOLS = '\u20a0-\u20cf';
+export const CURRENCY_SYMBOLS = '\u0e3f\u20a0-\u20cf'; // \u0e3f is the baht sign, which Unicode keeps in the Thai block
 
 // Superscript suffixes stay attached on the left. Exclude ⁽ so the following space never lands inside an opening parenthesis
 // \u2120 and \u2122 (SM, TM) belong here too: their NFKD decomposition is tagged <super>. \u00ae (R) has no decomposition but renders raised and attaches to the mark before it
