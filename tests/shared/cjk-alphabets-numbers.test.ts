@@ -71,6 +71,11 @@ describe('CJK A N', () => {
 
     // https://zh.wikivoyage.org/wiki/首尔
     expect(pangu.spaceText('成人₩ 700')).toBe('成人 ₩ 700');
+
+    // https://zh.wikipedia.org/wiki/货币符号
+    // prettier-ignore
+    expect(pangu.spaceText('如果国内没有传统标准，那么默认把€放在金额前面。'))
+                    .toBe('如果国内没有传统标准，那么默认把 € 放在金额前面。');
   });
 
   // https://symbl.cc/en/unicode-table/#dingbats
