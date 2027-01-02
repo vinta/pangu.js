@@ -105,6 +105,12 @@ describe('Pangu', () => {
       expect(pangu.spaceText('用https://a.b 工程師\ue00aHTTP_URL_PLACEHOLDER_0\ue00b')).toBe('用https://a.b 工程師\ue00aHTTP_URL_PLACEHOLDER_0\ue00b');
     });
 
+    it('leave text that holds anything shaped like an internal placeholder as written', () => {
+      // Synthetic input: mismatched delimiters, then a name no placeholder uses
+      expect(pangu.spaceText('中文a\ue001HTML_TAG_MENTION_0\ue004')).toBe('中文a\ue001HTML_TAG_MENTION_0\ue004');
+      expect(pangu.spaceText('中文a\ue000UNLISTED_NAME_0\ue001')).toBe('中文a\ue000UNLISTED_NAME_0\ue001');
+    });
+
     it('space text that holds other private use characters', () => {
       // Synthetic input, private use characters as an icon font has them
       expect(pangu.spaceText('\ue000聽說Hadoop工程師')).toBe('\ue000聽說 Hadoop 工程師');
